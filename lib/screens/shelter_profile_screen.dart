@@ -4,6 +4,7 @@ import '../theme/app_colors.dart';
 import '../widgets/custom_button.dart';
 import '../widgets/bottom_nav_bar.dart';
 import '../widgets/coming_soon.dart';
+import '../widgets/nav_helper.dart';
 import '../widgets/round_icon_button.dart';
 import '../widgets/status_badge.dart';
 
@@ -242,11 +243,7 @@ class ShelterProfileScreen extends StatelessWidget {
 
       bottomNavigationBar: PetNetBottomNavBar(
         currentIndex: 4,
-        onTap: (index) {
-          if (index != 4) {
-            comingSoon(context, 'Navigation');
-          }
-        },
+        onTap: (index) => navigateToTab(context, index, currentIndex: 4),
       ),
     );
   }

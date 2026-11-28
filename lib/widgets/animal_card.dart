@@ -7,7 +7,8 @@ import 'status_badge.dart';
 /// urgent  = horizontal carousel card on Home
 /// compact = "Near you" grid card
 /// large   = full-width card on "Animals in need of help"
-enum AnimalCardVariant { urgent, compact, large }
+/// row     = horizontal card with photo on left and details on right (Search)
+enum AnimalCardVariant { urgent, compact, large, row }
 
 class AnimalCard extends StatefulWidget {
   final Animal animal;
@@ -207,6 +208,79 @@ class _AnimalCardState extends State<AnimalCard> {
         ],
       );
 
+  Widget _rowBody(TextTheme t) => Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            child: SizedBox(
+              width: 96,
+              height: 96,
+              child: Image.asset(
+                a.image,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Container(
+                  color: AppColors.surfaceDim,
+                  child: const Icon(Icons.pets, size: 36, color: AppColors.brown),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 2),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          a.name,
+                          style: t.titleLarge,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      _heart(),
+                    ],
+                  ),
+                  Text(
+                    '${a.ageLabel} · ${a.sex}',
+                    style: t.bodySmall,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 3),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.location_on_outlined,
+                        size: 13,
+                        color: AppColors.textSecondary,
+                      ),
+                      const SizedBox(width: 3),
+                      Expanded(
+                        child: Text(
+                          a.distanceLabel,
+                          style: t.bodySmall,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  StatusBadge(_statusKind),
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
+
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
@@ -214,6 +288,7 @@ class _AnimalCardState extends State<AnimalCard> {
       AnimalCardVariant.urgent => _urgentBody(t),
       AnimalCardVariant.compact => _compactBody(t),
       AnimalCardVariant.large => _largeBody(t),
+      AnimalCardVariant.row => _rowBody(t),
     };
 
     return GestureDetector(

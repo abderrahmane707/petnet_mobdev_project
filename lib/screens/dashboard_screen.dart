@@ -7,6 +7,7 @@ import '../widgets/animal_card.dart';
 import '../widgets/bottom_nav_bar.dart';
 import '../widgets/coming_soon.dart';
 import '../widgets/custom_button.dart';
+import '../widgets/nav_helper.dart';
 import '../widgets/round_icon_button.dart';
 import 'post_animal_screen.dart';
 
@@ -57,14 +58,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       bottomNavigationBar: PetNetBottomNavBar(
         currentIndex: -1,
         showPost: true,
-        onTap: (i) {
-          if (i == 4) {
-            Navigator.maybePop(context); // back to the shelter profile
-          } else {
-            comingSoon(context, 'Navigation');
-          }
-        },
-        onPost: () => _post(context),
+        onTap: (i) => navigateToTab(context, i, currentIndex: -1),
+        onPost: () => navigateToPost(context),
       ),
       body: SafeArea(
         child: ListView(

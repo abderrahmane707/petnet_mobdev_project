@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../data/mock_data.dart';
 import '../data/wilayas.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
@@ -83,7 +84,8 @@ class _SignupScreenState extends State<SignupScreen> {
   }
 
   void _createAccount() {
-    // MVP: no backend, go straight to home.
+    // MVP: no backend, store selected role in memory and go straight to home.
+    selectedUserRole = const ['adopter', 'owner', 'shelter'][_role];
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (_) => const HomeScreen()),
