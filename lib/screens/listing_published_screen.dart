@@ -3,6 +3,7 @@ import '../theme/app_colors.dart';
 import '../widgets/bottom_nav_bar.dart';
 import '../widgets/coming_soon.dart';
 import '../widgets/custom_button.dart';
+import '../widgets/nav_helper.dart';
 
 /// Page 21 - Listing published
 class ListingPublishedScreen extends StatelessWidget {
@@ -19,8 +20,7 @@ class ListingPublishedScreen extends StatelessWidget {
     return Scaffold(
       bottomNavigationBar: PetNetBottomNavBar(
         currentIndex: -1,
-        onTap: (i) =>
-            i == 0 ? _backHome(context) : comingSoon(context, 'Navigation'),
+        onTap: (i) => navigateToTab(context, i, currentIndex: -1),
       ),
       body: SafeArea(
         child: Padding(

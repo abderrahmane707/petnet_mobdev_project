@@ -4,6 +4,7 @@ import '../theme/app_colors.dart';
 import '../widgets/custom_button.dart';
 import '../widgets/bottom_nav_bar.dart';
 import '../widgets/coming_soon.dart';
+import '../widgets/nav_helper.dart';
 import '../widgets/round_icon_button.dart';
 import '../widgets/status_badge.dart';
 
@@ -254,19 +255,8 @@ class OwnerProfileScreen extends StatelessWidget {
       bottomNavigationBar: PetNetBottomNavBar(
         currentIndex: 4,
         showPost: true,
-        onTap: (index) {
-          if (index != 4) {
-            comingSoon(context, 'Navigation');
-          }
-        },
-        onPost: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => const PostAnimalScreen(),
-            ),
-          );
-        },
+        onTap: (index) => navigateToTab(context, index, currentIndex: 4),
+        onPost: () => navigateToPost(context),
       ),
     );
   }

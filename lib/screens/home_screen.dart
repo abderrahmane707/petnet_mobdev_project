@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../data/dummy_animals.dart';
-import '../data/mock_data.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../models/animal.dart';
@@ -9,12 +8,11 @@ import '../widgets/animal_card.dart';
 import '../widgets/app_chip.dart';
 import '../widgets/bottom_nav_bar.dart';
 import '../widgets/coming_soon.dart';
+import '../widgets/nav_helper.dart';
 import '../widgets/petnet_logo.dart';
 import '../widgets/round_icon_button.dart';
 import 'animals_in_need_screen.dart';
-import 'adopter_profile_screen.dart';
-import 'owner_profile_screen.dart';
-import 'shelter_profile_screen.dart';
+import 'search_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -30,34 +28,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   String _chip = 'All';
 
-  Widget _profileForRole() {
-    switch (selectedUserRole.toLowerCase()) {
-      case 'owner':
-        return const OwnerProfileScreen();
-      case 'shelter':
-        return const ShelterProfileScreen();
-      default:
-        return const AdopterProfileScreen();
-    }
-  }
-
-  void _onTab(int i) {
-    if (i == 0) return; // Already on Home
-
-    if (i == 4) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => _profileForRole()),
-      );
-      return;
-    }
-
-    comingSoon(
-      context,
-      const ['Home', 'Search', 'Saved', 'Requests', 'Profile'][i],
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -65,7 +35,12 @@ class _HomeScreenState extends State<HomeScreen> {
     final nearby = nearbyAnimals.where((a) => a.matchesChip(_chip)).toList();
 
     return Scaffold(
-      bottomNavigationBar: PetNetBottomNavBar(currentIndex: 0, onTap: _onTab),
+      bottomNavigationBar: PetNetBottomNavBar(
+        currentIndex: 0,
+        showPost: showPostForRole(),
+        onTap: (i) => navigateToTab(context, i, currentIndex: 0),
+        onPost: () => navigateToPost(context),
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.only(top: 12, bottom: 12),
@@ -136,8 +111,10 @@ class _HomeScreenState extends State<HomeScreen> {
             Padding(
               padding: _hp,
               child: GestureDetector(
-                // TODO(day4): open Search screen (page 7)
-                onTap: () => comingSoon(context, 'Search'),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const SearchScreen()),
+                ),
                 child: Container(
                   height: 52,
                   padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -236,8 +213,10 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: _hp,
               child: _SectionHeader(
                 title: 'Near you',
-                // TODO(day4): Search results (page 7)
-                onSeeAll: () => comingSoon(context, 'Search'),
+                onSeeAll: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const SearchScreen()),
+                ),
               ),
             ),
             const SizedBox(height: 12),

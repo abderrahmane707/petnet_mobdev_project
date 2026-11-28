@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import '../data/dummy_animals.dart';
-import '../data/mock_data.dart';
+import '../models/animal.dart';
+import '../models/search_filters.dart';
 import '../widgets/animal_card.dart';
 import '../widgets/app_chip.dart';
 import '../widgets/bottom_nav_bar.dart';
 import '../widgets/coming_soon.dart';
+import '../widgets/nav_helper.dart';
 import '../widgets/round_icon_button.dart';
-import '../models/animal.dart';
-import 'adopter_profile_screen.dart';
-import 'owner_profile_screen.dart';
-import 'shelter_profile_screen.dart';
+import 'filters_screen.dart';
+import 'search_screen.dart';
 
 
 class AnimalsInNeedScreen extends StatefulWidget {
@@ -23,30 +23,19 @@ class _AnimalsInNeedScreenState extends State<AnimalsInNeedScreen> {
   static const _chips = ['All', 'Dogs', 'Cats', 'Injured'];
   String _chip = 'All';
 
-  Widget _profileForRole() {
-    switch (selectedUserRole.toLowerCase()) {
-      case 'owner':
-        return const OwnerProfileScreen();
-      case 'shelter':
-        return const ShelterProfileScreen();
-      default:
-        return const AdopterProfileScreen();
-    }
-  }
-
-  void _onTab(int i) {
-    if (i == 0) {
-      Navigator.popUntil(context, (route) => route.isFirst);
-      return;
-    }
-    if (i == 4) {
+  Future<void> _openFilters() async {
+    final result = await Navigator.push<SearchFilters>(
+      context,
+      MaterialPageRoute(builder: (_) => const FiltersScreen()),
+    );
+    if (result != null && mounted) {
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => _profileForRole()),
+        MaterialPageRoute(
+          builder: (_) => SearchScreen(initialFilters: result),
+        ),
       );
-      return;
     }
-    comingSoon(context, const ['Home', 'Search', 'Saved', 'Requests', 'Profile'][i]);
   }
 
   @override
@@ -58,9 +47,8 @@ class _AnimalsInNeedScreenState extends State<AnimalsInNeedScreen> {
       bottomNavigationBar: PetNetBottomNavBar(
         currentIndex: -1,
         showPost: true,
-        onTap: _onTab,
-        // TODO(B): Post an animal (page 20)
-        onPost: () => comingSoon(context, 'Post an animal'),
+        onTap: (i) => navigateToTab(context, i, currentIndex: -1),
+        onPost: () => navigateToPost(context),
       ),
       body: SafeArea(
         child: Column(
@@ -113,8 +101,7 @@ class _AnimalsInNeedScreenState extends State<AnimalsInNeedScreen> {
                   ),
                   RoundIconButton(
                     icon: Icons.tune,
-                    // TODO(day4): Filters (page 8)
-                    onTap: () => comingSoon(context, 'Filters'),
+                    onTap: _openFilters,
                   ),
                 ],
               ),
