@@ -7,7 +7,9 @@ import '../widgets/coming_soon.dart';
 import '../widgets/round_icon_button.dart';
 import '../widgets/status_badge.dart';
 
+import '../data/mock_data.dart';
 import 'edit_profile_screen.dart';
+import 'dashboard_screen.dart';
 
 class ShelterProfileScreen extends StatelessWidget {
   const ShelterProfileScreen({super.key});
@@ -164,6 +166,25 @@ class ShelterProfileScreen extends StatelessWidget {
                   _divider(),
                   Expanded(child: _counter(context, '4', 'Available')),
                 ],
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            ListTile(
+              tileColor: AppColors.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: const BorderSide(color: AppColors.border),
+              ),
+              leading: const Icon(Icons.home_outlined, color: AppColors.primary),
+              title: const Text('Shelter dashboard'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => DashboardScreen(plus: shelterHasPlus),
+                ),
               ),
             ),
 

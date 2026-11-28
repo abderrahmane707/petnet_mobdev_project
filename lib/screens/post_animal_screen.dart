@@ -6,6 +6,9 @@ import '../widgets/custom_text_field.dart';
 import '../widgets/app_chip.dart';
 import '../widgets/coming_soon.dart';
 import '../widgets/round_icon_button.dart';
+import '../data/mock_data.dart';
+import 'listing_published_screen.dart';
+import 'owner_limit_sheet.dart';
 
 class PostAnimalScreen extends StatefulWidget {
   const PostAnimalScreen({super.key});
@@ -27,6 +30,15 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
 
   static const _bg = Color(0xFFF7EBDD);
   static const _brown = Color(0xFF4B2A1B);
+
+  @override
+  void initState() {
+    super.initState();
+    if (ownerPostedCount >= ownerLimit) {
+      WidgetsBinding.instance.addPostFrameCallback(
+          (_) => showOwnerLimitSheet(context));
+    }
+  }
 
   @override
   void dispose() {
@@ -259,13 +271,15 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
                   return;
                 }
 
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Animal posted (demo only)'),
+                ownerPostedCount++;
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => ListingPublishedScreen(
+                      animalName: nameController.text.trim(),
+                    ),
                   ),
                 );
-
-                Navigator.pop(context);
               },
             ),
 

@@ -45,6 +45,7 @@ class MockRequest {
   final String type;
   final String status;
   final String date;
+  final String message;
 
   const MockRequest({
     required this.id,
@@ -53,6 +54,7 @@ class MockRequest {
     required this.type,
     required this.status,
     required this.date,
+    this.message = '',
   });
 }
 
@@ -134,6 +136,7 @@ const kMockRequests = [
     type: 'Adoption',
     status: 'Pending',
     date: 'Today',
+    message: '"I have a quiet home and lots of time to help them settle in..."',
   ),
   MockRequest(
     id: 'r2',
@@ -142,6 +145,7 @@ const kMockRequests = [
     type: 'Foster',
     status: 'Accepted',
     date: 'Yesterday',
+    message: '"I have a garden and I work from home, they would never be alone."',
   ),
   MockRequest(
     id: 'r3',
@@ -150,6 +154,7 @@ const kMockRequests = [
     type: 'Adoption',
     status: 'Pending',
     date: '2 days ago',
+    message: '"My children would love to give them a warm home."',
   ),
 ];
 
@@ -179,3 +184,7 @@ const kMockConversations = [
 
 /// 'adopter' | 'owner' | 'shelter'  (MVP: in-memory, no backend)
 String selectedUserRole = 'adopter';
+
+int ownerPostedCount = 4;       // demo: the next post hits the limit
+const int ownerLimit = 5;
+bool shelterHasPlus = true;    // true = dashboard Community Plus you can set it to false and that active badge goes
