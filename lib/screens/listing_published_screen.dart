@@ -20,7 +20,7 @@ class ListingPublishedScreen extends StatelessWidget {
     return Scaffold(
       bottomNavigationBar: PetNetBottomNavBar(
         currentIndex: -1,
-        onTap: (i) => navigateToTab(context, i, currentIndex: -1),
+        onTap: (i) => navigateToTab(context, i),
       ),
       body: SafeArea(
         child: Padding(

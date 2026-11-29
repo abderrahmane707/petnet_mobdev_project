@@ -187,4 +187,28 @@ String selectedUserRole = 'adopter';
 
 int ownerPostedCount = 4;       // demo: the next post hits the limit
 const int ownerLimit = 5;
-bool shelterHasPlus = true;    // true = dashboard Community Plus you can set it to false and that active badge goes
+bool shelterHasPlus = false;    // true = dashboard Community Plus
+
+/// Requests shown on the Dashboard and on Incoming requests (Received tab).
+/// Accept / Decline remove items from this list (in memory only).
+final List<MockRequest> receivedRequests = List.of(kMockRequests);
+
+/// Requests I sent (Incoming requests, Sent tab).
+const kSentRequests = [
+  MockRequest(
+    id: 's1',
+    animalName: 'Felfel',
+    requesterName: 'Refuge El Rifq',
+    type: 'Adoption',
+    status: 'Pending',
+    date: 'Today',
+  ),
+  MockRequest(
+    id: 's2',
+    animalName: 'Mina',
+    requesterName: 'Refuge El Rifq',
+    type: 'Foster',
+    status: 'Accepted',
+    date: 'Yesterday',
+  ),
+];
