@@ -8,6 +8,7 @@ import '../widgets/custom_button.dart';
 void showOwnerLimitSheet(BuildContext screenContext) {
   showModalBottomSheet(
     context: screenContext,
+    showDragHandle: false, // we draw our own handle (avoids a double line)
     backgroundColor: AppColors.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(28)),

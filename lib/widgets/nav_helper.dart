@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import '../data/mock_data.dart';
 import '../screens/adopter_profile_screen.dart';
 import '../screens/home_screen.dart';
+import '../screens/incoming_requests_screen.dart';
 import '../screens/owner_profile_screen.dart';
 import '../screens/post_animal_screen.dart';
 import '../screens/search_screen.dart';
 import '../screens/shelter_profile_screen.dart';
-import 'coming_soon.dart';
 
 /// Returns the profile screen matching [role] (defaults to [selectedUserRole]).
 Widget profileScreenForRole([String? role]) {
@@ -34,7 +34,7 @@ void navigateToPost(BuildContext context) {
   );
 }
 
-/// Shared bottom-nav handler for Member A screens.
+/// Shared bottom-nav handler for all screens.
 /// Tabs: 0 Home, 1 Search, 2 Saved (Adopter profile), 3 Requests, 4 Profile.
 void navigateToTab(
   BuildContext context,
@@ -70,8 +70,11 @@ void navigateToTab(
       );
       return;
     case 3:
-      // TODO(day5): Incoming requests (page 25)
-      comingSoon(context, 'Incoming requests');
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => const IncomingRequestsScreen()),
+        (route) => route.isFirst,
+      );
       return;
     case 4:
       Navigator.pushAndRemoveUntil(
