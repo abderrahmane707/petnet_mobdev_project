@@ -12,6 +12,8 @@ import '../widgets/status_badge.dart';
 import 'owner_profile_screen.dart';
 import 'shelter_profile_screen.dart';
 import 'edit_profile_screen.dart';
+import 'incoming_requests_screen.dart';
+import 'settings_screen.dart';
 
 class AdopterProfileScreen extends StatefulWidget {
   const AdopterProfileScreen({super.key});
@@ -48,7 +50,10 @@ class _AdopterProfileScreenState extends State<AdopterProfileScreen> {
             padding: const EdgeInsets.only(right: 16),
             child: RoundIconButton(
               icon: Icons.settings_outlined,
-              onTap: () => comingSoon(context, 'Settings'),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const SettingsScreen()),
+              ),
             ),
           ),
         ],
@@ -169,7 +174,15 @@ class _AdopterProfileScreenState extends State<AdopterProfileScreen> {
                 ),
               ),
               const SizedBox(height: 10),
-              _requestCard(context),
+              GestureDetector(
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const IncomingRequestsScreen(),
+                  ),
+                ),
+                child: _requestCard(context),
+              ),
             ],
 
             const SizedBox(height: 25),

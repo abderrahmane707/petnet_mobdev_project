@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../widgets/bottom_nav_bar.dart';
-import '../widgets/coming_soon.dart';
 import '../widgets/custom_button.dart';
 import '../widgets/nav_helper.dart';
 import '../widgets/round_icon_button.dart';
+import 'subscription_request_screen.dart';
 
 /// Page 27 - Choose your plan
 class ChoosePlanScreen extends StatelessWidget {
@@ -156,9 +156,12 @@ class ChoosePlanScreen extends StatelessWidget {
                         const SizedBox(height: 6),
                         CustomButton(
                           label: 'Choose Community Plus',
-                          // TODO(day6): Subscription request (page 28)
-                          onPressed: () =>
-                              comingSoon(context, 'Subscription request'),
+                          onPressed: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const SubscriptionRequestScreen(),
+                            ),
+                          ),
                         ),
                       ],
                     ),
