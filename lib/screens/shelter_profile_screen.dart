@@ -11,6 +11,7 @@ import '../widgets/status_badge.dart';
 import '../data/mock_data.dart';
 import 'edit_profile_screen.dart';
 import 'dashboard_screen.dart';
+import 'settings_screen.dart';
 
 class ShelterProfileScreen extends StatelessWidget {
   const ShelterProfileScreen({super.key});
@@ -39,7 +40,10 @@ class ShelterProfileScreen extends StatelessWidget {
             padding: const EdgeInsets.only(right: 16),
             child: RoundIconButton(
               icon: Icons.settings_outlined,
-              onTap: () => comingSoon(context, 'Settings'),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const SettingsScreen()),
+              ),
             ),
           ),
         ],

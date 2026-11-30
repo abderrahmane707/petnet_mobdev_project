@@ -187,7 +187,7 @@ String selectedUserRole = 'adopter';
 
 int ownerPostedCount = 4;       // demo: the next post hits the limit
 const int ownerLimit = 5;
-bool shelterHasPlus = false;    // true = dashboard Community Plus
+bool shelterHasPlus = false;   // set to true by the Subscription request page
 
 /// Requests shown on the Dashboard and on Incoming requests (Received tab).
 /// Accept / Decline remove items from this list (in memory only).
@@ -211,4 +211,60 @@ const kSentRequests = [
     status: 'Accepted',
     date: 'Yesterday',
   ),
+];
+
+/// Organizations shown on the Community directory (page 10).
+class MockOrg {
+  final String initials;
+  final String name;
+  final String location;
+  final double distanceKm;
+  final String type; // 'Shelter' | 'Vet' | 'Pet store'
+
+  const MockOrg({
+    required this.initials,
+    required this.name,
+    required this.location,
+    required this.distanceKm,
+    required this.type,
+  });
+}
+
+const kMockOrgs = [
+  MockOrg(
+      initials: 'ER',
+      name: 'El Rifq Shelter',
+      location: 'Alger',
+      distanceKm: 2.4,
+      type: 'Shelter'),
+  MockOrg(
+      initials: 'AP',
+      name: "Association Paw's",
+      location: 'Blida',
+      distanceKm: 18,
+      type: 'Shelter'),
+  MockOrg(
+      initials: 'HA',
+      name: 'Hope Animals',
+      location: 'Oran',
+      distanceKm: 6,
+      type: 'Shelter'),
+  MockOrg(
+      initials: 'DA',
+      name: 'Cabinet Dr. Amel',
+      location: 'Alger Centre',
+      distanceKm: 4,
+      type: 'Vet'),
+  MockOrg(
+      initials: 'VB',
+      name: 'Clinique V\u00e9to Bab Ezzouar',
+      location: 'Alger',
+      distanceKm: 9,
+      type: 'Vet'),
+  MockOrg(
+      initials: 'AM',
+      name: 'Animalerie Mon Ami',
+      location: 'Alger',
+      distanceKm: 3.5,
+      type: 'Pet store'),
 ];
