@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_colors.dart';
 import '../widgets/bottom_nav_bar.dart';
 import '../widgets/coming_soon.dart';
 import '../widgets/nav_helper.dart';
-import 'components_screen.dart';
 import 'help_screen.dart';
 import 'login_screen.dart';
-import 'welcome_screen.dart';
 
 /// Page 29 - Settings
 class SettingsScreen extends StatefulWidget {
@@ -19,9 +18,62 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   bool _push = true;
   bool _previews = true;
+  String _language = 'Fran\u00e7ais';
+
+  static const _languages = [
+    '\u0627\u0644\u0639\u0631\u0628\u064a\u0629',
+    'Fran\u00e7ais',
+  ];
 
   void _open(Widget screen) =>
       Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+
+  // Language is changed right here (bottom sheet), no other page opens.
+  void _pickLanguage() {
+    showModalBottomSheet(
+      context: context,
+      showDragHandle: false,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.border,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Choose your language',
+                style: Theme.of(sheetContext).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 8),
+              for (final l in _languages)
+                ListTile(
+                  title: Text(l),
+                  trailing: l == _language
+                      ? const Icon(Icons.check, color: AppColors.green)
+                      : null,
+                  onTap: () {
+                    setState(() => _language = l);
+                    Navigator.pop(sheetContext);
+                  },
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget _card(ThemeData theme, String label, List<Widget> rows) {
     return Container(
@@ -36,11 +88,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: AppColors.textSecondary,
-                letterSpacing: 1,
-              )),
+          Text(
+            label,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: AppColors.textSecondary,
+              letterSpacing: 1,
+            ),
+          ),
           const SizedBox(height: 4),
           ...rows,
         ],
@@ -54,11 +108,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     String title, {
     String? value,
     VoidCallback? onTap,
-    VoidCallback? onLongPress,
   }) {
     return InkWell(
       onTap: onTap,
-      onLongPress: onLongPress,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(
@@ -83,7 +135,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _switchRow(
-      ThemeData theme, String title, bool value, ValueChanged<bool> onChanged) {
+    ThemeData theme,
+    String title,
+    bool value,
+    ValueChanged<bool> onChanged,
+  ) {
     return Row(
       children: [
         Expanded(child: Text(title, style: theme.textTheme.titleSmall)),
@@ -119,8 +175,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 theme,
                 Icons.chat_bubble_outline,
                 'Language',
-                value: 'Fran\u00e7ais',
-                onTap: () => _open(const WelcomeScreen()), // page 2
+                value: _language,
+                onTap: _pickLanguage,
               ),
               const Divider(height: 1),
               _tile(
@@ -130,26 +186,40 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 onTap: () => comingSoon(context, 'Notifications'),
               ),
               const Divider(height: 1),
-              _switchRow(theme, 'Push notifications', _push,
-                  (v) => setState(() => _push = v)),
-              _switchRow(theme, 'Message previews', _previews,
-                  (v) => setState(() => _previews = v)),
+              _switchRow(
+                theme,
+                'Push notifications',
+                _push,
+                (v) => setState(() => _push = v),
+              ),
+              _switchRow(
+                theme,
+                'Message previews',
+                _previews,
+                (v) => setState(() => _previews = v),
+              ),
             ]),
 
             _card(theme, 'SUPPORT & LEGAL', [
-              _tile(theme, Icons.lock_outline, 'Privacy',
-                  onTap: () => _open(const HelpScreen())),
+              _tile(
+                theme,
+                Icons.lock_outline,
+                'Privacy',
+                onTap: () => _open(const HelpScreen(topic: HelpTopic.privacy)),
+              ),
               const Divider(height: 1),
-              _tile(theme, Icons.chat_bubble_outline, 'Help center',
-                  onTap: () => _open(const HelpScreen())),
+              _tile(
+                theme,
+                Icons.chat_bubble_outline,
+                'Help center',
+                onTap: () => _open(const HelpScreen(topic: HelpTopic.help)),
+              ),
               const Divider(height: 1),
               _tile(
                 theme,
                 Icons.pets,
                 'About PetNet',
-                onTap: () => _open(const HelpScreen()),
-                // developer shortcut: UI components gallery (page 32)
-                onLongPress: () => _open(const ComponentsScreen()),
+                onTap: () => _open(const HelpScreen(topic: HelpTopic.about)),
               ),
             ]),
 
