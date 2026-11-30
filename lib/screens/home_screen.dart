@@ -11,6 +11,7 @@ import '../widgets/coming_soon.dart';
 import '../widgets/nav_helper.dart';
 import '../widgets/petnet_logo.dart';
 import '../widgets/round_icon_button.dart';
+import 'animal_details_screen.dart';
 import 'animals_in_need_screen.dart';
 import 'search_screen.dart';
 
@@ -199,8 +200,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   itemBuilder: (_, i) => AnimalCard(
                     animal: urgent[i],
                     variant: AnimalCardVariant.urgent,
-                    // TODO(day5): Animal details (page 9)
-                    onTap: () => comingSoon(context, 'Animal details'),
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => AnimalDetailsScreen(animal: urgent[i]),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -239,8 +244,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 itemBuilder: (_, i) => AnimalCard(
                   animal: nearby[i],
-                  // TODO(day5): Animal details (page 9)
-                  onTap: () => comingSoon(context, 'Animal details'),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => AnimalDetailsScreen(animal: nearby[i]),
+                    ),
+                  ),
                 ),
               ),
           ],

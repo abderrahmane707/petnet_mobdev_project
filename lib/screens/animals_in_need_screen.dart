@@ -8,6 +8,7 @@ import '../widgets/bottom_nav_bar.dart';
 import '../widgets/coming_soon.dart';
 import '../widgets/nav_helper.dart';
 import '../widgets/round_icon_button.dart';
+import 'animal_details_screen.dart';
 import 'filters_screen.dart';
 import 'search_screen.dart';
 
@@ -46,7 +47,7 @@ class _AnimalsInNeedScreenState extends State<AnimalsInNeedScreen> {
     return Scaffold(
       bottomNavigationBar: PetNetBottomNavBar(
         currentIndex: -1,
-        showPost: true,
+        showPost: showPostForRole(),
         onTap: (i) => navigateToTab(context, i, currentIndex: -1),
         onPost: () => navigateToPost(context),
       ),
@@ -120,8 +121,13 @@ class _AnimalsInNeedScreenState extends State<AnimalsInNeedScreen> {
                       itemBuilder: (_, i) => AnimalCard(
                         animal: animals[i],
                         variant: AnimalCardVariant.large,
-                        // TODO(day5): Animal details (page 9)
-                        onTap: () => comingSoon(context, 'Animal details'),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                AnimalDetailsScreen(animal: animals[i]),
+                          ),
+                        ),
                         // TODO(day6): Send a request (page 12)
                         onHelp: () => comingSoon(context, 'Send a request'),
                       ),

@@ -8,6 +8,7 @@ import '../widgets/coming_soon.dart';
 import '../widgets/custom_text_field.dart';
 import '../widgets/removable_chip.dart';
 import '../widgets/round_icon_button.dart';
+import 'animal_details_screen.dart';
 import 'filters_screen.dart';
 
 /// Page 7 - Search
@@ -282,8 +283,13 @@ class _SearchScreenState extends State<SearchScreen> {
                       itemBuilder: (_, i) => AnimalCard(
                         animal: results[i],
                         variant: AnimalCardVariant.row,
-                        // TODO(day5): Animal details (page 9)
-                        onTap: () => comingSoon(context, 'Animal details'),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                AnimalDetailsScreen(animal: results[i]),
+                          ),
+                        ),
                       ),
                     ),
             ),

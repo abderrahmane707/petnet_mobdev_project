@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../data/mock_data.dart';
+import '../data/organization_data.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../widgets/bottom_nav_bar.dart';
@@ -9,24 +9,7 @@ import '../widgets/custom_text_field.dart';
 import '../widgets/nav_helper.dart';
 import '../widgets/round_icon_button.dart';
 import '../widgets/status_badge.dart';
-
-enum _OrgKind { shelter, vet, petStore }
-
-class _OrgEntry {
-  final String name;
-  final String initials;
-  final String subtitle;
-  final String phone;
-  final _OrgKind kind;
-
-  const _OrgEntry({
-    required this.name,
-    required this.initials,
-    required this.subtitle,
-    required this.phone,
-    required this.kind,
-  });
-}
+import 'shelter_details_screen.dart';
 
 /// Page 10 - Community directory
 class CommunityDirectoryScreen extends StatefulWidget {
@@ -39,44 +22,13 @@ class CommunityDirectoryScreen extends StatefulWidget {
 
 class _CommunityDirectoryScreenState extends State<CommunityDirectoryScreen> {
   static const _tabs = [
-    (_OrgKind.shelter, 'Shelters'),
-    (_OrgKind.vet, 'Vets'),
-    (_OrgKind.petStore, 'Pet stores'),
-  ];
-
-  static const _otherOrgs = <_OrgEntry>[
-    _OrgEntry(
-      name: 'Cabinet Dr. Amel',
-      initials: 'DA',
-      subtitle: 'Alger Centre · 4 km',
-      phone: '0552000001',
-      kind: _OrgKind.vet,
-    ),
-    _OrgEntry(
-      name: 'Clinique Vétérinaire El Biar',
-      initials: 'CV',
-      subtitle: 'El Biar · 2.8 km',
-      phone: '0552000002',
-      kind: _OrgKind.vet,
-    ),
-    _OrgEntry(
-      name: 'PetShop Hydra',
-      initials: 'PH',
-      subtitle: 'Hydra, Alger · 5 km',
-      phone: '0553000001',
-      kind: _OrgKind.petStore,
-    ),
-    _OrgEntry(
-      name: 'Animalia Oran',
-      initials: 'AO',
-      subtitle: 'Oran · 7 km',
-      phone: '0553000002',
-      kind: _OrgKind.petStore,
-    ),
+    (OrganizationKind.shelter, 'Shelters'),
+    (OrganizationKind.vet, 'Vets'),
+    (OrganizationKind.petStore, 'Pet stores'),
   ];
 
   final _searchCtrl = TextEditingController();
-  _OrgKind _selectedKind = _OrgKind.shelter;
+  OrganizationKind _selectedKind = OrganizationKind.shelter;
   String _query = '';
 
   @override
@@ -95,34 +47,10 @@ class _CommunityDirectoryScreenState extends State<CommunityDirectoryScreen> {
     super.dispose();
   }
 
-  String _initialsFor(String name) {
-    final words = name
-        .trim()
-        .split(RegExp(r'\s+'))
-        .where((w) => w.isNotEmpty)
-        .toList();
-    if (words.isEmpty) return 'PN';
-    if (words.length == 1) {
-      return words.first.substring(0, words.first.length >= 2 ? 2 : 1).toUpperCase();
-    }
-    return '${words[0][0]}${words[1][0]}'.toUpperCase();
-  }
-
-  List<_OrgEntry> get _entries {
-    // Reuse teammate's kMockShelters read-only for the Shelters tab.
-    final shelters = kMockShelters.map(
-      (s) => _OrgEntry(
-        name: s.name,
-        initials: _initialsFor(s.name),
-        subtitle: '${s.location} · ${s.animalsCount} animals',
-        phone: s.phone,
-        kind: _OrgKind.shelter,
-      ),
-    );
-    final all = [...shelters, ..._otherOrgs];
+  List<Organization> get _entries {
     final q = _query.trim().toLowerCase();
 
-    return all.where((org) {
+    return kAllOrganizations.where((org) {
       if (org.kind != _selectedKind) return false;
       if (q.isEmpty) return true;
       return '${org.name} ${org.subtitle}'.toLowerCase().contains(q);
@@ -303,7 +231,7 @@ class _CommunityDirectoryScreenState extends State<CommunityDirectoryScreen> {
 }
 
 class _OrganizationCard extends StatelessWidget {
-  final _OrgEntry org;
+  final Organization org;
 
   const _OrganizationCard({required this.org});
 
@@ -313,8 +241,12 @@ class _OrganizationCard extends StatelessWidget {
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      // TODO(day5): Shelter profile (page 11)
-      onTap: () => comingSoon(context, 'Shelter profile'),
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ShelterDetailsScreen(organization: org),
+        ),
+      ),
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
