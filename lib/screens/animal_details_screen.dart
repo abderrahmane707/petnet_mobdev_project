@@ -11,6 +11,7 @@ import '../widgets/custom_button.dart';
 import '../widgets/nav_helper.dart';
 import '../widgets/round_icon_button.dart';
 import '../widgets/status_badge.dart';
+import 'adoption_request_screen.dart';
 import 'shelter_details_screen.dart';
 
 /// Page 9 - Animal details
@@ -295,8 +296,12 @@ class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
               // Request CTA
               CustomButton(
                 label: 'Send a request',
-                // TODO(day6): Send a request (page 12)
-                onPressed: () => comingSoon(context, 'Send a request'),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => AdoptionRequestScreen(animal: a),
+                  ),
+                ),
               ),
             ],
           ),

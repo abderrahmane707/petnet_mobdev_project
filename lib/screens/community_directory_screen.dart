@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/message_data.dart';
 import '../data/organization_data.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
@@ -9,6 +10,7 @@ import '../widgets/custom_text_field.dart';
 import '../widgets/nav_helper.dart';
 import '../widgets/round_icon_button.dart';
 import '../widgets/status_badge.dart';
+import 'chat_screen.dart';
 import 'shelter_details_screen.dart';
 
 /// Page 10 - Community directory
@@ -315,8 +317,14 @@ class _OrganizationCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 _ActionIcon(
                   icon: Icons.chat_bubble_outline,
-                  // TODO(day6): Chat screen (page 14)
-                  onTap: () => comingSoon(context, 'Chat'),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ChatScreen(
+                        thread: threadForRecipient(org.name),
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),

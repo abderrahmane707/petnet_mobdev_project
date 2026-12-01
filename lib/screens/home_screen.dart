@@ -7,12 +7,13 @@ import '../models/animal.dart';
 import '../widgets/animal_card.dart';
 import '../widgets/app_chip.dart';
 import '../widgets/bottom_nav_bar.dart';
-import '../widgets/coming_soon.dart';
 import '../widgets/nav_helper.dart';
 import '../widgets/petnet_logo.dart';
 import '../widgets/round_icon_button.dart';
 import 'animal_details_screen.dart';
 import 'animals_in_need_screen.dart';
+import 'messages_screen.dart';
+import 'notifications_screen.dart';
 import 'search_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -55,14 +56,22 @@ class _HomeScreenState extends State<HomeScreen> {
                   const Spacer(),
                   RoundIconButton(
                     icon: Icons.chat_bubble_outline,
-                    // TODO(day6): Messages screen (page 13)
-                    onTap: () => comingSoon(context, 'Messages'),
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const MessagesScreen(),
+                      ),
+                    ),
                   ),
                   const SizedBox(width: 8),
                   RoundIconButton(
                     icon: Icons.notifications_none,
-                    // TODO(day6): Notifications screen (page 15)
-                    onTap: () => comingSoon(context, 'Notifications'),
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const NotificationsScreen(),
+                      ),
+                    ),
                   ),
                 ],
               ),

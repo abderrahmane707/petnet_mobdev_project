@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import '../data/dummy_animals.dart';
 import '../theme/app_colors.dart';
 import '../widgets/bottom_nav_bar.dart';
 import '../widgets/coming_soon.dart';
 import '../widgets/custom_button.dart';
 import '../widgets/nav_helper.dart';
+import 'animal_details_screen.dart';
 
 /// Page 21 - Listing published
 class ListingPublishedScreen extends StatelessWidget {
@@ -58,8 +60,14 @@ class ListingPublishedScreen extends StatelessWidget {
               const SizedBox(height: 28),
               CustomButton(
                 label: 'View post',
-                // TODO(day5): Animal details (page 9)
-                onPressed: () => comingSoon(context, 'Animal details'),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => AnimalDetailsScreen(
+                      animal: findAnimal(animalName),
+                    ),
+                  ),
+                ),
               ),
               const SizedBox(height: 12),
               CustomButton(
