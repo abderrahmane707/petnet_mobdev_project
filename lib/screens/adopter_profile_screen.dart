@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/dummy_animals.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_button.dart';
 import '../widgets/app_chip.dart';
@@ -9,6 +10,7 @@ import '../widgets/nav_helper.dart';
 import '../widgets/round_icon_button.dart';
 import '../widgets/status_badge.dart';
 
+import 'animal_details_screen.dart';
 import 'owner_profile_screen.dart';
 import 'shelter_profile_screen.dart';
 import 'edit_profile_screen.dart';
@@ -268,72 +270,80 @@ class _AdopterProfileScreenState extends State<AdopterProfileScreen> {
   Widget _animalCard(BuildContext context, String name, String details) {
     final theme = Theme.of(context);
 
-    return Container(
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: Border.all(color: AppColors.border),
-        borderRadius: BorderRadius.circular(18),
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => AnimalDetailsScreen(animal: findAnimal(name)),
+        ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Stack(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: AspectRatio(
-                  aspectRatio: 1,
-                  child: Image.asset(
-                    name == 'Felfel'
-                        ? 'assets/images/felfel.png'
-                        : 'assets/images/nougat.png',
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
-                      color: theme.colorScheme.primary.withValues(alpha: 0.1),
-                      child: const Icon(Icons.pets, size: 32),
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                top: 6,
-                right: 6,
-                child: GestureDetector(
-                  onTap: () => comingSoon(context, 'Remove saved animal'),
-                  child: Container(
-                    width: 30,
-                    height: 30,
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.favorite,
-                      color: Colors.red,
-                      size: 17,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      child: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          border: Border.all(color: AppColors.border),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Stack(
               children: [
-                Text(name, style: theme.textTheme.titleMedium),
-                const SizedBox(height: 2),
-                Text(details, style: theme.textTheme.bodySmall),
-                const SizedBox(height: 6),
-                const StatusBadge(BadgeKind.available),
-                const SizedBox(height: 4),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    child: Image.asset(
+                      name == 'Felfel'
+                          ? 'assets/images/felfel.png'
+                          : 'assets/images/nougat.png',
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                        child: const Icon(Icons.pets, size: 32),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: 6,
+                  right: 6,
+                  child: GestureDetector(
+                    onTap: () => comingSoon(context, 'Remove saved animal'),
+                    child: Container(
+                      width: 30,
+                      height: 30,
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.favorite,
+                        color: Colors.red,
+                        size: 17,
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
-          ),
-        ],
+            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(name, style: theme.textTheme.titleMedium),
+                  const SizedBox(height: 2),
+                  Text(details, style: theme.textTheme.bodySmall),
+                  const SizedBox(height: 6),
+                  const StatusBadge(BadgeKind.available),
+                  const SizedBox(height: 4),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

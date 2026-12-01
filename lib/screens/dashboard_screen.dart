@@ -8,6 +8,7 @@ import '../widgets/coming_soon.dart';
 import '../widgets/nav_helper.dart';
 import '../widgets/request_card.dart';
 import '../widgets/round_icon_button.dart';
+import 'animal_details_screen.dart';
 import 'choose_plan_screen.dart';
 import 'free_plan_limit_sheet.dart';
 import 'incoming_requests_screen.dart';
@@ -174,8 +175,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
               itemBuilder: (_, i) => AnimalCard(
                 animal: animals[i],
-                // TODO(day5): Animal details (page 9)
-                onTap: () => comingSoon(context, 'Animal details'),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => AnimalDetailsScreen(animal: animals[i]),
+                  ),
+                ),
               ),
             ),
           ],

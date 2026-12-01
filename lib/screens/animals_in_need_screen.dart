@@ -5,9 +5,9 @@ import '../models/search_filters.dart';
 import '../widgets/animal_card.dart';
 import '../widgets/app_chip.dart';
 import '../widgets/bottom_nav_bar.dart';
-import '../widgets/coming_soon.dart';
 import '../widgets/nav_helper.dart';
 import '../widgets/round_icon_button.dart';
+import 'adoption_request_screen.dart';
 import 'animal_details_screen.dart';
 import 'filters_screen.dart';
 import 'search_screen.dart';
@@ -128,8 +128,13 @@ class _AnimalsInNeedScreenState extends State<AnimalsInNeedScreen> {
                                 AnimalDetailsScreen(animal: animals[i]),
                           ),
                         ),
-                        // TODO(day6): Send a request (page 12)
-                        onHelp: () => comingSoon(context, 'Send a request'),
+                        onHelp: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                AdoptionRequestScreen(animal: animals[i]),
+                          ),
+                        ),
                       ),
                     ),
             ),

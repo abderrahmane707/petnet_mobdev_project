@@ -8,7 +8,9 @@ import '../widgets/nav_helper.dart';
 import '../widgets/round_icon_button.dart';
 import '../widgets/status_badge.dart';
 
+import '../data/dummy_animals.dart';
 import '../data/mock_data.dart';
+import 'animal_details_screen.dart';
 import 'edit_profile_screen.dart';
 import 'dashboard_screen.dart';
 import 'settings_screen.dart';
@@ -333,7 +335,12 @@ class ShelterProfileScreen extends StatelessWidget {
 
           IconButton(
             icon: const Icon(Icons.chevron_right, color: AppColors.brown),
-            onPressed: () => comingSoon(context, 'Animal details'),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => AnimalDetailsScreen(animal: findAnimal(name)),
+              ),
+            ),
           ),
         ],
       ),

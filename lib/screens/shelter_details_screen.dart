@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 
 import '../data/dummy_animals.dart';
+import '../data/message_data.dart';
 import '../data/organization_data.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animal_card.dart';
 import '../widgets/bottom_nav_bar.dart';
-import '../widgets/coming_soon.dart';
 import '../widgets/custom_button.dart';
 import '../widgets/nav_helper.dart';
 import '../widgets/round_icon_button.dart';
 import '../widgets/status_badge.dart';
 import 'animal_details_screen.dart';
+import 'chat_screen.dart';
 
 /// Page 11 - Shelter profile (public view from Animal details & Community directory)
 class ShelterDetailsScreen extends StatelessWidget {
@@ -191,8 +192,19 @@ class ShelterDetailsScreen extends StatelessWidget {
                   CustomButton(
                     label: _messageLabel,
                     icon: Icons.chat_bubble_outline,
-                    // TODO(day6): Chat screen (page 14)
-                    onPressed: () => comingSoon(context, 'Chat'),
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ChatScreen(
+                          thread: threadForRecipient(
+                            organization.name,
+                            animal: careAnimals.isNotEmpty
+                                ? careAnimals.first
+                                : null,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 22),
 

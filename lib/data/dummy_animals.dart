@@ -91,3 +91,11 @@ const List<Animal> kAnimals = [
 
 List<Animal> get urgentAnimals => kAnimals.where((a) => a.isUrgent).toList();
 List<Animal> get nearbyAnimals => kAnimals.where((a) => !a.isUrgent).toList();
+
+Animal findAnimal(String idOrName) {
+  final target = idOrName.trim().toLowerCase();
+  return kAnimals.firstWhere(
+    (a) => a.id.toLowerCase() == target || a.name.toLowerCase() == target,
+    orElse: () => kAnimals.first,
+  );
+}
