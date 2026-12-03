@@ -6,6 +6,7 @@ import '../widgets/coming_soon.dart';
 import '../widgets/nav_helper.dart';
 import 'help_screen.dart';
 import 'login_screen.dart';
+import 'notifications_screen.dart';
 
 /// Page 29 - Settings
 class SettingsScreen extends StatefulWidget {
@@ -183,7 +184,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 theme,
                 Icons.notifications_none,
                 'Notifications',
-                onTap: () => comingSoon(context, 'Notifications'),
+                onTap: () => _open(const NotificationsScreen()),
               ),
               const Divider(height: 1),
               _switchRow(

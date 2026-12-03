@@ -6,7 +6,9 @@ import '../widgets/custom_text_field.dart';
 import '../widgets/app_chip.dart';
 import '../widgets/coming_soon.dart';
 import '../widgets/round_icon_button.dart';
+import '../data/dummy_animals.dart';
 import '../data/mock_data.dart';
+import '../models/animal.dart';
 import 'listing_published_screen.dart';
 import 'owner_limit_sheet.dart';
 
@@ -22,6 +24,8 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
   final nameController = TextEditingController();
   final ageController = TextEditingController();
   final notesController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
+  bool _submitted = false;
 
   String selectedSpecies = 'Cat';
   String selectedSex = 'Male';
@@ -114,183 +118,211 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
 
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Help the right family get to know them.',
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.pets,
-                          size: 12, color: AppColors.primary),
-                      const SizedBox(width: 4),
-                      Text(
-                        '2 of 3 used',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 14),
-
-            SizedBox(
-              height: 110,
-              child: Row(
+        child: Form(
+          key: _formKey,
+          autovalidateMode: _submitted
+              ? AutovalidateMode.onUserInteraction
+              : AutovalidateMode.disabled,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 children: [
                   Expanded(
-                    flex: 3,
-                    child: _photoBox(context, main: true),
+                    child: Text(
+                      'Help the right family get to know them.',
+                      style: theme.textTheme.bodySmall,
+                    ),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    flex: 2,
-                    child: Column(
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Expanded(child: _photoBox(context)),
-                        const SizedBox(height: 10),
-                        Expanded(child: _photoBox(context)),
+                        const Icon(Icons.pets,
+                            size: 12, color: AppColors.primary),
+                        const SizedBox(width: 4),
+                        Text(
+                          '2 of 3 used',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ],
                     ),
                   ),
                 ],
               ),
-            ),
 
-            const SizedBox(height: 18),
+              const SizedBox(height: 14),
 
-            CustomTextField(
-              label: "Animal's name",
-              hint: 'e.g. Rami',
-              controller: nameController,
-            ),
-
-            const SizedBox(height: 14),
-
-            _label(theme, 'Species'),
-            _chipGroup(
-              ['Cat', 'Dog', 'Other'],
-              selectedSpecies,
-              (v) => selectedSpecies = v,
-            ),
-
-            const SizedBox(height: 14),
-
-            CustomTextField(
-              label: 'Age',
-              hint: 'Example: 2 years',
-              controller: ageController,
-            ),
-
-            const SizedBox(height: 14),
-
-            _label(theme, 'Sex'),
-            _chipGroup(
-              ['Male', 'Female', 'Unknown'],
-              selectedSex,
-              (v) => selectedSex = v,
-            ),
-
-            const SizedBox(height: 14),
-
-            _label(theme, 'Size'),
-            _chipGroup(
-              ['Small', 'Medium', 'Large'],
-              selectedSize,
-              (v) => selectedSize = v,
-            ),
-
-            const SizedBox(height: 14),
-
-            _label(theme, 'Vaccination'),
-            _chipGroup(
-              ['Vaccinated', 'Not vaccinated', 'Unknown'],
-              selectedVaccination,
-              (v) => selectedVaccination = v,
-            ),
-
-            const SizedBox(height: 14),
-
-            _label(theme, 'Additional information'),
-
-            TextField(
-              controller: notesController,
-              maxLines: 4,
-              decoration: InputDecoration(
-                hintText: 'Describe the animal and its personality...',
-                hintStyle: theme.textTheme.bodyMedium
-                    ?.copyWith(color: AppColors.textHint),
-                filled: true,
-                fillColor: AppColors.surface,
-                contentPadding: const EdgeInsets.all(14),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: AppColors.border),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: AppColors.border),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: AppColors.primary),
+              SizedBox(
+                height: 110,
+                child: Row(
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: _photoBox(context, main: true),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      flex: 2,
+                      child: Column(
+                        children: [
+                          Expanded(child: _photoBox(context)),
+                          const SizedBox(height: 10),
+                          Expanded(child: _photoBox(context)),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
 
-            const SizedBox(height: 26),
+              const SizedBox(height: 18),
 
-            CustomButton(
-              label: 'Post animal',
-              onPressed: () {
-                if (nameController.text.trim().isEmpty) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Please enter the animal name'),
+              CustomTextField(
+                label: "Animal's name",
+                hint: 'e.g. Rami',
+                controller: nameController,
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? "Enter the animal's name"
+                    : null,
+              ),
+
+              const SizedBox(height: 14),
+
+              _label(theme, 'Species'),
+              _chipGroup(
+                ['Cat', 'Dog', 'Other'],
+                selectedSpecies,
+                (v) => selectedSpecies = v,
+              ),
+
+              const SizedBox(height: 14),
+
+              CustomTextField(
+                label: 'Age',
+                hint: 'Example: 2 years',
+                controller: ageController,
+                validator: (v) {
+                  final text = (v ?? '').trim();
+                  if (text.isEmpty) return 'Enter the age';
+                  final valid = RegExp(
+                    r'^\d{1,2}(\.\d)?\s*(month|months|year|years)$',
+                    caseSensitive: false,
+                  ).hasMatch(text);
+                  return valid ? null : 'Use a format like "2 years" or "8 months"';
+                },
+              ),
+
+              const SizedBox(height: 14),
+
+              _label(theme, 'Sex'),
+              _chipGroup(
+                ['Male', 'Female', 'Unknown'],
+                selectedSex,
+                (v) => selectedSex = v,
+              ),
+
+              const SizedBox(height: 14),
+
+              _label(theme, 'Size'),
+              _chipGroup(
+                ['Small', 'Medium', 'Large'],
+                selectedSize,
+                (v) => selectedSize = v,
+              ),
+
+              const SizedBox(height: 14),
+
+              _label(theme, 'Vaccination'),
+              _chipGroup(
+                ['Vaccinated', 'Not vaccinated', 'Unknown'],
+                selectedVaccination,
+                (v) => selectedVaccination = v,
+              ),
+
+              const SizedBox(height: 14),
+
+              _label(theme, 'Additional information'),
+
+              TextField(
+                controller: notesController,
+                maxLines: 4,
+                decoration: InputDecoration(
+                  hintText: 'Describe the animal and its personality...',
+                  hintStyle: theme.textTheme.bodyMedium
+                      ?.copyWith(color: AppColors.textHint),
+                  filled: true,
+                  fillColor: AppColors.surface,
+                  contentPadding: const EdgeInsets.all(14),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: AppColors.border),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: AppColors.border),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: AppColors.primary),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 26),
+
+              CustomButton(
+                label: 'Post animal',
+                onPressed: () {
+                  if (!_submitted) setState(() => _submitted = true);
+                  if (!(_formKey.currentState?.validate() ?? false)) return;
+
+                  final animal = Animal(
+                    id: 'posted_${DateTime.now().millisecondsSinceEpoch}',
+                    name: nameController.text.trim(),
+                    species: selectedSpecies,
+                    sex: selectedSex,
+                    size: selectedSize,
+                    ageLabel: ageController.text.trim(),
+                    distanceKm: 1,
+                    image: 'assets/images/logo.png',
+                    shelterName:
+                        selectedUserRole == 'shelter' ? 'Refuge El Rifq' : 'Rami',
+                    location: 'Alger',
+                    health: selectedVaccination,
+                    temperament: notesController.text.trim(),
+                    story: notesController.text.trim(),
+                  );
+                  kAnimals.insert(0, animal);
+
+                  ownerPostedCount++;
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ListingPublishedScreen(animal: animal),
                     ),
                   );
-                  return;
-                }
+                },
+              ),
 
-                ownerPostedCount++;
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => ListingPublishedScreen(
-                      animalName: nameController.text.trim(),
-                    ),
-                  ),
-                );
-              },
-            ),
+              const SizedBox(height: 12),
 
-            const SizedBox(height: 12),
-
-            CustomButton(
-              label: 'Cancel',
-              kind: ButtonKind.secondary,
-              onPressed: () => Navigator.pop(context),
-            ),
-          ],
+              CustomButton(
+                label: 'Cancel',
+                kind: ButtonKind.secondary,
+                onPressed: () => Navigator.pop(context),
+              ),
+            ],
+          ),
         ),
       ),
     );
