@@ -3,6 +3,7 @@ import '../models/animal.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import 'status_badge.dart';
+import '../session/saved_animals.dart';//added in fixing btw
 
 /// urgent  = horizontal carousel card on Home
 /// compact = "Near you" grid card
@@ -29,7 +30,7 @@ class AnimalCard extends StatefulWidget {
 }
 
 class _AnimalCardState extends State<AnimalCard> {
-  bool _fav = false;
+ // bool _fav = false; w dont need it
 
   Animal get a => widget.animal;
 
@@ -45,22 +46,28 @@ class _AnimalCardState extends State<AnimalCard> {
     }
   }
 
-  Widget _heart() => GestureDetector(
-        onTap: () => setState(() => _fav = !_fav),
-        child: Container(
-          width: 34,
-          height: 34,
-          decoration: const BoxDecoration(
-            color: AppColors.surface,
-            shape: BoxShape.circle,
+ Widget _heart() => ListenableBuilder(
+      listenable: savedAnimals,
+      builder: (_, __) {
+        final fav = savedAnimals.isSaved(a.id);
+        return GestureDetector(
+          onTap: () => savedAnimals.toggle(a.id),
+          child: Container(
+            width: 34,
+            height: 34,
+            decoration: const BoxDecoration(
+              color: AppColors.surface,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              fav ? Icons.favorite : Icons.favorite_border,
+              size: 18,
+              color: AppColors.primary,
+            ),
           ),
-          child: Icon(
-            _fav ? Icons.favorite : Icons.favorite_border,
-            size: 18,
-            color: AppColors.primary,
-          ),
-        ),
-      );
+        );
+      },
+    );
 
   Widget _photo(double height) {
     final v = widget.variant;

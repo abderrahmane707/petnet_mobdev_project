@@ -185,6 +185,15 @@ const kMockConversations = [
 /// 'adopter' | 'owner' | 'shelter'  (MVP: in-memory, no backend)
 String selectedUserRole = 'adopter';
 
+final Map<String, String> registeredRoles = {
+  'adopter@petnet.dz': 'adopter',
+  'owner@petnet.dz': 'owner',
+  'shelter@petnet.dz': 'shelter',
+};
+
+String roleForEmail(String email) =>
+    registeredRoles[email.trim().toLowerCase()] ?? 'adopter';
+
 int ownerPostedCount = 4;       // demo: the next post hits the limit
 const int ownerLimit = 5;
 bool shelterHasPlus = false;   // set to true by the Subscription request page

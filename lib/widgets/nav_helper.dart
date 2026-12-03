@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
+
 import '../data/mock_data.dart';
 import '../screens/adopter_profile_screen.dart';
+import '../screens/free_plan_limit_sheet.dart';
 import '../screens/home_screen.dart';
 import '../screens/incoming_requests_screen.dart';
 import '../screens/owner_profile_screen.dart';
 import '../screens/post_animal_screen.dart';
 import '../screens/search_screen.dart';
 import '../screens/shelter_profile_screen.dart';
+import '../screens/saved_screen.dart';
 
 /// Returns the profile screen matching [role] (defaults to [selectedUserRole]).
 Widget profileScreenForRole([String? role]) {
@@ -28,6 +31,10 @@ bool showPostForRole([String? role]) {
 
 /// Opens the Post an animal page (page 20).
 void navigateToPost(BuildContext context) {
+  if (selectedUserRole.toLowerCase() == 'shelter' && !shelterHasPlus) {
+    showFreePlanLimitSheet(context);
+    return;
+  }
   Navigator.push(
     context,
     MaterialPageRoute(builder: (_) => const PostAnimalScreen()),
@@ -65,7 +72,7 @@ void navigateToTab(
     case 2:
       Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (_) => const AdopterProfileScreen()),
+        MaterialPageRoute(builder: (_) => const SavedScreen()),
         (route) => route.isFirst,
       );
       return;

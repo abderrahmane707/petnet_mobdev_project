@@ -1,6 +1,6 @@
 import '../models/animal.dart';
 
-const List<Animal> kAnimals = [
+final List<Animal> kAnimals = [
   Animal(
     id: 'rami',
     name: 'Rami',
