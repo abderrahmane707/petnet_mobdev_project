@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/dummy_animals.dart';
+import '../session/app_session.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../models/animal.dart';
@@ -24,7 +25,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  static const _userName = 'Amina';
   static const _chips = ['All', 'Dogs', 'Cats', 'Birds', 'Other'];
   static const _hp = EdgeInsets.symmetric(horizontal: 20);
 
@@ -81,38 +81,44 @@ class _HomeScreenState extends State<HomeScreen> {
             // Greeting + location
             Padding(
               padding: _hp,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Good morning, $_userName',
-                    style: theme.textTheme.headlineMedium,
-                  ),
-                  const SizedBox(height: 10),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
+              child: ListenableBuilder(
+                listenable: appSession,
+                builder: (_, _) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      appSession.greeting,
+                      style: theme.textTheme.headlineMedium,
                     ),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(AppRadius.pill),
-                      border: Border.all(color: AppColors.border),
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.location_on_outlined,
+                            size: 14,
+                            color: AppColors.brown,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            appSession.displayWilaya,
+                            style: theme.textTheme.labelMedium,
+                          ),
+                        ],
+                      ),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.location_on_outlined,
-                          size: 14,
-                          color: AppColors.brown,
-                        ),
-                        const SizedBox(width: 4),
-                        Text('Oran', style: theme.textTheme.labelMedium),
-                      ],
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 18),

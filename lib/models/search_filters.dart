@@ -90,7 +90,7 @@ class SearchFilters {
     final q = query.trim().toLowerCase();
     if (q.isNotEmpty) {
       final haystack =
-          '${animal.name} ${animal.species} ${animal.shelterName} ${animal.location} ${animal.condition ?? ''}'
+          '${animal.name} ${animal.species} ${animal.breed} ${animal.shelterName} ${animal.location} ${animal.condition ?? ''}'
               .toLowerCase();
       if (!haystack.contains(q)) return false;
     }

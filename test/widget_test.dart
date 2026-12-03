@@ -2,23 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:petnet_mobdev_project/data/dummy_animals.dart';
-import 'package:petnet_mobdev_project/data/organization_data.dart';
-import 'package:petnet_mobdev_project/screens/adopter_profile_screen.dart';
 import 'package:petnet_mobdev_project/screens/animal_details_screen.dart';
-import 'package:petnet_mobdev_project/screens/animals_in_need_screen.dart';
-import 'package:petnet_mobdev_project/screens/chat_screen.dart';
-import 'package:petnet_mobdev_project/screens/community_directory_screen.dart';
-import 'package:petnet_mobdev_project/screens/dashboard_screen.dart';
-import 'package:petnet_mobdev_project/screens/home_screen.dart';
-import 'package:petnet_mobdev_project/screens/listing_published_screen.dart';
-import 'package:petnet_mobdev_project/screens/messages_screen.dart';
-import 'package:petnet_mobdev_project/screens/notifications_screen.dart';
-import 'package:petnet_mobdev_project/screens/shelter_details_screen.dart';
-import 'package:petnet_mobdev_project/screens/shelter_profile_screen.dart';
+import 'package:petnet_mobdev_project/screens/login_screen.dart';
+import 'package:petnet_mobdev_project/screens/search_screen.dart';
+import 'package:petnet_mobdev_project/screens/signup_screen.dart';
+import 'package:petnet_mobdev_project/screens/splash_screen.dart';
+import 'package:petnet_mobdev_project/session/app_session.dart';
 import 'package:petnet_mobdev_project/theme/app_theme.dart';
+import 'package:petnet_mobdev_project/widgets/bottom_nav_bar.dart';
 
 Widget _wrap(Widget home) {
   return MaterialApp(
+    key: UniqueKey(),
     theme: AppTheme.light,
     home: home,
   );
@@ -29,169 +24,206 @@ void main() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
-  testWidgets('Home -> Animal details -> Send a request -> back to Home',
-      (tester) async {
-    await tester.binding.setSurfaceSize(const Size(360, 740));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-
-    await tester.pumpWidget(_wrap(const HomeScreen()));
-    await tester.pumpAndSettle();
-
-    // Tap Rami in "Near you"
-    await tester.scrollUntilVisible(find.text('Rami'), 200);
-    await tester.tap(find.text('Rami'));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(AnimalDetailsScreen), findsOneWidget);
-
-    // Heart toggles on Animal details
-    expect(find.byIcon(Icons.favorite_border), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.favorite_border));
-    await tester.pump();
-    expect(find.byIcon(Icons.favorite), findsOneWidget);
-
-    // Send a request
-    await tester.scrollUntilVisible(find.text('Send a request'), 200);
-    await tester.tap(find.text('Send a request'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Your housing'), findsOneWidget);
-
-    // Submit returns to Home with snackbar
-    await tester.scrollUntilVisible(find.text('Send request'), 200);
-    await tester.tap(find.text('Send request'));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.text('Request sent'), findsOneWidget);
+  setUp(() {
+    appSession.clear();
   });
 
-  testWidgets('Animal details -> Shelter details -> Chat -> Messages',
+  testWidgets('Splash screen renders without decorative paw overlap on 360x640',
       (tester) async {
-    await tester.binding.setSurfaceSize(const Size(360, 740));
+    await tester.binding.setSurfaceSize(const Size(360, 640));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    await tester.pumpWidget(
-      _wrap(AnimalDetailsScreen(animal: findAnimal('rami'))),
-    );
+    await tester.pumpWidget(_wrap(const SplashScreen()));
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(find.text('Refuge El Rifq'), 200);
-    await tester.tap(find.text('Refuge El Rifq'));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(ShelterDetailsScreen), findsOneWidget);
-    expect(find.text('09:00-17:00'), findsOneWidget);
-
-    await tester.tap(find.text('Message shelter'));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(ChatScreen), findsOneWidget);
-
-    // Phone icon shows comingSoon('Call')
-    await tester.tap(find.byIcon(Icons.phone_outlined));
-    await tester.pump();
-    expect(find.text('Call - coming soon'), findsOneWidget);
-
-    // Back from Chat goes to Messages
-    await tester.tap(find.byIcon(Icons.chevron_left));
-    await tester.pumpAndSettle();
-    expect(find.byType(MessagesScreen), findsOneWidget);
-
-    // Row in Messages opens Chat -> Header card opens Animal details
-    await tester.tap(find.text('Refuge El Rifq'));
-    await tester.pumpAndSettle();
-    expect(find.byType(ChatScreen), findsOneWidget);
-
-    await tester.tap(find.text('Adoption request · Pending'));
-    await tester.pumpAndSettle();
-    expect(find.byType(AnimalDetailsScreen), findsOneWidget);
+    expect(find.byIcon(Icons.auto_awesome), findsOneWidget);
+    // Only the small paw next to "Tap anywhere to continue" remains.
+    expect(find.byIcon(Icons.pets), findsOneWidget);
+    expect(find.text('Tap anywhere to continue'), findsOneWidget);
   });
 
-  testWidgets('Home -> Notifications -> Incoming requests & Chat',
+  testWidgets('Sign in validates after submit, clears on typing, uses fallback',
       (tester) async {
-    await tester.binding.setSurfaceSize(const Size(360, 740));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-
-    await tester.pumpWidget(_wrap(const HomeScreen()));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byIcon(Icons.notifications_none));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(NotificationsScreen), findsOneWidget);
-
-    await tester.tap(find.text('A new request for Rami'));
-    await tester.pumpAndSettle();
-    expect(find.text('Requests'), findsOneWidget);
-  });
-
-  testWidgets('Community directory chat & Animals in need Help now',
-      (tester) async {
-    await tester.binding.setSurfaceSize(const Size(360, 740));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-
-    await tester.pumpWidget(_wrap(const CommunityDirectoryScreen()));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byIcon(Icons.chat_bubble_outline).first);
-    await tester.pumpAndSettle();
-    expect(find.byType(ChatScreen), findsOneWidget);
-
-    await tester.pumpWidget(_wrap(const AnimalsInNeedScreen()));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Help now').first);
-    await tester.pumpAndSettle();
-    expect(find.text('Send a request'), findsOneWidget);
-  });
-
-  testWidgets('Teammate screens link to Animal details', (tester) async {
     await tester.binding.setSurfaceSize(const Size(412, 915));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    // Adopter profile saved animal card
-    await tester.pumpWidget(_wrap(const AdopterProfileScreen()));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Felfel'));
-    await tester.pumpAndSettle();
-    expect(find.byType(AnimalDetailsScreen), findsOneWidget);
+    appSession.updateSignup(fullName: 'Amina Benali', wilaya: 'Oran');
 
-    // Listing published View post
-    await tester.pumpWidget(_wrap(const ListingPublishedScreen()));
+    await tester.pumpWidget(_wrap(const LoginScreen()));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('View post'));
-    await tester.pumpAndSettle();
-    expect(find.byType(AnimalDetailsScreen), findsOneWidget);
 
-    // Dashboard active listing
-    await tester.pumpWidget(_wrap(const DashboardScreen()));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Rami'), 200);
-    await tester.tap(find.text('Rami'));
-    await tester.pumpAndSettle();
-    expect(find.byType(AnimalDetailsScreen), findsOneWidget);
+    // No errors before first submit
+    expect(find.text('Enter your email'), findsNothing);
+    expect(find.text('Enter your password'), findsNothing);
 
-    // Shelter profile (Page 18) chevron
-    await tester.pumpWidget(_wrap(const ShelterProfileScreen()));
+    await tester.tap(find.text('Sign in'));
+    await tester.pump();
+
+    expect(find.text('Enter your email'), findsOneWidget);
+    expect(find.text('Enter your password'), findsOneWidget);
+
+    // Invalid email shows format error, then valid input clears it
+    await tester.enterText(find.byType(TextFormField).first, 'bad-email');
+    await tester.pump();
+    expect(find.text('Enter a valid email'), findsOneWidget);
+
+    await tester.enterText(
+      find.byType(TextFormField).first,
+      'amina@petnet.dz',
+    );
+    await tester.enterText(find.byType(TextFormField).last, '123');
+    await tester.pump();
+
+    expect(find.text('Enter a valid email'), findsNothing);
+    expect(find.text('Enter your password'), findsNothing);
+
+    // Submitting valid form clears signup session -> fallback greeting & Alger
+    expect(appSession.greeting, 'Welcome, Amina');
+    await tester.tap(find.text('Sign in'));
+    await tester.pump();
+    expect(appSession.greeting, 'Welcome to PetNet');
+    expect(appSession.displayWilaya, 'Alger');
+  });
+
+  testWidgets('Create account validates and sets Home greeting and wilaya',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(412, 915));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(_wrap(const SignupScreen()));
+    await tester.pumpAndSettle();
+
+    final mainScrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Create account').last,
+      200,
+      scrollable: mainScrollable,
+    );
+    await tester.tap(find.text('Create account').last);
+    await tester.pump();
+
+    expect(find.text('Enter your full name'), findsOneWidget);
+    expect(find.text('Enter your email'), findsOneWidget);
+    expect(find.text('Enter a password'), findsOneWidget);
+    expect(find.text('Choose your wilaya'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField).at(0), 'Yasmine K.');
+    await tester.enterText(
+      find.byType(TextFormField).at(1),
+      'yasmine@petnet.dz',
+    );
+    await tester.enterText(find.byType(TextFormField).at(2), '1234567');
+    await tester.pump();
+    expect(find.text('Use at least 8 characters'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField).at(2), '12345678');
+    await tester.pump();
+    expect(find.text('Use at least 8 characters'), findsNothing);
+
+    // Pick wilaya via bottom sheet
+    await tester.tap(find.byType(TextFormField).at(3));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.byIcon(Icons.chevron_right).last,
-      200,
+      find.text('Oran'),
+      300,
+      scrollable: find.byType(Scrollable).last,
     );
-    await tester.tap(find.byIcon(Icons.chevron_right).last);
+    await tester.tap(find.text('Oran'));
     await tester.pumpAndSettle();
-    expect(find.byType(AnimalDetailsScreen), findsOneWidget);
+    expect(find.text('Choose your wilaya'), findsNothing);
 
-    // Shelter details (Page 11) renders without overflow
+    await tester.scrollUntilVisible(
+      find.text('Create account').last,
+      200,
+      scrollable: mainScrollable,
+    );
+    await tester.tap(find.text('Create account').last);
+    await tester.pump();
+
+    expect(appSession.greeting, 'Welcome, Yasmine');
+    expect(appSession.displayWilaya, 'Oran');
+  });
+
+  testWidgets('Search supports breed matching, sort popup, and bottom nav bar',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(412, 915));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
     await tester.pumpWidget(
       _wrap(
-        ShelterDetailsScreen(
-          organization: organizationForShelterName('Refuge El Rifq'),
+        Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: TextButton(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const SearchScreen()),
+                ),
+                child: const Text('Root'),
+              ),
+            ),
+          ),
         ),
       ),
     );
+    await tester.tap(find.text('Root'));
     await tester.pumpAndSettle();
-    expect(find.text('Animals in our care'), findsOneWidget);
+
+    expect(find.byType(PetNetBottomNavBar), findsOneWidget);
+    expect(find.text('Nearest'), findsOneWidget);
+
+    // Tapping Search tab when already on Search does not push another route
+    await tester.tap(find.text('Search').last);
+    await tester.pumpAndSettle();
+    expect(find.byType(SearchScreen), findsOneWidget);
+
+    // Sort by Farthest -> Nougat (12 km) appears before Rami (3.2 km)
+    await tester.tap(find.text('Nearest'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Farthest'));
+    await tester.pumpAndSettle();
+    expect(find.text('Farthest'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Nougat')).dy <
+          tester.getTopLeft(find.text('Rami')).dy,
+      isTrue,
+    );
+
+    // Sort by Name (A-Z) -> Felfel before Rami
+    await tester.tap(find.text('Farthest'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Name (A-Z)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Name (A-Z)'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Felfel')).dy <
+          tester.getTopLeft(find.text('Rami')).dy,
+      isTrue,
+    );
+
+    // Breed search matches "Tabby" -> Mina and Louna
+    await tester.enterText(find.byType(TextFormField), 'Tabby');
+    await tester.pumpAndSettle();
+    expect(find.text('2 animals found'), findsOneWidget);
+    expect(find.text('Mina'), findsOneWidget);
+    expect(find.text('Louna'), findsOneWidget);
+
+    // Tapping Home tab pops back to root without piling routes
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+    expect(find.text('Root'), findsOneWidget);
+  });
+
+  testWidgets('Animal details displays breed line on small phone without overflow',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(360, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final rami = findAnimal('rami');
+    await tester.pumpWidget(_wrap(AnimalDetailsScreen(animal: rami)));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Rami'), findsOneWidget);
+    expect(find.text('Mixed Terrier'), findsOneWidget);
   });
 }

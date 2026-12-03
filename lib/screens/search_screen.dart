@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
 
 import '../data/dummy_animals.dart';
+import '../models/animal.dart';
 import '../models/search_filters.dart';
 import '../theme/app_colors.dart';
 import '../widgets/animal_card.dart';
-import '../widgets/coming_soon.dart';
+import '../widgets/bottom_nav_bar.dart';
 import '../widgets/custom_text_field.dart';
+import '../widgets/nav_helper.dart';
 import '../widgets/removable_chip.dart';
 import '../widgets/round_icon_button.dart';
 import 'animal_details_screen.dart';
 import 'filters_screen.dart';
+
+enum _SortOrder { nearest, farthest, nameAz }
 
 /// Page 7 - Search
 class SearchScreen extends StatefulWidget {
@@ -27,6 +31,26 @@ class SearchScreen extends StatefulWidget {
 class _SearchScreenState extends State<SearchScreen> {
   late SearchFilters _filters;
   late final TextEditingController _searchCtrl;
+  _SortOrder _sort = _SortOrder.nearest;
+
+  String get _sortLabel => switch (_sort) {
+        _SortOrder.nearest => 'Nearest',
+        _SortOrder.farthest => 'Farthest',
+        _SortOrder.nameAz => 'Name (A-Z)',
+      };
+
+  List<Animal> _sorted(List<Animal> list) {
+    final copy = List<Animal>.of(list);
+    switch (_sort) {
+      case _SortOrder.nearest:
+        copy.sort((a, b) => a.distanceKm.compareTo(b.distanceKm));
+      case _SortOrder.farthest:
+        copy.sort((a, b) => b.distanceKm.compareTo(a.distanceKm));
+      case _SortOrder.nameAz:
+        copy.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    }
+    return copy;
+  }
 
   @override
   void initState() {
@@ -71,10 +95,16 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final results = _filters.apply(kAnimals);
+    final results = _sorted(_filters.apply(kAnimals));
     final chips = _filters.activeChips;
 
     return Scaffold(
+      bottomNavigationBar: PetNetBottomNavBar(
+        currentIndex: 1,
+        showPost: showPostForRole(),
+        onTap: (i) => navigateToTab(context, i, currentIndex: 1),
+        onPost: () => navigateToPost(context),
+      ),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -171,7 +201,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   itemCount: chips.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 8),
+                  separatorBuilder: (_, _) => const SizedBox(width: 8),
                   itemBuilder: (_, i) => RemovableChip(
                     label: chips[i].label,
                     onRemove: () => setState(() {
@@ -208,24 +238,43 @@ class _SearchScreenState extends State<SearchScreen> {
                       ],
                     ),
                   ),
-                  GestureDetector(
-                    onTap: () => comingSoon(context, 'Sort'),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'Nearest',
-                          style: theme.textTheme.labelMedium?.copyWith(
+                  PopupMenuButton<_SortOrder>(
+                    initialValue: _sort,
+                    color: AppColors.surface,
+                    onSelected: (value) => setState(() => _sort = value),
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(
+                        value: _SortOrder.nearest,
+                        child: Text('Nearest'),
+                      ),
+                      PopupMenuItem(
+                        value: _SortOrder.farthest,
+                        child: Text('Farthest'),
+                      ),
+                      PopupMenuItem(
+                        value: _SortOrder.nameAz,
+                        child: Text('Name (A-Z)'),
+                      ),
+                    ],
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            _sortLabel,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: AppColors.primary,
+                            ),
+                          ),
+                          const SizedBox(width: 2),
+                          const Icon(
+                            Icons.chevron_right,
+                            size: 18,
                             color: AppColors.primary,
                           ),
-                        ),
-                        const SizedBox(width: 2),
-                        const Icon(
-                          Icons.chevron_right,
-                          size: 18,
-                          color: AppColors.primary,
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -279,7 +328,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   : ListView.separated(
                       padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
                       itemCount: results.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 12),
+                      separatorBuilder: (_, _) => const SizedBox(height: 12),
                       itemBuilder: (_, i) => AnimalCard(
                         animal: results[i],
                         variant: AnimalCardVariant.row,

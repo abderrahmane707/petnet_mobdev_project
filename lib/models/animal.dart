@@ -4,6 +4,7 @@ class Animal {
   final String id;
   final String name;
   final String species; // Dog, Cat, Bird, Rabbit...
+  final String breed;
   final String sex;
   final String size;
   final String ageLabel; // "2 years", "8 months"
@@ -23,6 +24,7 @@ class Animal {
     required this.id,
     required this.name,
     required this.species,
+    this.breed = '',
     required this.sex,
     required this.size,
     required this.ageLabel,

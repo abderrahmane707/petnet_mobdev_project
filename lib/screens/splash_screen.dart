@@ -21,36 +21,33 @@ class SplashScreen extends StatelessWidget {
           child: Stack(
             children: [
               Positioned(
-                top: 110,
-                right: 60,
+                top: 64,
+                right: 48,
                 child: Icon(Icons.auto_awesome,
                     size: 28, color: AppColors.green.withValues(alpha: 0.7)),
               ),
-              Positioned(
-                left: 50,
-                bottom: 230,
-                child: Icon(Icons.pets,
-                    size: 18, color: AppColors.green.withValues(alpha: 0.6)),
-              ),
               Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Image.asset(
-                      'assets/images/logo.png',
-                      height: 130,
-                      errorBuilder: (_, __, ___) => const Icon(Icons.pets,
-                          size: 90, color: AppColors.primary),
-                    ),
-                    const SizedBox(height: 16),
-                    const PetNetLogo(size: 44, showIcon: false),
-                    const SizedBox(height: 24),
-                    Text(
-                      'One Network,\nCountless Second Chances',
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.titleLarge,
-                    ),
-                  ],
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 48, 24, 72),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Image.asset(
+                        'assets/images/logo.png',
+                        height: 130,
+                        errorBuilder: (_, _, _) => const Icon(Icons.pets,
+                            size: 90, color: AppColors.primary),
+                      ),
+                      const SizedBox(height: 16),
+                      const PetNetLogo(size: 44, showIcon: false),
+                      const SizedBox(height: 24),
+                      Text(
+                        'One Network,\nCountless Second Chances',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.titleLarge,
+                      ),
+                    ],
+                  ),
                 ),
               ),
               Positioned(
