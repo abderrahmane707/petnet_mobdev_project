@@ -26,10 +26,10 @@ flutter:
 
   assets:
     - assets/images/
-
+    
 flutter_launcher_icons:
   android: true
   ios: false
-  image_path: "assets/icon/app_icon.png"
+  image_path: "assets/images/logo.png"
   adaptive_icon_background: "#F7EBDD"
-  adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"
+  adaptive_icon_foreground: "assets/images/app_icon_foreground.png"
