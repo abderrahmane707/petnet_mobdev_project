@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../data/mock_data.dart';
-import '../screens/adopter_profile_screen.dart';
 import '../screens/free_plan_limit_sheet.dart';
 import '../screens/home_screen.dart';
 import '../screens/incoming_requests_screen.dart';
 import '../screens/owner_profile_screen.dart';
 import '../screens/post_animal_screen.dart';
+import '../screens/saved_screen.dart';
 import '../screens/search_screen.dart';
 import '../screens/shelter_profile_screen.dart';
-import '../screens/saved_screen.dart';
+import '../screens/adopter_profile_screen.dart';
 
 /// Returns the profile screen matching [role] (defaults to [selectedUserRole]).
 Widget profileScreenForRole([String? role]) {
@@ -42,7 +42,7 @@ void navigateToPost(BuildContext context) {
 }
 
 /// Shared bottom-nav handler for all screens.
-/// Tabs: 0 Home, 1 Search, 2 Saved (Adopter profile), 3 Requests, 4 Profile.
+/// Tabs: 0 Home, 1 Search, 2 Saved (SavedScreen), 3 Requests, 4 Profile.
 void navigateToTab(
   BuildContext context,
   int index, {

@@ -14,10 +14,8 @@ final List<Animal> kAnimals = [
     shelterName: 'Refuge El Rifq',
     location: 'El Biar, Alger',
     health: 'Vaccinated · Dewormed · Neutered',
-    temperament:
-        'Gentle, playful and wonderful with children. Loves quiet walks and sunny corners.',
-    story:
-        'Found near a neighborhood market, Rami has learned to trust and is ready for a patient family.',
+    temperament: 'Gentle, playful and wonderful with children. Loves quiet walks and sunny corners.',
+    story: 'Found near a neighborhood market, Rami has learned to trust and is ready for a patient family.',
   ),
   Animal(
     id: 'felfel',

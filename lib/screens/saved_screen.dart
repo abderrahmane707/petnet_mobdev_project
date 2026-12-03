@@ -35,9 +35,8 @@ class SavedScreen extends StatelessWidget {
       body: ListenableBuilder(
         listenable: savedAnimals,
         builder: (_, __) {
-          final saved = kAnimals
-              .where((a) => savedAnimals.isSaved(a.id))
-              .toList();
+          final saved =
+              kAnimals.where((a) => savedAnimals.isSaved(a.id)).toList();
 
           if (saved.isEmpty) {
             return Center(
@@ -46,16 +45,11 @@ class SavedScreen extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
-                      Icons.favorite_border,
-                      size: 48,
-                      color: AppColors.brown,
-                    ),
+                    const Icon(Icons.favorite_border,
+                        size: 48, color: AppColors.brown),
                     const SizedBox(height: 12),
-                    Text(
-                      'No saved animals yet',
-                      style: theme.textTheme.titleMedium,
-                    ),
+                    Text('No saved animals yet',
+                        style: theme.textTheme.titleMedium),
                     const SizedBox(height: 4),
                     Text(
                       'Tap the heart on an animal to save it here.',
