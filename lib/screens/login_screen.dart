@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../data/mock_data.dart';
 import '../session/app_session.dart';
 import '../theme/app_colors.dart';
 import '../widgets/coming_soon.dart';
@@ -34,6 +35,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     // MVP: no backend, clear signup session so Home falls back to defaults.
     appSession.clear();
+    selectedUserRole = roleForEmail(_emailCtrl.text);
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (_) => const HomeScreen()),

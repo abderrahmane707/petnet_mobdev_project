@@ -4,7 +4,6 @@ import '../data/mock_data.dart';
 import '../theme/app_colors.dart';
 import '../widgets/animal_card.dart';
 import '../widgets/bottom_nav_bar.dart';
-import '../widgets/coming_soon.dart';
 import '../widgets/nav_helper.dart';
 import '../widgets/request_card.dart';
 import '../widgets/round_icon_button.dart';
@@ -12,6 +11,7 @@ import 'animal_details_screen.dart';
 import 'choose_plan_screen.dart';
 import 'free_plan_limit_sheet.dart';
 import 'incoming_requests_screen.dart';
+import 'notifications_screen.dart';
 
 /// Page 23 (plus = false) and page 24 (plus = true) - Shelter dashboard
 class DashboardScreen extends StatefulWidget {
@@ -94,7 +94,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
                 RoundIconButton(
                   icon: Icons.notifications_none,
-                  onTap: () => comingSoon(context, 'Notifications'),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const NotificationsScreen(),
+                    ),
+                  ),
                 ),
               ],
             ),

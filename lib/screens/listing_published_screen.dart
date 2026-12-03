@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../data/dummy_animals.dart';
+import '../models/animal.dart';
 import '../theme/app_colors.dart';
 import '../widgets/bottom_nav_bar.dart';
 import '../widgets/coming_soon.dart';
@@ -9,8 +9,8 @@ import 'animal_details_screen.dart';
 
 /// Page 21 - Listing published
 class ListingPublishedScreen extends StatelessWidget {
-  final String animalName;
-  const ListingPublishedScreen({super.key, this.animalName = 'Rami'});
+  final Animal animal;
+  const ListingPublishedScreen({super.key, required this.animal});
 
   void _backHome(BuildContext context) =>
       Navigator.popUntil(context, (route) => route.isFirst);
@@ -47,7 +47,7 @@ class ListingPublishedScreen extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                '$animalName is now on PetNet!',
+                '${animal.name} is now on PetNet!',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.headlineSmall,
               ),
@@ -64,7 +64,7 @@ class ListingPublishedScreen extends StatelessWidget {
                   context,
                   MaterialPageRoute(
                     builder: (_) => AnimalDetailsScreen(
-                      animal: findAnimal(animalName),
+                      animal: animal,
                     ),
                   ),
                 ),

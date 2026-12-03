@@ -77,8 +77,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: _LanguageCard(
-                              name: 'Français',
-                              caption: 'French',
+                              name: 'English',
+                              caption: '',
                               selected: _language == 1,
                               onTap: () => setState(() => _language = 1),
                             ),
