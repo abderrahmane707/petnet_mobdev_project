@@ -1,5 +1,13 @@
 import 'package:flutter/material.dart';
 
+String? validateEmailField(String? value) {
+  final text = value?.trim() ?? '';
+  if (text.isEmpty) return 'Enter your email';
+  final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+  if (!emailRegex.hasMatch(text)) return 'Enter a valid email';
+  return null;
+}
+
 class CustomTextField extends StatefulWidget {
   final String? label;
   final String? hint;
@@ -10,6 +18,7 @@ class CustomTextField extends StatefulWidget {
   final bool readOnly;
   final VoidCallback? onTap;
   final Widget? suffix;
+  final FormFieldValidator<String>? validator;
 
   const CustomTextField({
     super.key,
@@ -22,6 +31,7 @@ class CustomTextField extends StatefulWidget {
     this.readOnly = false,
     this.onTap,
     this.suffix,
+    this.validator,
   });
 
   @override
@@ -42,12 +52,13 @@ class _CustomTextFieldState extends State<CustomTextField> {
           Text(widget.label!, style: theme.textTheme.titleSmall),
           const SizedBox(height: 8),
         ],
-        TextField(
+        TextFormField(
           controller: widget.controller,
           keyboardType: widget.keyboardType,
           obscureText: widget.isPassword && _obscure,
           readOnly: widget.readOnly,
           onTap: widget.onTap,
+          validator: widget.validator,
           style: theme.textTheme.bodyLarge,
           decoration: InputDecoration(
             hintText: widget.hint,

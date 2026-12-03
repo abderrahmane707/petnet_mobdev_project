@@ -183,6 +183,10 @@ class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
                   StatusBadge(_statusKind),
                 ],
               ),
+              if (a.breed.isNotEmpty) ...[
+                const SizedBox(height: 2),
+                Text(a.breed, style: theme.textTheme.bodySmall),
+              ],
               const SizedBox(height: 6),
 
               // Location + distance

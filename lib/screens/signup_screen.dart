@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../data/mock_data.dart';
 import '../data/wilayas.dart';
+import '../session/app_session.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../widgets/custom_button.dart';
@@ -25,11 +26,13 @@ class SignupScreen extends StatefulWidget {
 }
 
 class _SignupScreenState extends State<SignupScreen> {
+  final _formKey = GlobalKey<FormState>();
   final _nameCtrl = TextEditingController();
   final _emailCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
   final _wilayaCtrl = TextEditingController();
   int _role = 0;
+  bool _submitted = false;
 
   static const _roles = [
     _Role('Adopter', 'I want to adopt or foster an animal.',
@@ -84,8 +87,15 @@ class _SignupScreenState extends State<SignupScreen> {
   }
 
   void _createAccount() {
-    // MVP: no backend, store selected role in memory and go straight to home.
+    if (!_submitted) setState(() => _submitted = true);
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+
+    // MVP: no backend, store selected role and user info in memory and go to home.
     selectedUserRole = const ['adopter', 'owner', 'shelter'][_role];
+    appSession.updateSignup(
+      fullName: _nameCtrl.text,
+      wilaya: _wilayaCtrl.text,
+    );
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (_) => const HomeScreen()),
@@ -101,87 +111,107 @@ class _SignupScreenState extends State<SignupScreen> {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  RoundIconButton(
-                    icon: Icons.chevron_left,
-                    onTap: () => Navigator.maybePop(context),
-                  ),
-                  Expanded(
-                    child: Text('Create account',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.headlineSmall),
-                  ),
-                  const SizedBox(width: 44),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Text("Join Algeria's caring animal community.",
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: AppColors.textSecondary)),
-              const SizedBox(height: 20),
-              CustomTextField(
-                label: 'Full name',
-                hint: 'Your name',
-                controller: _nameCtrl,
-              ),
-              const SizedBox(height: 16),
-              CustomTextField(
-                label: 'Email',
-                hint: 'hello@example.com',
-                prefixIcon: Icons.mail_outline,
-                controller: _emailCtrl,
-                keyboardType: TextInputType.emailAddress,
-              ),
-              const SizedBox(height: 16),
-              CustomTextField(
-                label: 'Password',
-                hint: 'At least 8 characters',
-                prefixIcon: Icons.lock_outline,
-                controller: _passwordCtrl,
-                isPassword: true,
-              ),
-              const SizedBox(height: 16),
-              CustomTextField(
-                label: 'Wilaya',
-                hint: 'Select your wilaya',
-                controller: _wilayaCtrl,
-                readOnly: true,
-                onTap: _pickWilaya,
-                suffix: const Icon(Icons.chevron_right),
-              ),
-              const SizedBox(height: 20),
-              Text('I am joining as', style: theme.textTheme.titleSmall),
-              const SizedBox(height: 10),
-              for (var i = 0; i < _roles.length; i++) ...[
-                _RoleCard(
-                  role: _roles[i],
-                  selected: _role == i,
-                  onTap: () => setState(() => _role = i),
-                ),
-                const SizedBox(height: 12),
-              ],
-              const SizedBox(height: 8),
-              CustomButton(label: 'Create account', onPressed: _createAccount),
-              const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text('Already have an account?',
-                      style: theme.textTheme.bodyMedium),
-                  TextButton(
-                    onPressed: () => Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(builder: (_) => const LoginScreen()),
+          child: Form(
+            key: _formKey,
+            autovalidateMode: _submitted
+                ? AutovalidateMode.onUserInteraction
+                : AutovalidateMode.disabled,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    RoundIconButton(
+                      icon: Icons.chevron_left,
+                      onTap: () => Navigator.maybePop(context),
                     ),
-                    child: const Text('Sign in'),
+                    Expanded(
+                      child: Text('Create account',
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.headlineSmall),
+                    ),
+                    const SizedBox(width: 44),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Text("Join Algeria's caring animal community.",
+                    style: theme.textTheme.bodyMedium
+                        ?.copyWith(color: AppColors.textSecondary)),
+                const SizedBox(height: 20),
+                CustomTextField(
+                  label: 'Full name',
+                  hint: 'Your name',
+                  controller: _nameCtrl,
+                  validator: (v) => (v == null || v.trim().isEmpty)
+                      ? 'Enter your full name'
+                      : null,
+                ),
+                const SizedBox(height: 16),
+                CustomTextField(
+                  label: 'Email',
+                  hint: 'hello@example.com',
+                  prefixIcon: Icons.mail_outline,
+                  controller: _emailCtrl,
+                  keyboardType: TextInputType.emailAddress,
+                  validator: validateEmailField,
+                ),
+                const SizedBox(height: 16),
+                CustomTextField(
+                  label: 'Password',
+                  hint: 'At least 8 characters',
+                  prefixIcon: Icons.lock_outline,
+                  controller: _passwordCtrl,
+                  isPassword: true,
+                  validator: (v) {
+                    final text = v ?? '';
+                    if (text.isEmpty) return 'Enter a password';
+                    if (text.length < 8) return 'Use at least 8 characters';
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
+                CustomTextField(
+                  label: 'Wilaya',
+                  hint: 'Select your wilaya',
+                  controller: _wilayaCtrl,
+                  readOnly: true,
+                  onTap: _pickWilaya,
+                  suffix: const Icon(Icons.chevron_right),
+                  validator: (v) => (v == null || v.trim().isEmpty)
+                      ? 'Choose your wilaya'
+                      : null,
+                ),
+                const SizedBox(height: 20),
+                Text('I am joining as', style: theme.textTheme.titleSmall),
+                const SizedBox(height: 10),
+                for (var i = 0; i < _roles.length; i++) ...[
+                  _RoleCard(
+                    role: _roles[i],
+                    selected: _role == i,
+                    onTap: () => setState(() => _role = i),
                   ),
+                  const SizedBox(height: 12),
                 ],
-              ),
-            ],
+                const SizedBox(height: 8),
+                CustomButton(label: 'Create account', onPressed: _createAccount),
+                const SizedBox(height: 12),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text('Already have an account?',
+                        style: theme.textTheme.bodyMedium),
+                    TextButton(
+                      onPressed: () => Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(builder: (_) => const LoginScreen()),
+                      ),
+                      child: const Text('Sign in'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
