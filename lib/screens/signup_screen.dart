@@ -92,6 +92,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
     // MVP: no backend, store selected role and user info in memory and go to home.
     selectedUserRole = const ['adopter', 'owner', 'shelter'][_role];
+    registeredRoles[_emailCtrl.text.trim().toLowerCase()] = selectedUserRole;
     appSession.updateSignup(
       fullName: _nameCtrl.text,
       wilaya: _wilayaCtrl.text,

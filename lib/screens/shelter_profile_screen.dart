@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_button.dart';
 import '../widgets/bottom_nav_bar.dart';
-import '../widgets/coming_soon.dart';
 import '../widgets/nav_helper.dart';
 import '../widgets/round_icon_button.dart';
 import '../widgets/status_badge.dart';
@@ -13,6 +12,7 @@ import '../data/mock_data.dart';
 import 'animal_details_screen.dart';
 import 'edit_profile_screen.dart';
 import 'dashboard_screen.dart';
+import 'messages_screen.dart';
 import 'settings_screen.dart';
 
 class ShelterProfileScreen extends StatelessWidget {
@@ -134,7 +134,12 @@ class ShelterProfileScreen extends StatelessWidget {
 
                   CustomButton(
                     label: 'Contact shelter',
-                    onPressed: () => comingSoon(context, 'Messages'),
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const MessagesScreen(),
+                      ),
+                    ),
                   ),
 
                   const SizedBox(height: 10),
