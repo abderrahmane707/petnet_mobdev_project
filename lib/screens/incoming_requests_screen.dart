@@ -7,6 +7,7 @@ import '../widgets/request_card.dart';
 import '../widgets/status_badge.dart';
 
 /// Page 25 - Incoming requests (tabs Received / Sent)
+/// Adopters only send requests, so they see the Sent list without tabs.
 class IncomingRequestsScreen extends StatefulWidget {
   const IncomingRequestsScreen({super.key});
 
@@ -15,7 +16,9 @@ class IncomingRequestsScreen extends StatefulWidget {
 }
 
 class _IncomingRequestsScreenState extends State<IncomingRequestsScreen> {
-  int _tab = 0; // 0 = Received, 1 = Sent
+  bool get _isAdopter => selectedUserRole.toLowerCase() == 'adopter';
+
+  late int _tab = _isAdopter ? 1 : 0; // 0 = Received, 1 = Sent
 
   static const _segmentBg = Color(0xFFEBDCC8);
 
@@ -31,7 +34,9 @@ class _IncomingRequestsScreenState extends State<IncomingRequestsScreen> {
     return Scaffold(
       bottomNavigationBar: PetNetBottomNavBar(
         currentIndex: 3,
+        showPost: showPostForRole(),
         onTap: (i) => navigateToTab(context, i, currentIndex: 3),
+        onPost: () => navigateToPost(context),
       ),
       body: SafeArea(
         child: Column(
@@ -39,27 +44,31 @@ class _IncomingRequestsScreenState extends State<IncomingRequestsScreen> {
             const SizedBox(height: 12),
             Text('Requests', style: theme.textTheme.titleLarge),
             const SizedBox(height: 14),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: _segmentBg,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(child: _segment(theme, 'Received', 0)),
-                    Expanded(child: _segment(theme, 'Sent', 1)),
-                  ],
+            if (!_isAdopter) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: _segmentBg,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(child: _segment(theme, 'Received', 0)),
+                      Expanded(child: _segment(theme, 'Sent', 1)),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 14),
+              const SizedBox(height: 14),
+            ],
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-                children: _tab == 0 ? _received(theme) : _sent(theme),
+                children: (_isAdopter || _tab == 1)
+                    ? _sent(theme)
+                    : _received(theme),
               ),
             ),
           ],

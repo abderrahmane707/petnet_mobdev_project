@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/animal.dart';
+import '../session/saved_animals.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import 'status_badge.dart';
@@ -30,8 +31,6 @@ class AnimalCard extends StatefulWidget {
 }
 
 class _AnimalCardState extends State<AnimalCard> {
- // bool _fav = false; w dont need it
-
   Animal get a => widget.animal;
 
   BadgeKind get _statusKind {
@@ -46,28 +45,28 @@ class _AnimalCardState extends State<AnimalCard> {
     }
   }
 
- Widget _heart() => ListenableBuilder(
-      listenable: savedAnimals,
-      builder: (_, __) {
-        final fav = savedAnimals.isSaved(a.id);
-        return GestureDetector(
-          onTap: () => savedAnimals.toggle(a.id),
-          child: Container(
-            width: 34,
-            height: 34,
-            decoration: const BoxDecoration(
-              color: AppColors.surface,
-              shape: BoxShape.circle,
+  Widget _heart() => ListenableBuilder(
+        listenable: savedAnimals,
+        builder: (_, __) {
+          final fav = savedAnimals.isSaved(a.id);
+          return GestureDetector(
+            onTap: () => savedAnimals.toggle(a.id),
+            child: Container(
+              width: 34,
+              height: 34,
+              decoration: const BoxDecoration(
+                color: AppColors.surface,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                fav ? Icons.favorite : Icons.favorite_border,
+                size: 18,
+                color: AppColors.primary,
+              ),
             ),
-            child: Icon(
-              fav ? Icons.favorite : Icons.favorite_border,
-              size: 18,
-              color: AppColors.primary,
-            ),
-          ),
-        );
-      },
-    );
+          );
+        },
+      );
 
   Widget _photo(double height) {
     final v = widget.variant;
