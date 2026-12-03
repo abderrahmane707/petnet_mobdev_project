@@ -11,8 +11,6 @@ import '../widgets/round_icon_button.dart';
 import '../widgets/status_badge.dart';
 
 import 'animal_details_screen.dart';
-import 'owner_profile_screen.dart';
-import 'shelter_profile_screen.dart';
 import 'edit_profile_screen.dart';
 import 'incoming_requests_screen.dart';
 import 'settings_screen.dart';
@@ -186,42 +184,6 @@ class _AdopterProfileScreenState extends State<AdopterProfileScreen> {
                 child: _requestCard(context),
               ),
             ],
-
-            const SizedBox(height: 25),
-
-            const Divider(),
-
-            const SizedBox(height: 10),
-
-            Text('Other profiles (demo)', style: theme.textTheme.titleSmall),
-
-            const SizedBox(height: 12),
-
-            CustomButton(
-              label: 'Owner profile',
-              kind: ButtonKind.secondary,
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const OwnerProfileScreen()),
-                );
-              },
-            ),
-
-            const SizedBox(height: 10),
-
-            CustomButton(
-              label: 'Shelter profile',
-              kind: ButtonKind.secondary,
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const ShelterProfileScreen(),
-                  ),
-                );
-              },
-            ),
           ],
         ),
       ),

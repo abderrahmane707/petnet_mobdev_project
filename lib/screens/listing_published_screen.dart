@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/animal.dart';
 import '../theme/app_colors.dart';
 import '../widgets/bottom_nav_bar.dart';
@@ -33,8 +34,8 @@ class ListingPublishedScreen extends StatelessWidget {
               Image.asset(
                 'assets/images/cats_published.png',
                 height: 150,
-                errorBuilder: (_, __, ___) => const Icon(Icons.pets,
-                    size: 90, color: AppColors.primary),
+                errorBuilder: (_, __, ___) =>
+                    const Icon(Icons.pets, size: 90, color: AppColors.primary),
               ),
               const SizedBox(height: 16),
               Text(
@@ -63,9 +64,7 @@ class ListingPublishedScreen extends StatelessWidget {
                 onPressed: () => Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => AnimalDetailsScreen(
-                      animal: animal,
-                    ),
+                    builder: (_) => AnimalDetailsScreen(animal: animal),
                   ),
                 ),
               ),

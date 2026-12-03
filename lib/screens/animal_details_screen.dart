@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/organization_data.dart';
 import '../models/animal.dart';
+import '../session/saved_animals.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_chip.dart';
@@ -25,8 +26,6 @@ class AnimalDetailsScreen extends StatefulWidget {
 }
 
 class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
-  bool _isFavorite = false;
-
   Animal get _animal => widget.animal;
 
   BadgeKind get _statusKind {
@@ -118,10 +117,12 @@ class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            _HeartToggleButton(
-                              isFavorite: _isFavorite,
-                              onTap: () =>
-                                  setState(() => _isFavorite = !_isFavorite),
+                            ListenableBuilder(
+                              listenable: savedAnimals,
+                              builder: (_, __) => _HeartToggleButton(
+                                isFavorite: savedAnimals.isSaved(a.id),
+                                onTap: () => savedAnimals.toggle(a.id),
+                              ),
                             ),
                             const SizedBox(width: 8),
                             RoundIconButton(
