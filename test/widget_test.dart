@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:petnet_mobdev_project/data/dummy_animals.dart';
-import 'package:petnet_mobdev_project/screens/animal_details_screen.dart';
-import 'package:petnet_mobdev_project/screens/login_screen.dart';
-import 'package:petnet_mobdev_project/screens/search_screen.dart';
-import 'package:petnet_mobdev_project/screens/signup_screen.dart';
-import 'package:petnet_mobdev_project/screens/splash_screen.dart';
-import 'package:petnet_mobdev_project/session/app_session.dart';
-import 'package:petnet_mobdev_project/theme/app_theme.dart';
-import 'package:petnet_mobdev_project/widgets/bottom_nav_bar.dart';
+import 'package:petnet_mobdev_project/features/animals/data/dummy_animals.dart';
+import 'package:petnet_mobdev_project/features/animals/presentation/screens/animal_details_screen.dart';
+import 'package:petnet_mobdev_project/features/auth/presentation/screens/login_screen.dart';
+import 'package:petnet_mobdev_project/features/animals/presentation/screens/search_screen.dart';
+import 'package:petnet_mobdev_project/features/auth/presentation/screens/signup_screen.dart';
+import 'package:petnet_mobdev_project/features/auth/presentation/screens/splash_screen.dart';
+import 'package:petnet_mobdev_project/features/auth/data/app_session.dart';
+import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
+import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
 
 Widget _wrap(Widget home) {
   return MaterialApp(
