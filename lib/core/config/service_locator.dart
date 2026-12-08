@@ -1,0 +1,23 @@
+import 'package:get_it/get_it.dart';
+
+final GetIt getIt = GetIt.instance;
+
+void setupLocator() {
+  // Member A repositories:
+  // TODO: register AnimalsRepository
+  // GetIt.I.registerLazySingleton<AnimalsRepository>(() => AnimalsRepository());
+  // TODO: register SavedRepository
+  // GetIt.I.registerLazySingleton<SavedRepository>(() => SavedRepository());
+  // TODO: register AuthRepository
+  // GetIt.I.registerLazySingleton<AuthRepository>(() => AuthRepository());
+  // TODO: register MessagesRepository
+  // GetIt.I.registerLazySingleton<MessagesRepository>(() => MessagesRepository());
+
+  // Member B repositories:
+  // TODO: register ProfileRepository
+  // GetIt.I.registerLazySingleton<ProfileRepository>(() => ProfileRepository());
+  // TODO: register RequestsRepository
+  // GetIt.I.registerLazySingleton<RequestsRepository>(() => RequestsRepository());
+  // TODO: register SettingsRepository
+  // GetIt.I.registerLazySingleton<SettingsRepository>(() => SettingsRepository());
+}
