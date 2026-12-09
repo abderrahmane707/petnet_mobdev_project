@@ -316,7 +316,7 @@ class ShelterProfileScreen extends StatelessWidget {
                         ? 'assets/images/nougat.png'
                         : 'assets/images/louna.png',
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Container(
+                errorBuilder: (_, _, _) => Container(
                   color: theme.colorScheme.primary.withValues(alpha: 0.1),
                   child: const Icon(Icons.pets, size: 28),
                 ),

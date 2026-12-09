@@ -46,7 +46,7 @@ class _AnimalCardState extends State<AnimalCard> {
 
   Widget _heart() => ListenableBuilder(
         listenable: savedAnimals,
-        builder: (_, __) {
+        builder: (_, _) {
           final fav = savedAnimals.isSaved(a.id);
           return GestureDetector(
             onTap: () => savedAnimals.toggle(a.id),
@@ -80,7 +80,7 @@ class _AnimalCardState extends State<AnimalCard> {
             Image.asset(
               a.image,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(
+              errorBuilder: (_, _, _) => Container(
                 color: AppColors.surfaceDim,
                 child: const Icon(Icons.pets, size: 40, color: AppColors.brown),
               ),
@@ -224,7 +224,7 @@ class _AnimalCardState extends State<AnimalCard> {
               child: Image.asset(
                 a.image,
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Container(
+                errorBuilder: (_, _, _) => Container(
                   color: AppColors.surfaceDim,
                   child: const Icon(Icons.pets, size: 36, color: AppColors.brown),
                 ),

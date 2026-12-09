@@ -32,7 +32,7 @@ void showOwnerLimitSheet(BuildContext screenContext) {
             Image.asset(
               'assets/images/cat_sleeping.png',
               height: 100,
-              errorBuilder: (_, __, ___) =>
+              errorBuilder: (_, _, _) =>
                   const Icon(Icons.pets, size: 70, color: AppColors.primary),
             ),
             const SizedBox(height: 12),

@@ -145,7 +145,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         Image.asset(
                           'assets/images/cat_sleeping.png',
                           height: 80,
-                          errorBuilder: (_, __, ___) => const Icon(
+                          errorBuilder: (_, _, _) => const Icon(
                             Icons.pets,
                             size: 48,
                             color: AppColors.textHint,

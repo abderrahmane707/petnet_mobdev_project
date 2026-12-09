@@ -116,7 +116,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                   : ListView.separated(
                       padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
                       itemCount: threads.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 10),
+                      separatorBuilder: (_, _) => const SizedBox(height: 10),
                       itemBuilder: (_, i) {
                         final thread = threads[i];
                         return _ConversationRow(
@@ -170,7 +170,7 @@ class _ConversationRow extends StatelessWidget {
                 child: Image.asset(
                   thread.avatar,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
+                  errorBuilder: (_, _, _) => Container(
                     color: AppColors.surfaceDim,
                     alignment: Alignment.center,
                     child: const Icon(Icons.person, color: AppColors.brown),

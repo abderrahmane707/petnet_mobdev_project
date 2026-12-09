@@ -178,7 +178,7 @@ class _AdoptionRequestScreenState extends State<AdoptionRequestScreen> {
                                 child: Image.asset(
                                   animal.image,
                                   fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => Container(
+                                  errorBuilder: (_, _, _) => Container(
                                     color: AppColors.surfaceDim,
                                     child: const Icon(
                                       Icons.pets,
