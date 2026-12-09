@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:petnet_mobdev_project/features/animals/data/dummy_animals.dart';
+import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
+import 'package:petnet_mobdev_project/features/animals/logic/animals_state.dart';
 import 'package:petnet_mobdev_project/features/auth/data/app_session.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
@@ -33,8 +35,6 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final urgent = urgentAnimals.where((a) => a.matchesChip(_chip)).toList();
-    final nearby = nearbyAnimals.where((a) => a.matchesChip(_chip)).toList();
 
     return Scaffold(
       bottomNavigationBar: PetNetBottomNavBar(
@@ -44,7 +44,42 @@ class _HomeScreenState extends State<HomeScreen> {
         onPost: () => navigateToPost(context),
       ),
       body: SafeArea(
-        child: ListView(
+        child: BlocBuilder<AnimalsCubit, AnimalsState>(
+          builder: (context, state) {
+            if (state.status == AnimalsStatus.loading) {
+              return const Center(
+                child: CircularProgressIndicator(color: AppColors.primary),
+              );
+            }
+            if (state.status == AnimalsStatus.error) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        state.message,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 12),
+                      ElevatedButton(
+                        onPressed: () => context.read<AnimalsCubit>().load(),
+                        child: const Text('Try again'),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+
+            final urgent =
+                state.urgent.where((a) => a.matchesChip(_chip)).toList();
+            final nearby =
+                state.nearby.where((a) => a.matchesChip(_chip)).toList();
+
+            return ListView(
           padding: const EdgeInsets.only(top: 12, bottom: 12),
           children: [
             // Header
@@ -268,6 +303,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
           ],
+        );
+          },
         ),
       ),
     );

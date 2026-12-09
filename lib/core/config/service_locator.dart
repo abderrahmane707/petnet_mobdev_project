@@ -1,11 +1,11 @@
 import 'package:get_it/get_it.dart';
+import 'package:petnet_mobdev_project/features/animals/data/animals_repository.dart';
 
 final GetIt getIt = GetIt.instance;
 
 void setupLocator() {
   // Member A repositories:
-  // TODO: register AnimalsRepository
-  // GetIt.I.registerLazySingleton<AnimalsRepository>(() => AnimalsRepository());
+  GetIt.I.registerLazySingleton<AnimalsRepository>(() => AnimalsRepository());
   // TODO: register SavedRepository
   // GetIt.I.registerLazySingleton<SavedRepository>(() => SavedRepository());
   // TODO: register AuthRepository
