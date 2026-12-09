@@ -124,7 +124,7 @@ class _ChatScreenState extends State<ChatScreen> {
                           child: Image.asset(
                             animal.image,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Container(
+                            errorBuilder: (_, _, _) => Container(
                               color: AppColors.surfaceDim,
                               child: const Icon(
                                 Icons.pets,

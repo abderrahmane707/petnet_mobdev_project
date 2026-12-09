@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:petnet_mobdev_project/features/animals/data/dummy_animals.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_button.dart';
-import 'package:petnet_mobdev_project/core/widgets/app_chip.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
 import 'package:petnet_mobdev_project/core/widgets/coming_soon.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
@@ -260,7 +259,7 @@ class _AdopterProfileScreenState extends State<AdopterProfileScreen> {
                           ? 'assets/images/felfel.png'
                           : 'assets/images/nougat.png',
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
+                      errorBuilder: (_, _, _) => Container(
                         color: theme.colorScheme.primary.withValues(alpha: 0.1),
                         child: const Icon(Icons.pets, size: 32),
                       ),
@@ -329,7 +328,7 @@ class _AdopterProfileScreenState extends State<AdopterProfileScreen> {
               width: 48,
               height: 48,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(
+              errorBuilder: (_, _, _) => Container(
                 width: 48,
                 height: 48,
                 color: theme.colorScheme.primary.withValues(alpha: 0.1),

@@ -35,7 +35,7 @@ void showFreePlanLimitSheet(BuildContext screenContext) {
               Image.asset(
                 'assets/images/cats_published.png',
                 height: 72,
-                errorBuilder: (_, __, ___) =>
+                errorBuilder: (_, _, _) =>
                     const Icon(Icons.pets, size: 60, color: AppColors.primary),
               ),
               const SizedBox(height: 10),

@@ -201,7 +201,7 @@ class _SlideCard extends StatelessWidget {
             child: Image.asset(
               slide.image,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(
+              errorBuilder: (_, _, _) => Container(
                 color: AppColors.surfaceDim,
                 child: const Icon(Icons.pets, size: 48, color: AppColors.brown),
               ),

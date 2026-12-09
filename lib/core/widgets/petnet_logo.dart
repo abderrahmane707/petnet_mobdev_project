@@ -21,7 +21,7 @@ class PetNetLogo extends StatelessWidget {
           Image.asset(
             'assets/images/logo.png',
             height: size * 1.4,
-            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+            errorBuilder: (_, _, _) => const SizedBox.shrink(),
           ),
           const SizedBox(width: 6),
         ],
