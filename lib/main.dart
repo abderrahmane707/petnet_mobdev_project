@@ -5,6 +5,7 @@ import 'package:get_it/get_it.dart';
 
 import 'package:petnet_mobdev_project/core/config/service_locator.dart';
 import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
+import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
 import 'package:petnet_mobdev_project/features/auth/presentation/screens/splash_screen.dart';
 import 'package:petnet_mobdev_project/firebase_options.dart';
 import 'package:petnet_mobdev_project/features/profile/data/repositories/profile_repository.dart';
@@ -29,6 +30,7 @@ class PetNetApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final providers = <BlocProvider>[
       // Member A Cubits:
+      BlocProvider<AnimalsCubit>(create: (_) => AnimalsCubit()..load()),
 
       // Member B Cubits:
       BlocProvider<ProfileCubit>(create: (_) => ProfileCubit()),
