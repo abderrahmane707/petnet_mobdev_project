@@ -53,10 +53,10 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyCVaJ5r3DCs1TDRmNafTm9EesUPKhANNU0',
-    appId: '1:1077359578475:android:6270d7ef1d548f32fd102e',
-    messagingSenderId: '1077359578475',
-    projectId: 'petnet-app-dz',
-    storageBucket: 'petnet-app-dz.firebasestorage.app',
+    apiKey: 'AIzaSyCxHjYGgtRda7NfCY1CovqcaAKet-hQF2A',
+    appId: '1:1063164158223:android:dbb0bb03892f8b05b01e7a',
+    messagingSenderId: '1063164158223',
+    projectId: 'petnet-app-29089',
+    storageBucket: 'petnet-app-29089.firebasestorage.app',
   );
 }

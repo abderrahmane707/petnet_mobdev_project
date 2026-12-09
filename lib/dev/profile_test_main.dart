@@ -6,6 +6,7 @@ import 'package:petnet_mobdev_project/core/widgets/my_progress_button.dart';
 import 'package:petnet_mobdev_project/features/profile/data/repositories/profile_repository.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/profile_cubit.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/profile_state.dart';
+import 'package:petnet_mobdev_project/core/widgets/custom_button.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -60,13 +61,13 @@ class ProfileTestScreen extends StatelessWidget {
               const SizedBox(height: 10),
               MyProgressButton(
                 label: 'Save invalid email (must fail)',
-                kind: MyButtonKind.destructive,
+                kind: ButtonKind.destructive,
                 onPressed: () => cubit.save(user.copyWith(email: 'abc')),
               ),
               const SizedBox(height: 10),
               MyProgressButton(
                 label: 'Save short name (must fail)',
-                kind: MyButtonKind.secondary,
+                kind: ButtonKind.secondary,
                 onPressed: () => cubit.save(user.copyWith(name: 'Al')),
               ),
               const SizedBox(height: 10),

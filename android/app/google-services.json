@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "1077359578475",
-    "project_id": "petnet-app-dz",
-    "storage_bucket": "petnet-app-dz.firebasestorage.app"
+    "project_number": "1063164158223",
+    "project_id": "petnet-app-29089",
+    "storage_bucket": "petnet-app-29089.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:1077359578475:android:6270d7ef1d548f32fd102e",
+        "mobilesdk_app_id": "1:1063164158223:android:dbb0bb03892f8b05b01e7a",
         "android_client_info": {
           "package_name": "com.example.petnet_mobdev_project"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyCVaJ5r3DCs1TDRmNafTm9EesUPKhANNU0"
+          "current_key": "AIzaSyCxHjYGgtRda7NfCY1CovqcaAKet-hQF2A"
         }
       ],
       "services": {

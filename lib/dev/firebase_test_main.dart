@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:petnet_mobdev_project/core/utils/return_result.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_progress_button.dart';
 import 'package:petnet_mobdev_project/firebase_options.dart';
+import 'package:petnet_mobdev_project/core/widgets/custom_button.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -95,10 +96,13 @@ class _FirebaseTestScreenState extends State<FirebaseTestScreen> {
   }
 
   Future<ReturnResult> _signIn() async {
-    if (_email.isEmpty) return const ReturnResult.fail('Create an account first');
+    if (_email.isEmpty)
+      return const ReturnResult.fail('Create an account first');
     try {
-      await FirebaseAuth.instance
-          .signInWithEmailAndPassword(email: _email, password: _password);
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: _email,
+        password: _password,
+      );
       _add('Signed in as $_email');
       return const ReturnResult.ok('Signed in');
     } on FirebaseAuthException catch (e) {
@@ -149,14 +153,11 @@ class _FirebaseTestScreenState extends State<FirebaseTestScreen> {
             onPressed: _writeDocument,
           ),
           const SizedBox(height: 10),
-          MyProgressButton(
-            label: '3. Read it back',
-            onPressed: _readDocument,
-          ),
+          MyProgressButton(label: '3. Read it back', onPressed: _readDocument),
           const SizedBox(height: 10),
           MyProgressButton(
             label: '4. Sign out',
-            kind: MyButtonKind.secondary,
+            kind: ButtonKind.secondary,
             onPressed: () async {
               final result = await _signOut();
               if (mounted) setState(() {});
@@ -166,7 +167,7 @@ class _FirebaseTestScreenState extends State<FirebaseTestScreen> {
           const SizedBox(height: 10),
           MyProgressButton(
             label: '5. Sign in again',
-            kind: MyButtonKind.secondary,
+            kind: ButtonKind.secondary,
             onPressed: () async {
               final result = await _signIn();
               if (mounted) setState(() {});
