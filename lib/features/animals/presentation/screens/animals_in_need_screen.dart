@@ -117,7 +117,7 @@ class _AnimalsInNeedScreenState extends State<AnimalsInNeedScreen> {
                   : ListView.separated(
                       padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
                       itemCount: animals.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 14),
+                      separatorBuilder: (_, _) => const SizedBox(height: 14),
                       itemBuilder: (_, i) => AnimalCard(
                         animal: animals[i],
                         variant: AnimalCardVariant.large,

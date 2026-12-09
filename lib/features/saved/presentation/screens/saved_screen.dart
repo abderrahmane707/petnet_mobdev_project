@@ -34,7 +34,7 @@ class SavedScreen extends StatelessWidget {
       ),
       body: ListenableBuilder(
         listenable: savedAnimals,
-        builder: (_, __) {
+        builder: (_, _) {
           final saved =
               kAnimals.where((a) => savedAnimals.isSaved(a.id)).toList();
 
@@ -65,7 +65,7 @@ class SavedScreen extends StatelessWidget {
           return ListView.separated(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
             itemCount: saved.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 12),
+            separatorBuilder: (_, _) => const SizedBox(height: 12),
             itemBuilder: (_, i) => AnimalCard(
               animal: saved[i],
               variant: AnimalCardVariant.row,

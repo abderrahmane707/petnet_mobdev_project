@@ -34,7 +34,7 @@ class ListingPublishedScreen extends StatelessWidget {
               Image.asset(
                 'assets/images/cats_published.png',
                 height: 150,
-                errorBuilder: (_, __, ___) =>
+                errorBuilder: (_, _, _) =>
                     const Icon(Icons.pets, size: 90, color: AppColors.primary),
               ),
               const SizedBox(height: 16),

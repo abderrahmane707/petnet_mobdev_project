@@ -174,7 +174,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 scrollDirection: Axis.horizontal,
                 padding: _hp,
                 itemCount: _chips.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
                 itemBuilder: (_, i) => AppChip(
                   label: _chips[i],
                   selected: _chip == _chips[i],
@@ -211,7 +211,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   scrollDirection: Axis.horizontal,
                   padding: _hp,
                   itemCount: urgent.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 12),
+                  separatorBuilder: (_, _) => const SizedBox(width: 12),
                   itemBuilder: (_, i) => AnimalCard(
                     animal: urgent[i],
                     variant: AnimalCardVariant.urgent,

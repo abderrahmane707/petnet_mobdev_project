@@ -94,7 +94,7 @@ class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
                       Image.asset(
                         a.image,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Container(
+                        errorBuilder: (_, _, _) => Container(
                           color: AppColors.surfaceDim,
                           child: const Icon(
                             Icons.pets,
@@ -119,7 +119,7 @@ class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
                           children: [
                             ListenableBuilder(
                               listenable: savedAnimals,
-                              builder: (_, __) => _HeartToggleButton(
+                              builder: (_, _) => _HeartToggleButton(
                                 isFavorite: savedAnimals.isSaved(a.id),
                                 onTap: () => savedAnimals.toggle(a.id),
                               ),
