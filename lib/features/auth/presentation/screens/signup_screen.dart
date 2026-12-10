@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:petnet_mobdev_project/core/database/mock_data.dart';
 import 'package:petnet_mobdev_project/core/constants/wilayas.dart';
+import 'package:petnet_mobdev_project/core/utils/return_result.dart';
 import 'package:petnet_mobdev_project/features/auth/data/app_session.dart';
+import 'package:petnet_mobdev_project/features/auth/logic/auth_cubit.dart';
+import 'package:petnet_mobdev_project/features/profile/logic/profile_cubit.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
-import 'package:petnet_mobdev_project/core/widgets/custom_button.dart';
+import 'package:petnet_mobdev_project/core/widgets/my_progress_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_text_field.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/screens/home_screen.dart';
@@ -86,22 +90,40 @@ class _SignupScreenState extends State<SignupScreen> {
     if (picked != null) setState(() => _wilayaCtrl.text = picked);
   }
 
-  void _createAccount() {
+  Future<ReturnResult> _createAccount() async {
     if (!_submitted) setState(() => _submitted = true);
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      return const ReturnResult.fail('Please fix the highlighted fields');
+    }
 
-    // MVP: no backend, store selected role and user info in memory and go to home.
-    selectedUserRole = const ['adopter', 'owner', 'shelter'][_role];
-    registeredRoles[_emailCtrl.text.trim().toLowerCase()] = selectedUserRole;
-    appSession.updateSignup(
-      fullName: _nameCtrl.text,
+    final role = const ['adopter', 'owner', 'shelter'][_role];
+    final authCubit = context.read<AuthCubit>();
+    final profileCubit = context.read<ProfileCubit>();
+    final navigator = Navigator.of(context);
+
+    final result = await authCubit.signUp(
+      name: _nameCtrl.text,
+      email: _emailCtrl.text,
+      password: _passwordCtrl.text,
+      role: role,
       wilaya: _wilayaCtrl.text,
     );
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (_) => const HomeScreen()),
-      (route) => false,
-    );
+
+    if (result.state && mounted) {
+      selectedUserRole = role;
+      registeredRoles[_emailCtrl.text.trim().toLowerCase()] = role;
+      appSession.updateSignup(
+        fullName: _nameCtrl.text,
+        wilaya: _wilayaCtrl.text,
+      );
+      await profileCubit.load();
+      if (!mounted) return result;
+      navigator.pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const HomeScreen()),
+        (route) => false,
+      );
+    }
+    return result;
   }
 
   @override
@@ -194,7 +216,10 @@ class _SignupScreenState extends State<SignupScreen> {
                   const SizedBox(height: 12),
                 ],
                 const SizedBox(height: 8),
-                CustomButton(label: 'Create account', onPressed: _createAccount),
+                MyProgressButton(
+                  label: 'Create account',
+                  onPressed: _createAccount,
+                ),
                 const SizedBox(height: 12),
                 Wrap(
                   alignment: WrapAlignment.center,

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:petnet_mobdev_project/core/services/image_storage_service.dart';
+import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
-import 'package:petnet_mobdev_project/features/saved/data/saved_animals.dart';
+import 'package:petnet_mobdev_project/features/saved/logic/saved_cubit.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
 import 'package:petnet_mobdev_project/core/widgets/status_badge.dart';
@@ -44,28 +47,33 @@ class _AnimalCardState extends State<AnimalCard> {
     }
   }
 
-  Widget _heart() => ListenableBuilder(
-        listenable: savedAnimals,
-        builder: (_, _) {
-          final fav = savedAnimals.isSaved(a.id);
-          return GestureDetector(
-            onTap: () => savedAnimals.toggle(a.id),
-            child: Container(
-              width: 34,
-              height: 34,
-              decoration: const BoxDecoration(
-                color: AppColors.surface,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                fav ? Icons.favorite : Icons.favorite_border,
-                size: 18,
-                color: AppColors.primary,
-              ),
-            ),
-          );
-        },
-      );
+  Widget _heart() {
+    final fav = context.watch<SavedCubit>().state.isSaved(a.id);
+    return GestureDetector(
+      onTap: () async {
+        final result = await context.read<SavedCubit>().toggle(a.id);
+        if (!mounted) return;
+        if (result.state) {
+          MySnackBar.success(context, result.message);
+        } else {
+          MySnackBar.error(context, result.message);
+        }
+      },
+      child: Container(
+        width: 34,
+        height: 34,
+        decoration: const BoxDecoration(
+          color: AppColors.surface,
+          shape: BoxShape.circle,
+        ),
+        child: Icon(
+          fav ? Icons.favorite : Icons.favorite_border,
+          size: 18,
+          color: AppColors.primary,
+        ),
+      ),
+    );
+  }
 
   Widget _photo(double height) {
     final v = widget.variant;
@@ -77,14 +85,24 @@ class _AnimalCardState extends State<AnimalCard> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image.asset(
-              a.image,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => Container(
-                color: AppColors.surfaceDim,
-                child: const Icon(Icons.pets, size: 40, color: AppColors.brown),
-              ),
-            ),
+            a.image.isEmpty
+                ? Container(
+                    color: AppColors.surfaceDim,
+                    child:
+                        const Icon(Icons.pets, size: 40, color: AppColors.brown),
+                  )
+                : Image(
+                    image: ImageStorageService.provider(a.image),
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => Container(
+                      color: AppColors.surfaceDim,
+                      child: const Icon(
+                        Icons.pets,
+                        size: 40,
+                        color: AppColors.brown,
+                      ),
+                    ),
+                  ),
             if (a.isUrgent && v != AnimalCardVariant.compact)
               const Positioned(
                 top: 10,
@@ -221,14 +239,27 @@ class _AnimalCardState extends State<AnimalCard> {
             child: SizedBox(
               width: 96,
               height: 96,
-              child: Image.asset(
-                a.image,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => Container(
-                  color: AppColors.surfaceDim,
-                  child: const Icon(Icons.pets, size: 36, color: AppColors.brown),
-                ),
-              ),
+              child: a.image.isEmpty
+                  ? Container(
+                      color: AppColors.surfaceDim,
+                      child: const Icon(
+                        Icons.pets,
+                        size: 36,
+                        color: AppColors.brown,
+                      ),
+                    )
+                  : Image(
+                      image: ImageStorageService.provider(a.image),
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => Container(
+                        color: AppColors.surfaceDim,
+                        child: const Icon(
+                          Icons.pets,
+                          size: 36,
+                          color: AppColors.brown,
+                        ),
+                      ),
+                    ),
             ),
           ),
           const SizedBox(width: 12),
