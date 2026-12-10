@@ -1,6 +1,9 @@
+
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:petnet_mobdev_project/core/database/mock_data.dart';
+import 'package:petnet_mobdev_project/features/profile/logic/profile_cubit.dart';
 import 'package:petnet_mobdev_project/features/plans/presentation/screens/free_plan_limit_sheet.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/screens/home_screen.dart';
 import 'package:petnet_mobdev_project/features/requests/presentation/screens/incoming_requests_screen.dart';
@@ -11,9 +14,11 @@ import 'package:petnet_mobdev_project/features/animals/presentation/screens/sear
 import 'package:petnet_mobdev_project/features/profile/presentation/screens/shelter_profile_screen.dart';
 import 'package:petnet_mobdev_project/features/profile/presentation/screens/adopter_profile_screen.dart';
 
-/// Returns the profile screen matching [role] (defaults to [selectedUserRole]).
+/// Returns the profile screen matching the user's role.
 Widget profileScreenForRole([String? role]) {
-  switch ((role ?? selectedUserRole).toLowerCase()) {
+  final selectedRole = (role ?? 'adopter').toLowerCase();
+
+  switch (selectedRole) {
     case 'owner':
       return const OwnerProfileScreen();
     case 'shelter':
@@ -23,26 +28,47 @@ Widget profileScreenForRole([String? role]) {
   }
 }
 
-/// Owners and shelters get the center Post button in the bottom bar.
+/// Owners and shelters get the center Post button.
 bool showPostForRole([String? role]) {
-  final r = (role ?? selectedUserRole).toLowerCase();
-  return r == 'owner' || r == 'shelter';
+  final selectedRole = (role ?? '').toLowerCase();
+  return selectedRole == 'owner' || selectedRole == 'shelter';
 }
 
-/// Opens the Post an animal page (page 20).
+/// Opens the Post an animal page.
 void navigateToPost(BuildContext context) {
-  if (selectedUserRole.toLowerCase() == 'shelter' && !shelterHasPlus) {
+  final user = context.read<ProfileCubit>().state.user;
+
+  // Prevent posting before the real profile has loaded.
+  if (user.id.isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Your profile is still loading. Please try again.'),
+      ),
+    );
+    return;
+  }
+
+  final role = user.role.trim().toLowerCase();
+
+  // Only owners and shelters can post animals.
+  if (role != 'owner' && role != 'shelter') return;
+
+  // Keep the shelter subscription restriction.
+  if (role == 'shelter' && !shelterHasPlus) {
     showFreePlanLimitSheet(context);
     return;
   }
+
   Navigator.push(
     context,
-    MaterialPageRoute(builder: (_) => const PostAnimalScreen()),
+    MaterialPageRoute(
+      builder: (_) => const PostAnimalScreen(),
+    ),
   );
 }
 
 /// Shared bottom-nav handler for all screens.
-/// Tabs: 0 Home, 1 Search, 2 Saved (SavedScreen), 3 Requests, 4 Profile.
+/// Tabs: 0 Home, 1 Search, 2 Saved, 3 Requests, 4 Profile.
 void navigateToTab(
   BuildContext context,
   int index, {
@@ -62,6 +88,7 @@ void navigateToTab(
         );
       }
       return;
+
     case 1:
       Navigator.pushAndRemoveUntil(
         context,
@@ -69,6 +96,7 @@ void navigateToTab(
         (route) => route.isFirst,
       );
       return;
+
     case 2:
       Navigator.pushAndRemoveUntil(
         context,
@@ -76,6 +104,7 @@ void navigateToTab(
         (route) => route.isFirst,
       );
       return;
+
     case 3:
       Navigator.pushAndRemoveUntil(
         context,
@@ -83,10 +112,16 @@ void navigateToTab(
         (route) => route.isFirst,
       );
       return;
+
     case 4:
+      final currentRole =
+          role ?? context.read<ProfileCubit>().state.user.role;
+
       Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (_) => profileScreenForRole(role)),
+        MaterialPageRoute(
+          builder: (_) => profileScreenForRole(currentRole),
+        ),
         (route) => route.isFirst,
       );
       return;

@@ -1,23 +1,62 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
 import 'package:petnet_mobdev_project/core/widgets/coming_soon.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
+import 'package:petnet_mobdev_project/core/services/image_storage_service.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/status_badge.dart';
 
 import 'package:petnet_mobdev_project/features/animals/presentation/screens/post_animal_screen.dart';
+import 'package:petnet_mobdev_project/features/profile/data/models/my_animal_item.dart';
+import 'package:petnet_mobdev_project/features/profile/data/repositories/my_animals_repository.dart';
+import 'package:petnet_mobdev_project/features/profile/logic/my_animals_cubit.dart';
+import 'package:petnet_mobdev_project/features/profile/logic/my_animals_state.dart';
+import 'package:petnet_mobdev_project/features/profile/logic/profile_cubit.dart';
+import 'package:petnet_mobdev_project/features/profile/logic/profile_state.dart';
 import 'edit_profile_screen.dart';
 import 'package:petnet_mobdev_project/features/settings/presentation/screens/settings_screen.dart';
 
-class OwnerProfileScreen extends StatelessWidget {
+class OwnerProfileScreen extends StatefulWidget {
   const OwnerProfileScreen({super.key});
 
   static const _bg = Color(0xFFF7EBDD);
   static const _brown = Color(0xFF4B2A1B);
   static const _segmentBg = Color(0xFFEBDCC8);
+
+  @override
+  State<OwnerProfileScreen> createState() => _OwnerProfileScreenState();
+}
+
+class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
+  static const _bg = OwnerProfileScreen._bg;
+  static const _brown = OwnerProfileScreen._brown;
+  static const _segmentBg = OwnerProfileScreen._segmentBg;
+
+  @override
+  void initState() {
+    super.initState();
+    // Reload every time the screen opens (the signed-in user may have changed).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<ProfileCubit>().load();
+      context.read<MyAnimalsCubit>().load();
+    });
+  }
+
+  BadgeKind _badgeFor(String status) {
+    switch (status) {
+      case 'pending':
+        return BadgeKind.pending;
+      case 'adopted':
+        return BadgeKind.adopted;
+      default:
+        return BadgeKind.available;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,195 +87,208 @@ class OwnerProfileScreen extends StatelessWidget {
           ),
         ],
       ),
-
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(
-              child: Column(
-                children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 3),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.08),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: const CircleAvatar(
-                      radius: 40,
-                      backgroundColor: Color(0xFFE9D4BD),
-                      backgroundImage:
-                          AssetImage('assets/images/profile.png'),
-                    ),
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  Text(
-                    'Rami',
-                    style: theme.textTheme.headlineSmall,
-                  ),
-
-                  const SizedBox(height: 6),
-
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: _segmentBg,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      'Animal owner',
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: _brown,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 6),
-
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.location_on_outlined,
-                          size: 14, color: AppColors.brown),
-                      const SizedBox(width: 3),
-                      Text('Algiers', style: theme.textTheme.bodySmall),
-                    ],
-                  ),
-
-                  const SizedBox(height: 14),
-
-                  CustomButton(
-                    label: 'Edit profile',
-                    kind: ButtonKind.secondary,
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const EditProfileScreen(),
-                        ),
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 18),
-
-            // My animals card
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                border: Border.all(color: AppColors.border),
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+            BlocBuilder<ProfileCubit, ProfileState>(
+              builder: (context, profile) {
+                final user = profile.user;
+                return Center(
+                  child: Column(
                     children: [
                       Container(
-                        width: 38,
-                        height: 38,
                         decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(12),
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 3),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.08),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
                         ),
-                        child: const Icon(Icons.pets,
-                            size: 20, color: AppColors.primary),
+                        child: const CircleAvatar(
+                          radius: 40,
+                          backgroundColor: Color(0xFFE9D4BD),
+                          backgroundImage:
+                              AssetImage('assets/images/profile.png'),
+                        ),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                      const SizedBox(height: 12),
+                      Text(
+                        user.name,
+                        style: theme.textTheme.headlineSmall,
+                      ),
+                      const SizedBox(height: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: _segmentBg,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          'Animal owner',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: _brown,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      if (user.wilaya.isNotEmpty)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text('My animals',
-                                style: theme.textTheme.titleMedium),
-                            Text('Animals posted',
+                            const Icon(Icons.location_on_outlined,
+                                size: 14, color: AppColors.brown),
+                            const SizedBox(width: 3),
+                            Text(user.wilaya,
                                 style: theme.textTheme.bodySmall),
                           ],
                         ),
-                      ),
-                      Text(
-                        '2 / 3',
-                        style: theme.textTheme.titleMedium
-                            ?.copyWith(color: AppColors.primary),
+                      const SizedBox(height: 14),
+                      CustomButton(
+                        label: 'Edit profile',
+                        kind: ButtonKind.secondary,
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const EditProfileScreen(),
+                            ),
+                          );
+                        },
                       ),
                     ],
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  LinearProgressIndicator(
-                    value: 2 / 3,
-                    minHeight: 6,
-                    color: AppColors.primary,
-                    backgroundColor: _segmentBg,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-
-                  const SizedBox(height: 8),
-
-                  Text(
-                    'You can post 1 more animal',
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 12),
-
-            _animalRow(
-              context,
-              name: 'Felfel',
-              details: 'Cat • 2 years old',
-              badge: BadgeKind.available,
-            ),
-
-            const SizedBox(height: 10),
-
-            _animalRow(
-              context,
-              name: 'Nougat',
-              details: 'Dog • 1 year old',
-              badge: BadgeKind.pending,
-            ),
-
-            const SizedBox(height: 10),
-
-            _animalRow(
-              context,
-              name: 'Louna',
-              details: 'Cat • 3 years old',
-              badge: BadgeKind.adopted,
-            ),
-
-            const SizedBox(height: 22),
-
-            CustomButton(
-              label: 'Post an animal',
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const PostAnimalScreen(),
                   ),
                 );
               },
             ),
+
+            const SizedBox(height: 18),
+
+            // My animals: card + rows, all from the database.
+            BlocBuilder<MyAnimalsCubit, MyAnimalsState>(
+              builder: (context, state) {
+                final count = state.items.length;
+                const limit = MyAnimalsRepository.ownerLimit;
+                final remaining = (limit - count).clamp(0, limit);
+                final firstLoad = state.status == MyAnimalsStatus.loading &&
+                    state.items.isEmpty;
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        border: Border.all(color: AppColors.border),
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                width: 38,
+                                height: 38,
+                                decoration: BoxDecoration(
+                                  color: AppColors.primary
+                                      .withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: const Icon(Icons.pets,
+                                    size: 20, color: AppColors.primary),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text('My animals',
+                                        style: theme.textTheme.titleMedium),
+                                    Text('Animals posted',
+                                        style: theme.textTheme.bodySmall),
+                                  ],
+                                ),
+                              ),
+                              Text(
+                                '$count / $limit',
+                                style: theme.textTheme.titleMedium
+                                    ?.copyWith(color: AppColors.primary),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          LinearProgressIndicator(
+                            value: count / limit,
+                            minHeight: 6,
+                            color: AppColors.primary,
+                            backgroundColor: _segmentBg,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            remaining == 0
+                                ? 'You reached the limit of $limit animals'
+                                : 'You can post $remaining more '
+                                    '${remaining == 1 ? 'animal' : 'animals'}',
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    if (firstLoad)
+                      const Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Center(child: CircularProgressIndicator()),
+                      )
+                    else if (state.status == MyAnimalsStatus.error)
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              state.message.isEmpty
+                                  ? 'Could not load your animals'
+                                  : state.message,
+                              style: const TextStyle(color: Colors.red),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () =>
+                                context.read<MyAnimalsCubit>().load(),
+                            child: const Text('Retry'),
+                          ),
+                        ],
+                      )
+                    else if (state.items.isEmpty)
+                      Text(
+                        'You have not posted any animal yet.',
+                        style: theme.textTheme.bodySmall,
+                      )
+                    else
+                      for (final item in state.items) ...[
+                        _animalRow(context, item),
+                        const SizedBox(height: 10),
+                      ],
+                  ],
+                );
+              },
+            ),
+
+            const SizedBox(height: 12),
+
+         CustomButton(
+  label: 'Post an animal',
+  onPressed: () => navigateToPost(context),
+),
 
             const SizedBox(height: 12),
 
@@ -255,7 +307,6 @@ class OwnerProfileScreen extends StatelessWidget {
           ],
         ),
       ),
-
       bottomNavigationBar: PetNetBottomNavBar(
         currentIndex: 4,
         showPost: true,
@@ -265,13 +316,13 @@ class OwnerProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _animalRow(
-    BuildContext context, {
-    required String name,
-    required String details,
-    required BadgeKind badge,
-  }) {
+  Widget _animalRow(BuildContext context, MyAnimalItem item) {
     final theme = Theme.of(context);
+
+    final fallback = Container(
+      color: theme.colorScheme.primary.withValues(alpha: 0.1),
+      child: const Icon(Icons.pets, size: 28),
+    );
 
     return Container(
       padding: const EdgeInsets.all(10),
@@ -287,35 +338,30 @@ class OwnerProfileScreen extends StatelessWidget {
             child: SizedBox(
               width: 60,
               height: 60,
-              child: Image.asset(
-                name == 'Felfel'
-                    ? 'assets/images/felfel.png'
-                    : name == 'Nougat'
-                        ? 'assets/images/nougat.png'
-                        : 'assets/images/louna.png',
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => Container(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.1),
-                  child: const Icon(Icons.pets, size: 28),
-                ),
-              ),
+              child: item.image.isEmpty
+                  ? fallback
+                  : Image(
+                      image: ImageStorageService.provider(item.image),
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => fallback,
+                    ),
             ),
           ),
-
           const SizedBox(width: 12),
-
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(name, style: theme.textTheme.titleMedium),
-                Text(details, style: theme.textTheme.bodySmall),
+                Text(item.name, style: theme.textTheme.titleMedium),
+                Text(
+                  '${item.species} • ${item.ageLabel}',
+                  style: theme.textTheme.bodySmall,
+                ),
                 const SizedBox(height: 6),
-                StatusBadge(badge),
+                StatusBadge(_badgeFor(item.status)),
               ],
             ),
           ),
-
           GestureDetector(
             onTap: () => comingSoon(context, 'Animal options'),
             child: Container(

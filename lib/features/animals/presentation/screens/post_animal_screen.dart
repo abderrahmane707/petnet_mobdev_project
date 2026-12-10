@@ -1,14 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:petnet_mobdev_project/core/services/image_storage_service.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
+import 'package:petnet_mobdev_project/core/utils/return_result.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_text_field.dart';
 import 'package:petnet_mobdev_project/core/widgets/app_chip.dart';
 import 'package:petnet_mobdev_project/core/widgets/coming_soon.dart';
+import 'package:petnet_mobdev_project/core/widgets/my_progress_button.dart';
+import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
-import 'package:petnet_mobdev_project/features/animals/data/dummy_animals.dart';
-import 'package:petnet_mobdev_project/core/database/mock_data.dart';
 import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
+import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
+import 'package:petnet_mobdev_project/features/profile/data/repositories/my_animals_repository.dart';
+import 'package:petnet_mobdev_project/features/profile/logic/my_animals_cubit.dart';
+import 'package:petnet_mobdev_project/features/profile/logic/profile_cubit.dart';
 import 'listing_published_screen.dart';
 import 'owner_limit_sheet.dart';
 
@@ -16,16 +23,21 @@ class PostAnimalScreen extends StatefulWidget {
   const PostAnimalScreen({super.key});
 
   @override
-  State<PostAnimalScreen> createState() =>
-      _PostAnimalScreenState();
+  State<PostAnimalScreen> createState() => _PostAnimalScreenState();
 }
 
 class _PostAnimalScreenState extends State<PostAnimalScreen> {
+  static const int _maxPhotos = 3;
+
   final nameController = TextEditingController();
   final ageController = TextEditingController();
   final notesController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   bool _submitted = false;
+  bool _posted = false;
+
+  /// Permanent paths of the photos copied into the app documents folder.
+  final List<String> _photos = [];
 
   String selectedSpecies = 'Cat';
   String selectedSex = 'Male';
@@ -38,10 +50,13 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
   @override
   void initState() {
     super.initState();
-    if (ownerPostedCount >= ownerLimit) {
-      WidgetsBinding.instance.addPostFrameCallback(
-          (_) => showOwnerLimitSheet(context));
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final count = context.read<MyAnimalsCubit>().state.items.length;
+      if (count >= MyAnimalsRepository.ownerLimit) {
+        showOwnerLimitSheet(context);
+      }
+    });
   }
 
   @override
@@ -50,7 +65,80 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
     ageController.dispose();
     notesController.dispose();
 
+    // Left without posting: do not keep orphan photo files.
+    if (!_posted) {
+      for (final path in _photos) {
+        ImageStorageService.delete(path);
+      }
+    }
+
     super.dispose();
+  }
+
+  Future<void> _onPhotoTap(int index) async {
+    if (index < _photos.length) {
+      final removed = _photos[index];
+      setState(() => _photos.removeAt(index));
+      await ImageStorageService.delete(removed);
+      return;
+    }
+    if (_photos.length >= _maxPhotos) return;
+
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final path = await ImageStorageService.pickFromGallery();
+      if (path != null && mounted) setState(() => _photos.add(path));
+    } catch (_) {
+      MySnackBar.showOn(messenger, 'Could not open the gallery', isError: true);
+    }
+  }
+
+  /// Called by MyProgressButton: spinner, no double tap, snackbar from result.
+  Future<ReturnResult> _submit() async {
+    if (!_submitted) setState(() => _submitted = true);
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      return const ReturnResult.fail('Please fix the highlighted fields');
+    }
+    if (_photos.isEmpty) {
+      return const ReturnResult.fail('Add at least one photo');
+    }
+
+    final myAnimals = context.read<MyAnimalsCubit>();
+    final animalsCubit = context.read<AnimalsCubit>();
+    final user = context.read<ProfileCubit>().state.user;
+    final navigator = Navigator.of(context);
+
+    final animal = Animal(
+      id: 'posted_${DateTime.now().millisecondsSinceEpoch}',
+      name: nameController.text.trim(),
+      species: selectedSpecies,
+      sex: selectedSex,
+      size: selectedSize,
+      ageLabel: ageController.text.trim(),
+      distanceKm: 1,
+      image: _photos.first,
+      // Empty: the repository fills it with the owner's name.
+      shelterName: (user.role == 'shelter' && user.orgName.isNotEmpty)
+          ? user.orgName
+          : '',
+      location: user.wilaya,
+      health: selectedVaccination,
+      temperament: notesController.text.trim(),
+      story: notesController.text.trim(),
+    );
+
+    final result = await myAnimals.add(animal);
+
+    if (result.state && mounted) {
+      _posted = true;
+      animalsCubit.load(); // Home and Search show it without a restart
+      navigator.pushReplacement(
+        MaterialPageRoute(
+          builder: (_) => ListingPublishedScreen(animal: animal),
+        ),
+      );
+    }
+    return result;
   }
 
   Widget _label(ThemeData theme, String text) {
@@ -85,6 +173,7 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final used = context.watch<MyAnimalsCubit>().state.items.length;
 
     return Scaffold(
       backgroundColor: _bg,
@@ -115,7 +204,6 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
           const SizedBox(width: 8),
         ],
       ),
-
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
         child: Form(
@@ -148,7 +236,7 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
                             size: 12, color: AppColors.primary),
                         const SizedBox(width: 4),
                         Text(
-                          '2 of 3 used',
+                          '$used of ${MyAnimalsRepository.ownerLimit} used',
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: AppColors.primary,
                             fontWeight: FontWeight.w700,
@@ -168,16 +256,16 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
                   children: [
                     Expanded(
                       flex: 3,
-                      child: _photoBox(context, main: true),
+                      child: _photoBox(context, 0, main: true),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       flex: 2,
                       child: Column(
                         children: [
-                          Expanded(child: _photoBox(context)),
+                          Expanded(child: _photoBox(context, 1)),
                           const SizedBox(height: 10),
-                          Expanded(child: _photoBox(context)),
+                          Expanded(child: _photoBox(context, 2)),
                         ],
                       ),
                     ),
@@ -200,7 +288,7 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
 
               _label(theme, 'Species'),
               _chipGroup(
-                ['Cat', 'Dog', 'Other'],
+                ['Cat', 'Dog', 'Bird', 'Rabbit', 'Other'],
                 selectedSpecies,
                 (v) => selectedSpecies = v,
               ),
@@ -218,7 +306,9 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
                     r'^\d{1,2}(\.\d)?\s*(month|months|year|years)$',
                     caseSensitive: false,
                   ).hasMatch(text);
-                  return valid ? null : 'Use a format like "2 years" or "8 months"';
+                  return valid
+                      ? null
+                      : 'Use a format like "2 years" or "8 months"';
                 },
               ),
 
@@ -280,39 +370,7 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
 
               const SizedBox(height: 26),
 
-              CustomButton(
-                label: 'Post animal',
-                onPressed: () {
-                  if (!_submitted) setState(() => _submitted = true);
-                  if (!(_formKey.currentState?.validate() ?? false)) return;
-
-                  final animal = Animal(
-                    id: 'posted_${DateTime.now().millisecondsSinceEpoch}',
-                    name: nameController.text.trim(),
-                    species: selectedSpecies,
-                    sex: selectedSex,
-                    size: selectedSize,
-                    ageLabel: ageController.text.trim(),
-                    distanceKm: 1,
-                    image: 'assets/images/logo.png',
-                    shelterName:
-                        selectedUserRole == 'shelter' ? 'Refuge El Rifq' : 'Rami',
-                    location: 'Alger',
-                    health: selectedVaccination,
-                    temperament: notesController.text.trim(),
-                    story: notesController.text.trim(),
-                  );
-                  kAnimals.insert(0, animal);
-
-                  ownerPostedCount++;
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => ListingPublishedScreen(animal: animal),
-                    ),
-                  );
-                },
-              ),
+              MyProgressButton(label: 'Post animal', onPressed: _submit),
 
               const SizedBox(height: 12),
 
@@ -329,39 +387,63 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
   }
 
   Widget _photoBox(
-    BuildContext context, {
+    BuildContext context,
+    int index, {
     bool main = false,
   }) {
     final theme = Theme.of(context);
+    final filled = index < _photos.length;
 
     return GestureDetector(
-      onTap: () => comingSoon(context, 'Upload photo'),
+      onTap: () => _onPhotoTap(index),
       child: Container(
         width: double.infinity,
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: main ? AppColors.surface : const Color(0xFFEBDCC8),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.border),
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              main ? Icons.camera_alt_outlined : Icons.add,
-              size: main ? 26 : 20,
-              color: AppColors.primary,
-            ),
-            if (main) ...[
-              const SizedBox(height: 6),
-              Text(
-                'Add photos',
-                style: theme.textTheme.labelMedium
-                    ?.copyWith(color: AppColors.primary),
+        child: filled
+            ? Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image(
+                    image: ImageStorageService.provider(_photos[index]),
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) =>
+                        const Icon(Icons.broken_image_outlined),
+                  ),
+                  const Positioned(
+                    top: 4,
+                    right: 4,
+                    child: CircleAvatar(
+                      radius: 11,
+                      backgroundColor: Colors.black54,
+                      child: Icon(Icons.close, size: 14, color: Colors.white),
+                    ),
+                  ),
+                ],
+              )
+            : Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    main ? Icons.camera_alt_outlined : Icons.add,
+                    size: main ? 26 : 20,
+                    color: AppColors.primary,
+                  ),
+                  if (main) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      'Add photos',
+                      style: theme.textTheme.labelMedium
+                          ?.copyWith(color: AppColors.primary),
+                    ),
+                    Text('Up to $_maxPhotos', style: theme.textTheme.labelSmall),
+                  ],
+                ],
               ),
-              Text('Up to 4', style: theme.textTheme.labelSmall),
-            ],
-          ],
-        ),
       ),
     );
   }
