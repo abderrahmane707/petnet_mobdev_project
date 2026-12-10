@@ -1,0 +1,97 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:petnet_mobdev_project/features/profile/data/models/my_animal_item.dart';
+import 'package:petnet_mobdev_project/features/profile/data/repositories/my_animals_repository.dart';
+import 'package:petnet_mobdev_project/features/profile/logic/my_animals_cubit.dart';
+import 'package:petnet_mobdev_project/features/profile/logic/my_animals_state.dart';
+
+import 'my_animal_tile.dart';
+
+/// Drop this inside the Owner profile (it does not scroll by itself, so put it
+/// in the profile's existing ScrollView / ListView).
+/// Needs a MyAnimalsCubit above it (BlocProvider in main.dart).
+class MyAnimalsSection extends StatefulWidget {
+  const MyAnimalsSection({super.key, this.onAnimalTap});
+
+  final void Function(MyAnimalItem item)? onAnimalTap;
+
+  @override
+  State<MyAnimalsSection> createState() => _MyAnimalsSectionState();
+}
+
+class _MyAnimalsSectionState extends State<MyAnimalsSection> {
+  @override
+  void initState() {
+    super.initState();
+    // The cubit loads once at app start, before anybody signs in, so reload
+    // every time the Owner profile opens.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<MyAnimalsCubit>().load();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<MyAnimalsCubit, MyAnimalsState>(
+      builder: (context, state) {
+        final isFirstLoad =
+            state.status == MyAnimalsStatus.loading && state.items.isEmpty;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'My animals',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                  ),
+                ),
+                Text(
+                  '${state.count} / ${MyAnimalsRepository.ownerLimit}',
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            if (isFirstLoad)
+              const Padding(
+                padding: EdgeInsets.all(24),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (state.status == MyAnimalsStatus.error)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    state.message.isEmpty
+                        ? 'Could not load your animals'
+                        : state.message,
+                    style: const TextStyle(color: Colors.red),
+                  ),
+                  TextButton(
+                    onPressed: () => context.read<MyAnimalsCubit>().load(),
+                    child: const Text('Retry'),
+                  ),
+                ],
+              )
+            else if (state.items.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 16),
+                child: Text('You have not posted any animal yet.'),
+              )
+            else
+              for (final item in state.items)
+                MyAnimalTile(
+                  item: item,
+                  onTap: widget.onAnimalTap == null
+                      ? null
+                      : () => widget.onAnimalTap!(item),
+                ),
+          ],
+        );
+      },
+    );
+  }
+}

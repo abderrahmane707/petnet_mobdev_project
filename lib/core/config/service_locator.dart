@@ -1,5 +1,7 @@
 import 'package:get_it/get_it.dart';
 import 'package:petnet_mobdev_project/features/animals/data/animals_repository.dart';
+import 'package:petnet_mobdev_project/features/profile/data/repositories/my_animals_repository.dart';
+import 'package:petnet_mobdev_project/features/profile/data/repositories/profile_repository.dart';
 
 final GetIt getIt = GetIt.instance;
 
@@ -14,8 +16,8 @@ void setupLocator() {
   // GetIt.I.registerLazySingleton<MessagesRepository>(() => MessagesRepository());
 
   // Member B repositories:
-  // TODO: register ProfileRepository
-  // GetIt.I.registerLazySingleton<ProfileRepository>(() => ProfileRepository());
+  GetIt.I.registerLazySingleton<ProfileRepository>(() => ProfileRepository());
+  GetIt.I.registerLazySingleton<MyAnimalsRepository>(() => MyAnimalsRepository());
   // TODO: register RequestsRepository
   // GetIt.I.registerLazySingleton<RequestsRepository>(() => RequestsRepository());
   // TODO: register SettingsRepository

@@ -8,7 +8,9 @@ import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
 import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
 import 'package:petnet_mobdev_project/features/auth/presentation/screens/splash_screen.dart';
 import 'package:petnet_mobdev_project/firebase_options.dart';
+import 'package:petnet_mobdev_project/features/profile/data/models/user_model.dart';
 import 'package:petnet_mobdev_project/features/profile/data/repositories/profile_repository.dart';
+import 'package:petnet_mobdev_project/features/profile/logic/my_animals_cubit.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/profile_cubit.dart';
 
 Future<void> main() async {
@@ -16,10 +18,36 @@ Future<void> main() async {
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-  GetIt.I.registerLazySingleton<ProfileRepository>(() => ProfileRepository());
-
+  // All repositories are registered here (ProfileRepository was registered
+  // twice before: in main and in setupLocator, which makes GetIt throw).
   setupLocator();
 
+  // TEMP (delete when A's sign up/sign in call ProfileRepository.create /
+  // setCurrent): makes sure a current user exists so Profile and
+  // "My animals" work before real sign in is wired.
+  final profileRepo = GetIt.I<ProfileRepository>();
+  // if (await profileRepo.current() == null) {
+  // await profileRepo.create(const UserModel(
+  // id: 'demo_owner',
+  //name: 'Rami',
+  //email: 'rami@email.com',
+  //phone: '0550000000',
+  //wilaya: 'Algiers',
+  //role: 'owner',
+  // orgName: 'Refuge El Rifq',
+  //));
+  // }
+  await profileRepo.create(
+    const UserModel(
+      id: 'demo_shelter',
+      name: 'Refuge El Rifq',
+      email: 'shelter@petnet.dz',
+      phone: '0550000000',
+      wilaya: 'Algiers',
+      role: 'shelter',
+      orgName: 'Refuge El Rifq',
+    ),
+  );
   runApp(const PetNetApp());
 }
 
@@ -34,6 +62,7 @@ class PetNetApp extends StatelessWidget {
 
       // Member B Cubits:
       BlocProvider<ProfileCubit>(create: (_) => ProfileCubit()),
+      BlocProvider<MyAnimalsCubit>(create: (_) => MyAnimalsCubit()),
 
       // BlocProvider<RequestsCubit>(create: (_) => RequestsCubit()),
       // BlocProvider<SettingsCubit>(create: (_) => SettingsCubit()),
