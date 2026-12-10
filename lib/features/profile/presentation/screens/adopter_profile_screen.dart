@@ -1,15 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:petnet_mobdev_project/features/animals/data/dummy_animals.dart';
+import 'package:petnet_mobdev_project/core/services/image_storage_service.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
-import 'package:petnet_mobdev_project/core/widgets/coming_soon.dart';
+import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/status_badge.dart';
 
+import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
+import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
+import 'package:petnet_mobdev_project/features/animals/logic/animals_state.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/screens/animal_details_screen.dart';
+import 'package:petnet_mobdev_project/features/profile/logic/profile_cubit.dart';
+import 'package:petnet_mobdev_project/features/profile/logic/profile_state.dart';
+import 'package:petnet_mobdev_project/features/saved/logic/saved_cubit.dart';
+import 'package:petnet_mobdev_project/features/saved/logic/saved_state.dart';
 import 'edit_profile_screen.dart';
 import 'package:petnet_mobdev_project/features/requests/presentation/screens/incoming_requests_screen.dart';
 import 'package:petnet_mobdev_project/features/settings/presentation/screens/settings_screen.dart';
@@ -27,6 +35,15 @@ class _AdopterProfileScreenState extends State<AdopterProfileScreen> {
   static const _bg = Color(0xFFF7EBDD);
   static const _brown = Color(0xFF4B2A1B);
   static const _segmentBg = Color(0xFFEBDCC8);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<ProfileCubit>().load();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,72 +79,123 @@ class _AdopterProfileScreenState extends State<AdopterProfileScreen> {
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         child: Column(
           children: [
-            // Avatar
-            Container(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 3),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.08),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: const CircleAvatar(
-                radius: 40,
-                backgroundColor: Color(0xFFE9D4BD),
-                backgroundImage: AssetImage('assets/images/profile.png'),
-              ),
-            ),
+            BlocBuilder<ProfileCubit, ProfileState>(
+              builder: (context, profile) {
+                final user = profile.user;
 
-            const SizedBox(height: 12),
+                if (profile.status == ProfileStatus.loading &&
+                    user.id.isEmpty) {
+                  return const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 32),
+                    child: Center(
+                      child:
+                          CircularProgressIndicator(color: AppColors.primary),
+                    ),
+                  );
+                }
 
-            Text('Mina', style: theme.textTheme.headlineSmall),
+                if (profile.status == ProfileStatus.error && user.id.isEmpty) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 24),
+                    child: Column(
+                      children: [
+                        Text(
+                          profile.message.isEmpty
+                              ? 'Could not load profile'
+                              : profile.message,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                        const SizedBox(height: 8),
+                        TextButton(
+                          onPressed: () => context.read<ProfileCubit>().load(),
+                          child: const Text('Retry'),
+                        ),
+                      ],
+                    ),
+                  );
+                }
 
-            const SizedBox(height: 6),
+                final avatarProvider = user.avatar.isNotEmpty
+                    ? ImageStorageService.provider(user.avatar)
+                    : const AssetImage('assets/images/profile.png');
 
-            // Role pill
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
-              decoration: BoxDecoration(
-                color: _segmentBg,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Text(
-                'Animal lover',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: _brown,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
+                return Column(
+                  children: [
+                    // Avatar
+                    Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 3),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.08),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: CircleAvatar(
+                        radius: 40,
+                        backgroundColor: const Color(0xFFE9D4BD),
+                        backgroundImage: avatarProvider,
+                      ),
+                    ),
 
-            const SizedBox(height: 6),
+                    const SizedBox(height: 12),
 
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.location_on_outlined,
-                  size: 14,
-                  color: AppColors.brown,
-                ),
-                const SizedBox(width: 3),
-                Text('Algiers', style: theme.textTheme.bodySmall),
-              ],
-            ),
+                    Text(user.name, style: theme.textTheme.headlineSmall),
 
-            const SizedBox(height: 14),
+                    const SizedBox(height: 6),
 
-            CustomButton(
-              label: 'Edit profile',
-              kind: ButtonKind.secondary,
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const EditProfileScreen()),
+                    // Role pill
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: _segmentBg,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        'Animal lover',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: _brown,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 6),
+
+                    if (user.wilaya.isNotEmpty)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.location_on_outlined,
+                            size: 14,
+                            color: AppColors.brown,
+                          ),
+                          const SizedBox(width: 3),
+                          Text(user.wilaya, style: theme.textTheme.bodySmall),
+                        ],
+                      ),
+
+                    const SizedBox(height: 14),
+
+                    CustomButton(
+                      label: 'Edit profile',
+                      kind: ButtonKind.secondary,
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const EditProfileScreen(),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
                 );
               },
             ),
@@ -152,18 +220,7 @@ class _AdopterProfileScreenState extends State<AdopterProfileScreen> {
             const SizedBox(height: 18),
 
             if (selectedTab == 0) ...[
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: _animalCard(context, 'Felfel', 'Cat • 2 years old'),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _animalCard(context, 'Nougat', 'Dog • 1 year old'),
-                  ),
-                ],
-              ),
+              _buildSavedAnimalsTab(context, theme),
             ] else ...[
               Align(
                 alignment: Alignment.centerLeft,
@@ -228,14 +285,101 @@ class _AdopterProfileScreenState extends State<AdopterProfileScreen> {
     );
   }
 
-  Widget _animalCard(BuildContext context, String name, String details) {
+  Widget _buildSavedAnimalsTab(BuildContext context, ThemeData theme) {
+    final savedState = context.watch<SavedCubit>().state;
+    final animalsState = context.watch<AnimalsCubit>().state;
+
+    if (savedState.status == SavedStatus.loading ||
+        (animalsState.status == AnimalsStatus.loading &&
+            animalsState.animals.isEmpty)) {
+      return const Padding(
+        padding: EdgeInsets.all(24),
+        child: Center(
+          child: CircularProgressIndicator(color: AppColors.primary),
+        ),
+      );
+    }
+
+    if (savedState.status == SavedStatus.error) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Column(
+          children: [
+            Text(savedState.message, style: theme.textTheme.bodyMedium),
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: () => context.read<SavedCubit>().load(),
+              child: const Text('Try again'),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final saved = animalsState.animals
+        .where((a) => savedState.isSaved(a.id))
+        .toList();
+
+    if (saved.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 24),
+        child: Column(
+          children: [
+            const Icon(Icons.favorite_border, size: 36, color: AppColors.brown),
+            const SizedBox(height: 8),
+            Text('No saved animals yet', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Text(
+              'Tap the heart on an animal to save it here.',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        for (var i = 0; i < saved.length; i += 2) ...[
+          if (i > 0) const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: _animalCard(context, saved[i])),
+              const SizedBox(width: 12),
+              Expanded(
+                child: i + 1 < saved.length
+                    ? _animalCard(context, saved[i + 1])
+                    : const SizedBox(),
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+
+  BadgeKind _badgeFor(Animal animal) {
+    if (animal.isUrgent) return BadgeKind.urgent;
+    switch (animal.status) {
+      case AnimalStatus.pending:
+        return BadgeKind.pending;
+      case AnimalStatus.adopted:
+        return BadgeKind.adopted;
+      case AnimalStatus.available:
+        return BadgeKind.available;
+    }
+  }
+
+  Widget _animalCard(BuildContext context, Animal animal) {
     final theme = Theme.of(context);
 
     return GestureDetector(
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (_) => AnimalDetailsScreen(animal: findAnimal(name)),
+          builder: (_) => AnimalDetailsScreen(animal: animal),
         ),
       ),
       child: Container(
@@ -254,23 +398,37 @@ class _AdopterProfileScreenState extends State<AdopterProfileScreen> {
                   borderRadius: BorderRadius.circular(14),
                   child: AspectRatio(
                     aspectRatio: 1,
-                    child: Image.asset(
-                      name == 'Felfel'
-                          ? 'assets/images/felfel.png'
-                          : 'assets/images/nougat.png',
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => Container(
-                        color: theme.colorScheme.primary.withValues(alpha: 0.1),
-                        child: const Icon(Icons.pets, size: 32),
-                      ),
-                    ),
+                    child: animal.image.isEmpty
+                        ? Container(
+                            color: theme.colorScheme.primary
+                                .withValues(alpha: 0.1),
+                            child: const Icon(Icons.pets, size: 32),
+                          )
+                        : Image(
+                            image: ImageStorageService.provider(animal.image),
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => Container(
+                              color: theme.colorScheme.primary
+                                  .withValues(alpha: 0.1),
+                              child: const Icon(Icons.pets, size: 32),
+                            ),
+                          ),
                   ),
                 ),
                 Positioned(
                   top: 6,
                   right: 6,
                   child: GestureDetector(
-                    onTap: () => comingSoon(context, 'Remove saved animal'),
+                    onTap: () async {
+                      final result =
+                          await context.read<SavedCubit>().toggle(animal.id);
+                      if (!context.mounted) return;
+                      if (result.state) {
+                        MySnackBar.success(context, result.message);
+                      } else {
+                        MySnackBar.error(context, result.message);
+                      }
+                    },
                     child: Container(
                       width: 30,
                       height: 30,
@@ -294,11 +452,14 @@ class _AdopterProfileScreenState extends State<AdopterProfileScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(name, style: theme.textTheme.titleMedium),
+                  Text(animal.name, style: theme.textTheme.titleMedium),
                   const SizedBox(height: 2),
-                  Text(details, style: theme.textTheme.bodySmall),
+                  Text(
+                    '${animal.species} • ${animal.ageLabel}',
+                    style: theme.textTheme.bodySmall,
+                  ),
                   const SizedBox(height: 6),
-                  const StatusBadge(BadgeKind.available),
+                  StatusBadge(_badgeFor(animal)),
                   const SizedBox(height: 4),
                 ],
               ),

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:petnet_mobdev_project/features/animals/data/dummy_animals.dart';
 import 'package:petnet_mobdev_project/features/animals/data/models/search_filters.dart';
+import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
+import 'package:petnet_mobdev_project/features/animals/logic/animals_state.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
 import 'package:petnet_mobdev_project/core/widgets/app_chip.dart';
@@ -80,10 +82,13 @@ class _FiltersScreenState extends State<FiltersScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final resultCount = _filters.apply(kAnimals).length;
     final chips = _filters.activeChips;
 
-    return Scaffold(
+    return BlocBuilder<AnimalsCubit, AnimalsState>(
+      builder: (context, state) {
+        final resultCount = _filters.apply(state.animals).length;
+
+        return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
@@ -365,7 +370,12 @@ class _FiltersScreenState extends State<FiltersScreen> {
                     child: CustomButton(
                       label:
                           'Show $resultCount ${resultCount == 1 ? 'result' : 'results'}',
-                      onPressed: () => Navigator.pop(context, _filters),
+                      onPressed: () {
+                        context
+                            .read<AnimalsCubit>()
+                            .searchAnimals(filters: _filters);
+                        Navigator.pop(context, _filters);
+                      },
                     ),
                   ),
                 ],
@@ -374,6 +384,8 @@ class _FiltersScreenState extends State<FiltersScreen> {
           ],
         ),
       ),
+    );
+      },
     );
   }
 }

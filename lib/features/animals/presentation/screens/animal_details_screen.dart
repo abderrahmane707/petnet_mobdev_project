@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:petnet_mobdev_project/core/services/image_storage_service.dart';
+import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
+import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
+import 'package:petnet_mobdev_project/features/animals/logic/animals_state.dart';
 import 'package:petnet_mobdev_project/features/organizations/data/organization_data.dart';
 import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
-import 'package:petnet_mobdev_project/features/saved/data/saved_animals.dart';
+import 'package:petnet_mobdev_project/features/saved/logic/saved_cubit.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
 import 'package:petnet_mobdev_project/core/widgets/app_chip.dart';
@@ -26,11 +31,31 @@ class AnimalDetailsScreen extends StatefulWidget {
 }
 
 class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
-  Animal get _animal => widget.animal;
+  Animal? _fetchedAnimal;
 
-  BadgeKind get _statusKind {
-    if (_animal.isUrgent) return BadgeKind.urgent;
-    switch (_animal.status) {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final fresh =
+          await context.read<AnimalsCubit>().getAnimalById(widget.animal.id);
+      if (fresh != null && mounted) {
+        setState(() => _fetchedAnimal = fresh);
+      }
+    });
+  }
+
+  Animal _resolveAnimal(AnimalsState animalsState) {
+    for (final a in animalsState.animals) {
+      if (a.id == widget.animal.id) return a;
+    }
+    return _fetchedAnimal ?? widget.animal;
+  }
+
+  BadgeKind _statusKind(Animal animal) {
+    if (animal.isUrgent) return BadgeKind.urgent;
+    switch (animal.status) {
       case AnimalStatus.pending:
         return BadgeKind.pending;
       case AnimalStatus.adopted:
@@ -40,8 +65,8 @@ class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
     }
   }
 
-  String get _storyHeading {
-    switch (_animal.sex.toLowerCase()) {
+  String _storyHeading(Animal animal) {
+    switch (animal.sex.toLowerCase()) {
       case 'female':
         return 'Her story';
       case 'male':
@@ -51,10 +76,10 @@ class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
     }
   }
 
-  void _openShelter() {
+  void _openShelter(Animal animal) {
     final org = organizationForShelterName(
-      _animal.shelterName,
-      fallbackLocation: _animal.location,
+      animal.shelterName,
+      fallbackLocation: animal.location,
     );
     Navigator.push(
       context,
@@ -67,7 +92,9 @@ class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final a = _animal;
+    final animalsState = context.watch<AnimalsCubit>().state;
+    final a = _resolveAnimal(animalsState);
+    final isSaved = context.watch<SavedCubit>().state.isSaved(a.id);
 
     return Scaffold(
       bottomNavigationBar: PetNetBottomNavBar(
@@ -91,18 +118,27 @@ class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      Image.asset(
-                        a.image,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => Container(
-                          color: AppColors.surfaceDim,
-                          child: const Icon(
-                            Icons.pets,
-                            size: 64,
-                            color: AppColors.brown,
-                          ),
-                        ),
-                      ),
+                      a.image.isEmpty
+                          ? Container(
+                              color: AppColors.surfaceDim,
+                              child: const Icon(
+                                Icons.pets,
+                                size: 64,
+                                color: AppColors.brown,
+                              ),
+                            )
+                          : Image(
+                              image: ImageStorageService.provider(a.image),
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, _, _) => Container(
+                                color: AppColors.surfaceDim,
+                                child: const Icon(
+                                  Icons.pets,
+                                  size: 64,
+                                  color: AppColors.brown,
+                                ),
+                              ),
+                            ),
                       Positioned(
                         top: 12,
                         left: 12,
@@ -117,12 +153,19 @@ class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            ListenableBuilder(
-                              listenable: savedAnimals,
-                              builder: (_, _) => _HeartToggleButton(
-                                isFavorite: savedAnimals.isSaved(a.id),
-                                onTap: () => savedAnimals.toggle(a.id),
-                              ),
+                            _HeartToggleButton(
+                              isFavorite: isSaved,
+                              onTap: () async {
+                                final result = await context
+                                    .read<SavedCubit>()
+                                    .toggle(a.id);
+                                if (!context.mounted) return;
+                                if (result.state) {
+                                  MySnackBar.success(context, result.message);
+                                } else {
+                                  MySnackBar.error(context, result.message);
+                                }
+                              },
                             ),
                             const SizedBox(width: 8),
                             RoundIconButton(
@@ -181,7 +224,7 @@ class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
                     StatusBadge(BadgeKind.condition, label: a.condition),
                     const SizedBox(width: 6),
                   ],
-                  StatusBadge(_statusKind),
+                  StatusBadge(_statusKind(a)),
                 ],
               ),
               if (a.breed.isNotEmpty) ...[
@@ -236,14 +279,14 @@ class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
 
               // Story
               if (a.story.isNotEmpty) ...[
-                _InfoSection(title: _storyHeading, body: a.story),
+                _InfoSection(title: _storyHeading(a), body: a.story),
                 const SizedBox(height: 20),
               ],
 
               // Shelter link card
               GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onTap: _openShelter,
+                onTap: () => _openShelter(a),
                 child: Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(

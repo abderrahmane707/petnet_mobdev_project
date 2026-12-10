@@ -6,12 +6,14 @@ import 'package:get_it/get_it.dart';
 import 'package:petnet_mobdev_project/core/config/service_locator.dart';
 import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
 import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
+import 'package:petnet_mobdev_project/features/auth/logic/auth_cubit.dart';
 import 'package:petnet_mobdev_project/features/auth/presentation/screens/splash_screen.dart';
 import 'package:petnet_mobdev_project/firebase_options.dart';
 import 'package:petnet_mobdev_project/features/profile/data/models/user_model.dart';
 import 'package:petnet_mobdev_project/features/profile/data/repositories/profile_repository.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/my_animals_cubit.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/profile_cubit.dart';
+import 'package:petnet_mobdev_project/features/saved/logic/saved_cubit.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -59,6 +61,8 @@ class PetNetApp extends StatelessWidget {
     final providers = <BlocProvider>[
       // Member A Cubits:
       BlocProvider<AnimalsCubit>(create: (_) => AnimalsCubit()..load()),
+      BlocProvider<SavedCubit>(create: (_) => SavedCubit()..load()),
+      BlocProvider<AuthCubit>(create: (_) => AuthCubit()),
 
       // Member B Cubits:
       BlocProvider<ProfileCubit>(create: (_) => ProfileCubit()),
