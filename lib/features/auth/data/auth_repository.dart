@@ -1,12 +1,14 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
+import 'package:petnet_mobdev_project/core/database/db_helper.dart';
 import 'package:petnet_mobdev_project/core/utils/return_result.dart';
 import 'package:petnet_mobdev_project/features/profile/data/models/user_model.dart';
 import 'package:petnet_mobdev_project/features/profile/data/repositories/profile_repository.dart';
 
 class AuthRepository {
   static const _validRoles = {'adopter', 'owner', 'shelter'};
+  static final _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
   final FirebaseAuth _auth;
   final FirebaseFirestore _firestore;
@@ -24,6 +26,47 @@ class AuthRepository {
                 : ProfileRepository());
 
   String? get currentUid => _auth.currentUser?.uid;
+
+  Future<UserModel?> loadLocalUser(String uid) async {
+    if (uid.isEmpty) return null;
+    try {
+      final db = await DbHelper.instance.database;
+      final rows = await db.query(
+        'users',
+        where: 'id = ?',
+        whereArgs: [uid],
+        limit: 1,
+      );
+      if (rows.isEmpty) return null;
+      return UserModel.fromMap(rows.first);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<UserModel?> restoreSession() async {
+    final firebaseUser = _auth.currentUser;
+    if (firebaseUser == null) return null;
+
+    final uid = firebaseUser.uid;
+    final localUser = await loadLocalUser(uid);
+    try {
+      await _profileRepository.setCurrent(uid);
+    } catch (_) {}
+
+    if (localUser != null) return localUser;
+
+    final fallbackName = _safeName(
+      firebaseUser.displayName,
+      firebaseUser.email ?? '',
+    );
+    return UserModel(
+      id: uid,
+      name: fallbackName,
+      email: firebaseUser.email ?? '',
+      role: 'adopter',
+    );
+  }
 
   Future<ReturnResult> signUp({
     required String name,
@@ -46,13 +89,16 @@ class AuthRepository {
     if (trimmedEmail.isEmpty) {
       return const ReturnResult.fail('Enter your email');
     }
-    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(trimmedEmail)) {
-      return const ReturnResult.fail('Enter a valid email');
+    if (!_emailRegex.hasMatch(trimmedEmail)) {
+      return const ReturnResult.fail('Invalid email address');
     }
 
-    if (password.length < 6) {
+    if (password.isEmpty) {
+      return const ReturnResult.fail('Enter a password');
+    }
+    if (password.length < 8) {
       return const ReturnResult.fail(
-        'Password must be at least 6 characters',
+        'Password must be at least 8 characters',
       );
     }
 
@@ -76,11 +122,10 @@ class AuthRepository {
       );
       final uid = credential.user?.uid;
       if (uid == null || uid.isEmpty) {
-        return const ReturnResult.fail('Could not create account.');
+        return const ReturnResult.fail('Something went wrong, try again');
       }
 
       await _firestore.collection('users').doc(uid).set({
-        'uid': uid,
         'name': trimmedName,
         'email': trimmedEmail,
         'role': normalizedRole,
@@ -89,7 +134,7 @@ class AuthRepository {
           'phone': trimmedPhone,
         if (trimmedOrgName != null && trimmedOrgName.isNotEmpty)
           'orgName': trimmedOrgName,
-        'createdAt': FieldValue.serverTimestamp(),
+        'created_at': FieldValue.serverTimestamp(),
       });
 
       final localUser = UserModel(
@@ -109,14 +154,8 @@ class AuthRepository {
       return const ReturnResult.ok('Account created');
     } on FirebaseAuthException catch (e) {
       return ReturnResult.fail(_mapAuthError(e));
-    } on FirebaseException catch (e) {
-      return ReturnResult.fail(
-        e.message ?? 'Could not save user profile (${e.code}).',
-      );
     } catch (_) {
-      return const ReturnResult.fail(
-        'Could not create account. Please try again.',
-      );
+      return const ReturnResult.fail('Something went wrong, try again');
     }
   }
 
@@ -128,8 +167,8 @@ class AuthRepository {
     if (trimmedEmail.isEmpty) {
       return const ReturnResult.fail('Enter your email');
     }
-    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(trimmedEmail)) {
-      return const ReturnResult.fail('Enter a valid email');
+    if (!_emailRegex.hasMatch(trimmedEmail)) {
+      return const ReturnResult.fail('Invalid email address');
     }
     if (password.isEmpty) {
       return const ReturnResult.fail('Enter your password');
@@ -142,46 +181,120 @@ class AuthRepository {
       );
       final uid = credential.user?.uid;
       if (uid == null || uid.isEmpty) {
-        return const ReturnResult.fail('Could not sign in.');
+        return const ReturnResult.fail('Something went wrong, try again');
       }
-      await _profileRepository.setCurrent(uid);
+
+      final localUser = await loadLocalUser(uid);
+
+      Map<String, dynamic>? remote;
+      try {
+        final snapshot =
+            await _firestore.collection('users').doc(uid).get();
+        if (snapshot.exists) {
+          remote = snapshot.data();
+        }
+      } catch (_) {}
+
+      final remoteRole = (remote?['role'] as String?)?.trim().toLowerCase();
+      final localRole = localUser?.role.trim().toLowerCase();
+      final resolvedRole = _validRoles.contains(remoteRole)
+          ? remoteRole!
+          : (_validRoles.contains(localRole) ? localRole! : 'adopter');
+
+      final remoteName = (remote?['name'] as String?)?.trim();
+      final resolvedName = _safeName(
+        (remoteName != null && remoteName.isNotEmpty)
+            ? remoteName
+            : (localUser != null && localUser.name.trim().isNotEmpty
+                ? localUser.name
+                : credential.user?.displayName),
+        trimmedEmail,
+      );
+
+      final remoteWilaya = (remote?['wilaya'] as String?)?.trim();
+      final resolvedWilaya = (remoteWilaya != null && remoteWilaya.isNotEmpty)
+          ? remoteWilaya
+          : (localUser?.wilaya ?? '');
+
+      final remoteEmail = (remote?['email'] as String?)?.trim();
+      final resolvedEmail = (remoteEmail != null && remoteEmail.isNotEmpty)
+          ? remoteEmail
+          : ((localUser != null && localUser.email.trim().isNotEmpty)
+              ? localUser.email
+              : trimmedEmail);
+
+      final remotePhone = (remote?['phone'] as String?)?.trim();
+      final resolvedPhone = (remotePhone != null && remotePhone.isNotEmpty)
+          ? remotePhone
+          : (localUser?.phone ?? '');
+
+      final remoteOrgName = (remote?['orgName'] as String?)?.trim();
+      final resolvedOrgName =
+          (remoteOrgName != null && remoteOrgName.isNotEmpty)
+              ? remoteOrgName
+              : (localUser?.orgName ?? '');
+
+      final userModel = UserModel(
+        id: uid,
+        name: resolvedName,
+        email: resolvedEmail,
+        phone: resolvedPhone,
+        wilaya: resolvedWilaya,
+        role: resolvedRole,
+        orgName: resolvedOrgName,
+        about: localUser?.about ?? '',
+        avatar: localUser?.avatar ?? 'assets/images/profile.png',
+      );
+
+      final localResult = await _profileRepository.create(userModel);
+      if (!localResult.state) {
+        return localResult;
+      }
+
       return const ReturnResult.ok('Signed in');
     } on FirebaseAuthException catch (e) {
       return ReturnResult.fail(_mapAuthError(e));
     } catch (_) {
-      return const ReturnResult.fail('Could not sign in. Please try again.');
+      return const ReturnResult.fail('Something went wrong, try again');
     }
   }
 
   Future<ReturnResult> signOut() async {
     try {
       await _auth.signOut();
+      try {
+        await _profileRepository.setCurrent('');
+      } catch (_) {}
       return const ReturnResult.ok('Signed out');
     } catch (_) {
-      return const ReturnResult.fail('Could not sign out.');
+      return const ReturnResult.fail('Something went wrong, try again');
     }
+  }
+
+  String _safeName(String? candidate, String email) {
+    final trimmed = (candidate ?? '').trim();
+    if (trimmed.length >= 3) return trimmed;
+    final prefix = email.split('@').first.trim();
+    if (prefix.length >= 3) return prefix;
+    return 'PetNet User';
   }
 
   String _mapAuthError(FirebaseAuthException e) {
     switch (e.code) {
-      case 'email-already-in-use':
-        return 'An account already exists with this email.';
-      case 'weak-password':
-        return 'Password is too weak. Use at least 6 characters.';
-      case 'invalid-email':
-        return 'Enter a valid email address.';
-      case 'network-request-failed':
-        return 'Network error. Check your connection and try again.';
-      case 'user-not-found':
-      case 'wrong-password':
       case 'invalid-credential':
-        return 'Invalid email or password.';
-      case 'too-many-requests':
-        return 'Too many attempts. Please try again later.';
-      case 'operation-not-allowed':
-        return 'Email/password sign up is not enabled.';
+      case 'wrong-password':
+      case 'user-not-found':
+        return 'Wrong email or password';
+      case 'email-already-in-use':
+        return 'This email is already registered';
+      case 'weak-password':
+        return 'Password is too weak';
+      case 'invalid-email':
+        return 'Invalid email address';
+      case 'network-request-failed':
+        return 'No internet connection';
       default:
-        return e.message ?? 'Authentication failed (${e.code}).';
+        return 'Something went wrong, try again';
     }
   }
 }

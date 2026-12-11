@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:petnet_mobdev_project/core/database/mock_data.dart';
 import 'package:petnet_mobdev_project/core/constants/wilayas.dart';
 import 'package:petnet_mobdev_project/core/utils/return_result.dart';
-import 'package:petnet_mobdev_project/features/auth/data/app_session.dart';
 import 'package:petnet_mobdev_project/features/auth/logic/auth_cubit.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/profile_cubit.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
@@ -12,6 +10,7 @@ import 'package:petnet_mobdev_project/core/widgets/my_progress_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_text_field.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/screens/home_screen.dart';
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'login_screen.dart';
 
 class _Role {
@@ -38,15 +37,6 @@ class _SignupScreenState extends State<SignupScreen> {
   int _role = 0;
   bool _submitted = false;
 
-  static const _roles = [
-    _Role('Adopter', 'I want to adopt or foster an animal.',
-        'Browse, request, save.', Icons.favorite_border),
-    _Role('Owner', 'I must rehome my pet.', 'Up to 5 animals, free.',
-        Icons.pets),
-    _Role('Shelter / Rescuer', 'I run a shelter or rescue.',
-        '2 free animals, subscribe for 3 or more.', Icons.home_work_outlined),
-  ];
-
   @override
   void dispose() {
     _nameCtrl.dispose();
@@ -64,8 +54,10 @@ class _SignupScreenState extends State<SignupScreen> {
         height: MediaQuery.of(ctx).size.height * 0.65,
         child: Column(
           children: [
-            Text('Select your wilaya',
-                style: Theme.of(ctx).textTheme.titleLarge),
+            Text(
+              AppLocalizations.of(ctx)!.signup_wilaya_picker_title,
+              style: Theme.of(ctx).textTheme.titleLarge,
+            ),
             const SizedBox(height: 8),
             Expanded(
               child: ListView.builder(
@@ -91,9 +83,10 @@ class _SignupScreenState extends State<SignupScreen> {
   }
 
   Future<ReturnResult> _createAccount() async {
+    final l10n = AppLocalizations.of(context)!;
     if (!_submitted) setState(() => _submitted = true);
     if (!(_formKey.currentState?.validate() ?? false)) {
-      return const ReturnResult.fail('Please fix the highlighted fields');
+      return ReturnResult.fail(l10n.signup_fix_fields);
     }
 
     final role = const ['adopter', 'owner', 'shelter'][_role];
@@ -110,12 +103,6 @@ class _SignupScreenState extends State<SignupScreen> {
     );
 
     if (result.state && mounted) {
-      selectedUserRole = role;
-      registeredRoles[_emailCtrl.text.trim().toLowerCase()] = role;
-      appSession.updateSignup(
-        fullName: _nameCtrl.text,
-        wilaya: _wilayaCtrl.text,
-      );
       await profileCubit.load();
       if (!mounted) return result;
       navigator.pushAndRemoveUntil(
@@ -129,11 +116,32 @@ class _SignupScreenState extends State<SignupScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final roles = [
+      _Role(
+        l10n.signup_role_adopter_title,
+        l10n.signup_role_adopter_desc,
+        l10n.signup_role_adopter_tag,
+        Icons.favorite_border,
+      ),
+      _Role(
+        l10n.signup_role_owner_title,
+        l10n.signup_role_owner_desc,
+        l10n.signup_role_owner_tag,
+        Icons.pets,
+      ),
+      _Role(
+        l10n.signup_role_shelter_title,
+        l10n.signup_role_shelter_desc,
+        l10n.signup_role_shelter_tag,
+        Icons.home_work_outlined,
+      ),
+    ];
 
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+          padding: const EdgeInsetsDirectional.fromSTEB(24, 16, 24, 24),
           child: Form(
             key: _formKey,
             autovalidateMode: _submitted
@@ -149,67 +157,81 @@ class _SignupScreenState extends State<SignupScreen> {
                       onTap: () => Navigator.maybePop(context),
                     ),
                     Expanded(
-                      child: Text('Create account',
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.headlineSmall),
+                      child: Text(
+                        l10n.signup_title,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.headlineSmall,
+                      ),
                     ),
                     const SizedBox(width: 44),
                   ],
                 ),
                 const SizedBox(height: 16),
-                Text("Join Algeria's caring animal community.",
-                    style: theme.textTheme.bodyMedium
-                        ?.copyWith(color: AppColors.textSecondary)),
+                Text(
+                  l10n.signup_subtitle,
+                  style: theme.textTheme.bodyMedium
+                      ?.copyWith(color: AppColors.textSecondary),
+                ),
                 const SizedBox(height: 20),
                 CustomTextField(
-                  label: 'Full name',
-                  hint: 'Your name',
+                  label: l10n.signup_name_label,
+                  hint: l10n.signup_name_hint,
                   controller: _nameCtrl,
                   validator: (v) => (v == null || v.trim().isEmpty)
-                      ? 'Enter your full name'
+                      ? l10n.signup_name_required
                       : null,
                 ),
                 const SizedBox(height: 16),
                 CustomTextField(
-                  label: 'Email',
-                  hint: 'hello@example.com',
+                  label: l10n.signup_email_label,
+                  hint: l10n.signup_email_hint,
                   prefixIcon: Icons.mail_outline,
                   controller: _emailCtrl,
                   keyboardType: TextInputType.emailAddress,
-                  validator: validateEmailField,
-                ),
-                const SizedBox(height: 16),
-                CustomTextField(
-                  label: 'Password',
-                  hint: 'At least 8 characters',
-                  prefixIcon: Icons.lock_outline,
-                  controller: _passwordCtrl,
-                  isPassword: true,
                   validator: (v) {
-                    final text = v ?? '';
-                    if (text.isEmpty) return 'Enter a password';
-                    if (text.length < 8) return 'Use at least 8 characters';
+                    final text = v?.trim() ?? '';
+                    if (text.isEmpty) return l10n.signup_email_required;
+                    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                        .hasMatch(text)) {
+                      return l10n.signup_email_invalid;
+                    }
                     return null;
                   },
                 ),
                 const SizedBox(height: 16),
                 CustomTextField(
-                  label: 'Wilaya',
-                  hint: 'Select your wilaya',
+                  label: l10n.signup_password_label,
+                  hint: l10n.signup_password_hint,
+                  prefixIcon: Icons.lock_outline,
+                  controller: _passwordCtrl,
+                  isPassword: true,
+                  validator: (v) {
+                    final text = v ?? '';
+                    if (text.isEmpty) return l10n.signup_password_required;
+                    if (text.length < 8) {
+                      return l10n.signup_password_min_length;
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
+                CustomTextField(
+                  label: l10n.signup_wilaya_label,
+                  hint: l10n.signup_wilaya_hint,
                   controller: _wilayaCtrl,
                   readOnly: true,
                   onTap: _pickWilaya,
                   suffix: const Icon(Icons.chevron_right),
                   validator: (v) => (v == null || v.trim().isEmpty)
-                      ? 'Choose your wilaya'
+                      ? l10n.signup_wilaya_required
                       : null,
                 ),
                 const SizedBox(height: 20),
-                Text('I am joining as', style: theme.textTheme.titleSmall),
+                Text(l10n.signup_joining_as, style: theme.textTheme.titleSmall),
                 const SizedBox(height: 10),
-                for (var i = 0; i < _roles.length; i++) ...[
+                for (var i = 0; i < roles.length; i++) ...[
                   _RoleCard(
-                    role: _roles[i],
+                    role: roles[i],
                     selected: _role == i,
                     onTap: () => setState(() => _role = i),
                   ),
@@ -217,7 +239,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 ],
                 const SizedBox(height: 8),
                 MyProgressButton(
-                  label: 'Create account',
+                  label: l10n.signup_create_button,
                   onPressed: _createAccount,
                 ),
                 const SizedBox(height: 12),
@@ -225,14 +247,16 @@ class _SignupScreenState extends State<SignupScreen> {
                   alignment: WrapAlignment.center,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Text('Already have an account?',
-                        style: theme.textTheme.bodyMedium),
+                    Text(
+                      l10n.signup_already_account,
+                      style: theme.textTheme.bodyMedium,
+                    ),
                     TextButton(
                       onPressed: () => Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(builder: (_) => const LoginScreen()),
                       ),
-                      child: const Text('Sign in'),
+                      child: Text(l10n.signup_sign_in_link),
                     ),
                   ],
                 ),
@@ -288,8 +312,10 @@ class _RoleCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(role.title,
-                      style: theme.textTheme.titleLarge?.copyWith(fontSize: 18)),
+                  Text(
+                    role.title,
+                    style: theme.textTheme.titleLarge?.copyWith(fontSize: 18),
+                  ),
                   const SizedBox(height: 2),
                   Text(role.description, style: theme.textTheme.bodySmall),
                   const SizedBox(height: 2),

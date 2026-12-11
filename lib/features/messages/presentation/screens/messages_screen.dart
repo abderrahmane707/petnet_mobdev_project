@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:petnet_mobdev_project/features/messages/data/message_data.dart';
+import 'package:petnet_mobdev_project/core/services/image_storage_service.dart';
+import 'package:petnet_mobdev_project/features/messages/data/models/message_models.dart';
+import 'package:petnet_mobdev_project/features/messages/logic/messages_cubit.dart';
+import 'package:petnet_mobdev_project/features/messages/logic/messages_state.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
@@ -30,6 +34,10 @@ class _MessagesScreenState extends State<MessagesScreen> {
         setState(() => _query = _searchCtrl.text);
       }
     });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<MessagesCubit>().loadThreads();
+    });
   }
 
   @override
@@ -38,10 +46,10 @@ class _MessagesScreenState extends State<MessagesScreen> {
     super.dispose();
   }
 
-  List<ConversationThread> get _filtered {
+  List<ConversationThread> _filter(List<ConversationThread> threads) {
     final q = _query.trim().toLowerCase();
-    if (q.isEmpty) return kConversationThreads;
-    return kConversationThreads
+    if (q.isEmpty) return threads;
+    return threads
         .where(
           (t) =>
               t.name.toLowerCase().contains(q) ||
@@ -53,7 +61,6 @@ class _MessagesScreenState extends State<MessagesScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final threads = _filtered;
 
     return Scaffold(
       bottomNavigationBar: PetNetBottomNavBar(
@@ -106,33 +113,77 @@ class _MessagesScreenState extends State<MessagesScreen> {
 
             // Conversations list
             Expanded(
-              child: threads.isEmpty
-                  ? Center(
+              child: BlocBuilder<MessagesCubit, MessagesState>(
+                builder: (context, state) {
+                  if (state.status == MessagesStatus.loading &&
+                      state.threads.isEmpty) {
+                    return const Center(
+                      child:
+                          CircularProgressIndicator(color: AppColors.primary),
+                    );
+                  }
+
+                  if (state.status == MessagesStatus.error &&
+                      state.threads.isEmpty) {
+                    return Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              state.message.isEmpty
+                                  ? 'Could not load conversations.'
+                                  : state.message,
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodyMedium,
+                            ),
+                            const SizedBox(height: 12),
+                            ElevatedButton(
+                              onPressed: () =>
+                                  context.read<MessagesCubit>().loadThreads(),
+                              child: const Text('Try again'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }
+
+                  final threads = _filter(state.threads);
+                  if (threads.isEmpty) {
+                    return Center(
                       child: Text(
-                        'No conversations match your search.',
+                        _query.trim().isEmpty
+                            ? 'No conversations yet.'
+                            : 'No conversations match your search.',
                         style: theme.textTheme.bodySmall,
                       ),
-                    )
-                  : ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                      itemCount: threads.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 10),
-                      itemBuilder: (_, i) {
-                        final thread = threads[i];
-                        return _ConversationRow(
-                          thread: thread,
-                          onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => ChatScreen(
-                                thread: thread,
-                                fromMessages: true,
-                              ),
+                    );
+                  }
+
+                  return ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                    itemCount: threads.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    itemBuilder: (_, i) {
+                      final thread = threads[i];
+                      return _ConversationRow(
+                        thread: thread,
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => ChatScreen(
+                              thread: thread,
+                              fromMessages: true,
                             ),
                           ),
-                        );
-                      },
-                    ),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
             ),
           ],
         ),
@@ -151,6 +202,12 @@ class _ConversationRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
+    final fallback = Container(
+      color: AppColors.surfaceDim,
+      alignment: Alignment.center,
+      child: const Icon(Icons.person, color: AppColors.brown),
+    );
+
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
@@ -167,15 +224,13 @@ class _ConversationRow extends StatelessWidget {
               child: SizedBox(
                 width: 48,
                 height: 48,
-                child: Image.asset(
-                  thread.avatar,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => Container(
-                    color: AppColors.surfaceDim,
-                    alignment: Alignment.center,
-                    child: const Icon(Icons.person, color: AppColors.brown),
-                  ),
-                ),
+                child: thread.avatar.isEmpty
+                    ? fallback
+                    : Image(
+                        image: ImageStorageService.provider(thread.avatar),
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => fallback,
+                      ),
               ),
             ),
             const SizedBox(width: 12),

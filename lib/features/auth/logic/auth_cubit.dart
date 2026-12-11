@@ -11,6 +11,37 @@ class AuthCubit extends Cubit<AuthState> {
       : _repository = repository ?? GetIt.I<AuthRepository>(),
         super(const AuthState());
 
+  Future<void> restoreSession() async {
+    emit(state.copyWith(status: AuthStatus.loading, message: ''));
+    try {
+      final user = await _repository.restoreSession();
+      if (isClosed) return;
+      if (user == null) {
+        emit(const AuthState(
+          status: AuthStatus.done,
+          isSignedIn: false,
+        ));
+      } else {
+        emit(AuthState(
+          status: AuthStatus.done,
+          isSignedIn: true,
+          userId: user.id,
+          name: user.name,
+          email: user.email,
+          role: user.role,
+          wilaya: user.wilaya,
+        ));
+      }
+    } catch (_) {
+      if (isClosed) return;
+      emit(const AuthState(
+        status: AuthStatus.error,
+        isSignedIn: false,
+        message: 'Something went wrong, try again',
+      ));
+    }
+  }
+
   Future<ReturnResult> signUp({
     required String name,
     required String email,
@@ -34,9 +65,13 @@ class AuthCubit extends Cubit<AuthState> {
     if (!isClosed) {
       if (result.state) {
         emit(AuthState(
-          status: AuthStatus.authenticated,
-          uid: _repository.currentUid,
+          status: AuthStatus.done,
+          isSignedIn: true,
+          userId: _repository.currentUid,
+          name: name.trim(),
+          email: email.trim(),
           role: role.trim().toLowerCase(),
+          wilaya: wilaya.trim(),
           message: result.message,
         ));
       } else {
@@ -61,9 +96,17 @@ class AuthCubit extends Cubit<AuthState> {
 
     if (!isClosed) {
       if (result.state) {
-        emit(state.copyWith(
-          status: AuthStatus.authenticated,
-          uid: _repository.currentUid,
+        final uid = _repository.currentUid ?? '';
+        final localUser = await _repository.loadLocalUser(uid);
+        if (isClosed) return result;
+        emit(AuthState(
+          status: AuthStatus.done,
+          isSignedIn: true,
+          userId: uid.isEmpty ? null : uid,
+          name: localUser?.name ?? '',
+          email: localUser?.email ?? email.trim(),
+          role: localUser?.role ?? 'adopter',
+          wilaya: localUser?.wilaya ?? '',
           message: result.message,
         ));
       } else {
@@ -83,7 +126,8 @@ class AuthCubit extends Cubit<AuthState> {
     if (!isClosed) {
       if (result.state) {
         emit(AuthState(
-          status: AuthStatus.unauthenticated,
+          status: AuthStatus.done,
+          isSignedIn: false,
           message: result.message,
         ));
       } else {

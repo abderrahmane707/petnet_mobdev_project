@@ -2,57 +2,29 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:get_it/get_it.dart';
 
 import 'package:petnet_mobdev_project/core/config/service_locator.dart';
 import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
 import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
 import 'package:petnet_mobdev_project/features/auth/logic/auth_cubit.dart';
 import 'package:petnet_mobdev_project/features/auth/presentation/screens/splash_screen.dart';
+import 'package:petnet_mobdev_project/features/messages/logic/messages_cubit.dart';
 import 'package:petnet_mobdev_project/firebase_options.dart';
-import 'package:petnet_mobdev_project/features/profile/data/models/user_model.dart';
-import 'package:petnet_mobdev_project/features/profile/data/repositories/profile_repository.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/my_animals_cubit.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/profile_cubit.dart';
 import 'package:petnet_mobdev_project/features/saved/logic/saved_cubit.dart';
 import 'package:petnet_mobdev_project/features/requests/logic/requests_cubit.dart';
 import 'package:petnet_mobdev_project/features/settings/logic/settings_cubit.dart';
+import 'package:petnet_mobdev_project/features/settings/logic/settings_state.dart';
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-  // All repositories are registered here (ProfileRepository was registered
-  // twice before: in main and in setupLocator, which makes GetIt throw).
   setupLocator();
 
-  // TEMP (delete when A's sign up/sign in call ProfileRepository.create /
-  // setCurrent): makes sure a current user exists so Profile and
-  // "My animals" work before real sign in is wired.
-  final profileRepo = GetIt.I<ProfileRepository>();
-  // if (await profileRepo.current() == null) {
-  // await profileRepo.create(const UserModel(
-  // id: 'demo_owner',
-  //name: 'Rami',
-  //email: 'rami@email.com',
-  //phone: '0550000000',
-  //wilaya: 'Algiers',
-  //role: 'owner',
-  // orgName: 'Refuge El Rifq',
-  //));
-  // }
-  await profileRepo.create(
-    const UserModel(
-      id: 'demo_shelter',
-      name: 'Refuge El Rifq',
-      email: 'shelter@petnet.dz',
-      phone: '0550000000',
-      wilaya: 'Algiers',
-      role: 'shelter',
-      orgName: 'Refuge El Rifq',
-    ),
-  );
   runApp(const PetNetApp());
 }
 
@@ -65,7 +37,8 @@ class PetNetApp extends StatelessWidget {
       // Member A Cubits:
       BlocProvider<AnimalsCubit>(create: (_) => AnimalsCubit()..load()),
       BlocProvider<SavedCubit>(create: (_) => SavedCubit()..load()),
-      BlocProvider<AuthCubit>(create: (_) => AuthCubit()),
+      BlocProvider<AuthCubit>(create: (_) => AuthCubit()..restoreSession()),
+      BlocProvider<MessagesCubit>(create: (_) => MessagesCubit()..loadThreads()),
 
       // Member B Cubits:
       BlocProvider<ProfileCubit>(create: (_) => ProfileCubit()),
@@ -74,13 +47,27 @@ class PetNetApp extends StatelessWidget {
       BlocProvider<SettingsCubit>(create: (_) => SettingsCubit()),
     ];
 
-    final app = MaterialApp(
-      title: 'PetNet',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      home: const SplashScreen(),
-    );
+    return MultiBlocProvider(
+      providers: providers,
+      child: BlocBuilder<SettingsCubit, SettingsState>(
+        builder: (context, settings) {
+          final code = settings.status == SettingsStatus.loading
+              ? 'en'
+              : (const ['en', 'fr', 'ar'].contains(settings.language)
+                  ? settings.language
+                  : 'en');
 
-    return MultiBlocProvider(providers: providers, child: app);
+          return MaterialApp(
+            title: 'PetNet',
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.light,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: Locale(code),
+            home: const SplashScreen(),
+          );
+        },
+      ),
+    );
   }
 }
