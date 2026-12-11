@@ -1,5 +1,8 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:petnet_mobdev_project/core/widgets/my_confirmation_dialog.dart';
+import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
 import 'package:petnet_mobdev_project/features/profile/data/models/my_animal_item.dart';
 import 'package:petnet_mobdev_project/features/profile/data/repositories/my_animals_repository.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/my_animals_cubit.dart';
@@ -88,6 +91,25 @@ class _MyAnimalsSectionState extends State<MyAnimalsSection> {
                   onTap: widget.onAnimalTap == null
                       ? null
                       : () => widget.onAnimalTap!(item),
+                  onDelete: () => MyConfirmationDialog.show(
+                    context,
+                    dialogType: 'delete',
+                    title: 'Delete ${item.name}?',
+                    message: 'This cannot be undone.',
+                    confirmLabel: 'Delete',
+                    onConfirm: () async {
+                      final result = await context
+                          .read<MyAnimalsCubit>()
+                          .remove(item.id);
+
+                      // Refresh the Home feed after a successful deletion.
+                      if (result.state && context.mounted) {
+                        await context.read<AnimalsCubit>().load();
+                      }
+
+                      return result;
+                    },
+                  ),
                 ),
           ],
         );

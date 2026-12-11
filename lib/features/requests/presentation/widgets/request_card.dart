@@ -1,12 +1,13 @@
+
 import 'package:flutter/material.dart';
-import 'package:petnet_mobdev_project/core/database/mock_data.dart';
+import 'package:petnet_mobdev_project/features/requests/data/models/request_item.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_button.dart';
 
 /// Received adoption/foster request with Decline / Accept buttons.
 /// Used by the Dashboard (23/24) and Incoming requests (25).
 class RequestCard extends StatelessWidget {
-  final MockRequest request;
+  final RequestItem request;
   final VoidCallback onAccept;
   final VoidCallback onDecline;
 
