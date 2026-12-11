@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/petnet_logo.dart';
+import 'package:petnet_mobdev_project/features/settings/logic/settings_cubit.dart';
+
 import 'signup_screen.dart';
 
 class _Slide {
@@ -22,16 +25,24 @@ class WelcomeScreen extends StatefulWidget {
 class _WelcomeScreenState extends State<WelcomeScreen> {
   final _pageController = PageController();
   int _page = 0;
-  int _language = 0; // 0 = Arabic, 1 = French
 
   // Slides 2 and 3 use placeholder copy. Edit freely.
   static const _slides = [
-    _Slide('assets/images/rami.png', 'A home is waiting',
-        'Discover loving animals near you, ready for their second chance.'),
-    _Slide('assets/images/felfel.png', 'Every request counts',
-        'Send a thoughtful message and meet them in a safe, simple way.'),
-    _Slide('assets/images/mina.png', 'A caring community',
-        "Shelters, vets and animal lovers across Algeria, together."),
+    _Slide(
+      'assets/images/rami.png',
+      'A home is waiting',
+      'Discover loving animals near you, ready for their second chance.',
+    ),
+    _Slide(
+      'assets/images/felfel.png',
+      'Every request counts',
+      'Send a thoughtful message and meet them in a safe, simple way.',
+    ),
+    _Slide(
+      'assets/images/mina.png',
+      'A caring community',
+      "Shelters, vets and animal lovers across Algeria, together.",
+    ),
   ];
 
   @override
@@ -43,11 +54,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final language = context.watch<SettingsCubit>().state.language;
 
     return Scaffold(
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+          padding: const EdgeInsets.symmetric(horizontal: 1, vertical: 10),
           child: Column(
             children: [
               Expanded(
@@ -57,12 +69,17 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     children: [
                       const PetNetLogo(size: 22),
                       const SizedBox(height: 24),
-                      Text('Welcome to PetNet',
-                          style: theme.textTheme.headlineMedium),
+                      Text(
+                        'Welcome to PetNet',
+                        style: theme.textTheme.headlineMedium,
+                      ),
                       const SizedBox(height: 6),
-                      Text('Choose your preferred language',
-                          style: theme.textTheme.bodyMedium
-                              ?.copyWith(color: AppColors.textSecondary)),
+                      Text(
+                        'Choose your preferred language',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
                       const SizedBox(height: 20),
                       Row(
                         children: [
@@ -70,17 +87,32 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                             child: _LanguageCard(
                               name: 'العربية',
                               caption: 'Arabic · RTL',
-                              selected: _language == 0,
-                              onTap: () => setState(() => _language = 0),
+                              selected: language == 'ar',
+                              onTap: () => context
+                                  .read<SettingsCubit>()
+                                  .setLanguage('ar'),
                             ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: _LanguageCard(
                               name: 'English',
-                              caption: '',
-                              selected: _language == 1,
-                              onTap: () => setState(() => _language = 1),
+                              caption: 'English · LTR',
+                              selected: language == 'en',
+                              onTap: () => context
+                                  .read<SettingsCubit>()
+                                  .setLanguage('en'),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _LanguageCard(
+                              name: 'French',
+                              caption: 'francais · LTR',
+                              selected: language == 'fr',
+                              onTap: () => context
+                                  .read<SettingsCubit>()
+                                  .setLanguage('fr'),
                             ),
                           ),
                         ],
@@ -109,8 +141,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                               color: i == _page
                                   ? AppColors.primary
                                   : AppColors.surfaceDim,
-                              borderRadius:
-                                  BorderRadius.circular(AppRadius.pill),
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.pill,
+                              ),
                             ),
                           ),
                         ),
@@ -167,8 +200,10 @@ class _LanguageCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(name,
-                style: theme.textTheme.titleLarge?.copyWith(fontSize: 20)),
+            Text(
+              name,
+              style: theme.textTheme.titleLarge?.copyWith(fontSize: 20),
+            ),
             const SizedBox(height: 4),
             Text(caption, style: theme.textTheme.bodySmall),
           ],
@@ -211,14 +246,19 @@ class _SlideCard extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
             child: Column(
               children: [
-                Text(slide.title,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.headlineSmall),
+                Text(
+                  slide.title,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.headlineSmall,
+                ),
                 const SizedBox(height: 8),
-                Text(slide.subtitle,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyMedium
-                        ?.copyWith(color: AppColors.textSecondary)),
+                Text(
+                  slide.subtitle,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
               ],
             ),
           ),

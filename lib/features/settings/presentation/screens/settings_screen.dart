@@ -1,12 +1,17 @@
+
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
 import 'package:petnet_mobdev_project/core/widgets/coming_soon.dart';
+import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'help_screen.dart';
 import 'package:petnet_mobdev_project/features/auth/presentation/screens/login_screen.dart';
 import 'package:petnet_mobdev_project/features/messages/presentation/screens/notifications_screen.dart';
+import 'package:petnet_mobdev_project/features/settings/logic/settings_cubit.dart';
+import 'package:petnet_mobdev_project/features/settings/logic/settings_state.dart';
 
 /// Page 29 - Settings
 class SettingsScreen extends StatefulWidget {
@@ -17,20 +22,20 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  bool _push = true;
-  bool _previews = true;
-  String _language = 'Fran\u00e7ais';
-
-  static const _languages = [
-    '\u0627\u0644\u0639\u0631\u0628\u064a\u0629',
-    'Fran\u00e7ais',
-  ];
+  // code -> name shown to the user
+  static const _languageNames = {
+    'en': 'English',
+    'fr': 'Fran\u00e7ais',
+    'ar': '\u0627\u0644\u0639\u0631\u0628\u064a\u0629',
+  };
 
   void _open(Widget screen) =>
       Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
 
   // Language is changed right here (bottom sheet), no other page opens.
   void _pickLanguage() {
+    final cubit = context.read<SettingsCubit>();
+    final messenger = ScaffoldMessenger.of(context);
     showModalBottomSheet(
       context: context,
       showDragHandle: false,
@@ -58,15 +63,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 style: Theme.of(sheetContext).textTheme.titleLarge,
               ),
               const SizedBox(height: 8),
-              for (final l in _languages)
+              for (final e in _languageNames.entries)
                 ListTile(
-                  title: Text(l),
-                  trailing: l == _language
+                  title: Text(e.value),
+                  trailing: e.key == context.read<SettingsCubit>().state.language
                       ? const Icon(Icons.check, color: AppColors.green)
                       : null,
-                  onTap: () {
-                    setState(() => _language = l);
+                  onTap: () async {
+                    final result = await cubit.setLanguage(e.key);
+                    if (!sheetContext.mounted) return;
                     Navigator.pop(sheetContext);
+                    if (!result.state) {
+                      MySnackBar.showOn(
+                        messenger,
+                        result.message.isEmpty
+                            ? 'Could not change the language'
+                            : result.message,
+                        isError: true,
+                      );
+                    }
                   },
                 ),
             ],
@@ -156,6 +171,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final SettingsState settings = context.watch<SettingsCubit>().state;
 
     return Scaffold(
       bottomNavigationBar: PetNetBottomNavBar(
@@ -176,7 +192,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 theme,
                 Icons.chat_bubble_outline,
                 'Language',
-                value: _language,
+                value: _languageNames[settings.language] ?? 'English',
                 onTap: _pickLanguage,
               ),
               const Divider(height: 1),
@@ -190,14 +206,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
               _switchRow(
                 theme,
                 'Push notifications',
-                _push,
-                (v) => setState(() => _push = v),
+                settings.push,
+                (v) => context.read<SettingsCubit>().setPush(v),
               ),
               _switchRow(
                 theme,
                 'Message previews',
-                _previews,
-                (v) => setState(() => _previews = v),
+                settings.previews,
+                (v) => context.read<SettingsCubit>().setPreviews(v),
               ),
             ]),
 

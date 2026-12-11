@@ -1,6 +1,10 @@
+
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:petnet_mobdev_project/features/animals/data/dummy_animals.dart';
-import 'package:petnet_mobdev_project/core/database/mock_data.dart';
+import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
+import 'package:petnet_mobdev_project/features/requests/data/models/request_item.dart';
+import 'package:petnet_mobdev_project/features/requests/logic/requests_cubit.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/widgets/animal_card.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
@@ -26,19 +30,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
   static const _brown = Color(0xFF4B2A1B);
   static const _orange = Color(0xFFE07B39);
 
-  void _answer(MockRequest r, String text) {
-    setState(() => receivedRequests.remove(r));
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  static bool _isPending(RequestItem r) => r.status.toLowerCase() == 'pending';
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<RequestsCubit>().load();
+    });
   }
 
-  // Wait for the Requests page to close, then refresh: requests answered
-  // there must disappear here too.
-  Future<void> _openRequests() async {
-    await Navigator.push(
+  Future<void> _answer(RequestItem r, String status) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final result = await context.read<RequestsCubit>().answer(r.id, status);
+    MySnackBar.showOn(messenger, result.message, isError: !result.state);
+  }
+
+  // Answered requests disappear from this list because the cubit is shared
+  // with the Requests page.
+  void _openRequests() {
+    Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const IncomingRequestsScreen()),
     );
-    if (mounted) setState(() {});
   }
 
   void _openPlans() {
@@ -60,6 +74,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final animals = kAnimals.take(4).toList();
+    final requests = context.watch<RequestsCubit>().state.received;
+    final pending = requests.where(_isPending).toList();
 
     return Scaffold(
       bottomNavigationBar: PetNetBottomNavBar(
@@ -135,7 +151,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ],
             ),
-            if (receivedRequests.isEmpty)
+            if (pending.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 child: Center(
@@ -145,9 +161,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
               )
             else
               RequestCard(
-                request: receivedRequests.first,
-                onAccept: () => _answer(receivedRequests.first, 'Accepted'),
-                onDecline: () => _answer(receivedRequests.first, 'Declined'),
+                request: pending.first,
+                onAccept: () => _answer(pending.first, 'accepted'),
+                onDecline: () => _answer(pending.first, 'declined'),
               ),
             const SizedBox(height: 18),
 

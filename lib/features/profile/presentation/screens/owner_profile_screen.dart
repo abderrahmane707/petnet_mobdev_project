@@ -4,12 +4,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
-import 'package:petnet_mobdev_project/core/widgets/coming_soon.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'package:petnet_mobdev_project/core/services/image_storage_service.dart';
+import 'package:petnet_mobdev_project/core/widgets/my_confirmation_dialog.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/status_badge.dart';
 
+import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/screens/post_animal_screen.dart';
 import 'package:petnet_mobdev_project/features/profile/data/models/my_animal_item.dart';
 import 'package:petnet_mobdev_project/features/profile/data/repositories/my_animals_repository.dart';
@@ -17,6 +18,7 @@ import 'package:petnet_mobdev_project/features/profile/logic/my_animals_cubit.da
 import 'package:petnet_mobdev_project/features/profile/logic/my_animals_state.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/profile_cubit.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/profile_state.dart';
+import 'package:petnet_mobdev_project/features/saved/logic/saved_cubit.dart';
 import 'edit_profile_screen.dart';
 import 'package:petnet_mobdev_project/features/settings/presentation/screens/settings_screen.dart';
 
@@ -285,10 +287,17 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
 
             const SizedBox(height: 12),
 
-         CustomButton(
-  label: 'Post an animal',
-  onPressed: () => navigateToPost(context),
-),
+            CustomButton(
+              label: 'Post an animal',
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const PostAnimalScreen(),
+                  ),
+                );
+              },
+            ),
 
             const SizedBox(height: 12),
 
@@ -313,6 +322,29 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
         onTap: (index) => navigateToTab(context, index, currentIndex: 4),
         onPost: () => navigateToPost(context),
       ),
+    );
+  }
+
+  void _confirmDelete(BuildContext context, MyAnimalItem item) {
+    final myAnimals = context.read<MyAnimalsCubit>();
+    final animals = context.read<AnimalsCubit>();
+    final saved = context.read<SavedCubit>();
+
+    MyConfirmationDialog.show(
+      context,
+      dialogType: 'delete',
+      title: 'Delete ${item.name}?',
+      message: 'This listing will be removed for everyone. '
+          'This cannot be undone.',
+      confirmLabel: 'Delete',
+      onConfirm: () async {
+        final result = await myAnimals.remove(item.id);
+        if (result.state) {
+          animals.load(); // disappears from Home and Search
+          saved.load(); // and from Saved
+        }
+        return result;
+      },
     );
   }
 
@@ -363,7 +395,7 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
             ),
           ),
           GestureDetector(
-            onTap: () => comingSoon(context, 'Animal options'),
+            onTap: () => _confirmDelete(context, item),
             child: Container(
               width: 36,
               height: 36,
@@ -371,7 +403,7 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
                 color: AppColors.primary.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(Icons.edit_outlined,
+              child: const Icon(Icons.delete_outline,
                   size: 18, color: AppColors.primary),
             ),
           ),

@@ -1,10 +1,15 @@
+
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:petnet_mobdev_project/core/database/mock_data.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
+import 'package:petnet_mobdev_project/features/requests/data/models/request_item.dart';
+import 'package:petnet_mobdev_project/features/requests/logic/requests_cubit.dart';
 import 'package:petnet_mobdev_project/features/requests/presentation/widgets/request_card.dart';
 import 'package:petnet_mobdev_project/core/widgets/status_badge.dart';
+import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 
 /// Page 25 - Incoming requests (tabs Received / Sent)
 /// Adopters only send requests, so they see the Sent list without tabs.
@@ -20,11 +25,18 @@ class _IncomingRequestsScreenState extends State<IncomingRequestsScreen> {
 
   late int _tab = _isAdopter ? 1 : 0; // 0 = Received, 1 = Sent
 
+  List<RequestItem> get _inbox =>
+      context.watch<RequestsCubit>().state.received;
+
+  List<RequestItem> get _outbox =>
+      context.watch<RequestsCubit>().state.sent;
+
   static const _segmentBg = Color(0xFFEBDCC8);
 
-  void _answer(MockRequest r, String text) {
-    setState(() => receivedRequests.remove(r));
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  Future<void> _answer(RequestItem r, String status) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final result = await context.read<RequestsCubit>().answer(r.id, status);
+    MySnackBar.showOn(messenger, result.message, isError: !result.state);
   }
 
   @override
@@ -79,11 +91,11 @@ class _IncomingRequestsScreenState extends State<IncomingRequestsScreen> {
 
   List<Widget> _received(ThemeData theme) {
     return [
-      for (final r in receivedRequests) ...[
+      for (final r in _inbox) ...[
         RequestCard(
           request: r,
-          onAccept: () => _answer(r, 'Accepted'),
-          onDecline: () => _answer(r, 'Declined'),
+          onAccept: () => _answer(r, 'accepted'),
+          onDecline: () => _answer(r, 'declined'),
         ),
         const SizedBox(height: 12),
       ],
@@ -103,7 +115,7 @@ class _IncomingRequestsScreenState extends State<IncomingRequestsScreen> {
 
   List<Widget> _sent(ThemeData theme) {
     return [
-      for (final r in kSentRequests) ...[
+      for (final r in _outbox) ...[
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
@@ -125,9 +137,13 @@ class _IncomingRequestsScreenState extends State<IncomingRequestsScreen> {
                   ],
                 ),
               ),
-              StatusBadge(r.status == 'Pending'
-                  ? BadgeKind.pending
-                  : BadgeKind.available),
+              StatusBadge(
+                r.status == 'pending'
+                    ? BadgeKind.pending
+                    : r.status == 'declined'
+                        ? BadgeKind.urgent
+                        : BadgeKind.available,
+              ),
             ],
           ),
         ),
@@ -158,7 +174,7 @@ class _IncomingRequestsScreenState extends State<IncomingRequestsScreen> {
                 fontWeight: FontWeight.w700,
               ),
             ),
-            if (index == 0 && receivedRequests.isNotEmpty) ...[
+            if (index == 0 && _inbox.isNotEmpty) ...[
               const SizedBox(width: 6),
               Container(
                 padding:
@@ -167,7 +183,7 @@ class _IncomingRequestsScreenState extends State<IncomingRequestsScreen> {
                   color: AppColors.primary,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Text('${receivedRequests.length}',
+                child: Text('${_inbox.length}',
                     style: theme.textTheme.labelSmall
                         ?.copyWith(color: Colors.white)),
               ),

@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -14,6 +15,8 @@ import 'package:petnet_mobdev_project/features/profile/data/repositories/profile
 import 'package:petnet_mobdev_project/features/profile/logic/my_animals_cubit.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/profile_cubit.dart';
 import 'package:petnet_mobdev_project/features/saved/logic/saved_cubit.dart';
+import 'package:petnet_mobdev_project/features/requests/logic/requests_cubit.dart';
+import 'package:petnet_mobdev_project/features/settings/logic/settings_cubit.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -67,9 +70,8 @@ class PetNetApp extends StatelessWidget {
       // Member B Cubits:
       BlocProvider<ProfileCubit>(create: (_) => ProfileCubit()),
       BlocProvider<MyAnimalsCubit>(create: (_) => MyAnimalsCubit()),
-
-      // BlocProvider<RequestsCubit>(create: (_) => RequestsCubit()),
-      // BlocProvider<SettingsCubit>(create: (_) => SettingsCubit()),
+      BlocProvider<RequestsCubit>(create: (_) => RequestsCubit()),
+      BlocProvider<SettingsCubit>(create: (_) => SettingsCubit()),
     ];
 
     final app = MaterialApp(
