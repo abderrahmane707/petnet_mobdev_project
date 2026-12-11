@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/widgets/petnet_logo.dart';
+import 'package:petnet_mobdev_project/features/animals/presentation/screens/home_screen.dart';
+import 'package:petnet_mobdev_project/features/auth/logic/auth_cubit.dart';
+import 'package:petnet_mobdev_project/features/auth/logic/auth_state.dart';
+import 'package:petnet_mobdev_project/features/profile/logic/profile_cubit.dart';
 import 'welcome_screen.dart';
 
 class SplashScreen extends StatelessWidget {
@@ -13,10 +18,25 @@ class SplashScreen extends StatelessWidget {
     return Scaffold(
       body: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () => Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => const WelcomeScreen()),
-        ),
+        onTap: () async {
+          final auth = context.read<AuthCubit>();
+          final profile = context.read<ProfileCubit>();
+          final navigator = Navigator.of(context);
+          if (auth.state.status == AuthStatus.loading) {
+            await auth.restoreSession();
+          }
+          final signedIn = auth.state.isSignedIn;
+          if (signedIn) {
+            await profile.load();
+          }
+          if (!context.mounted) return;
+          navigator.pushReplacement(
+            MaterialPageRoute(
+              builder: (_) =>
+                  signedIn ? const HomeScreen() : const WelcomeScreen(),
+            ),
+          );
+        },
         child: SafeArea(
           child: Stack(
             children: [

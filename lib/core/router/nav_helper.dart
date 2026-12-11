@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:petnet_mobdev_project/core/database/mock_data.dart';
+import 'package:petnet_mobdev_project/features/auth/logic/auth_cubit.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/profile_cubit.dart';
 import 'package:petnet_mobdev_project/features/plans/presentation/screens/free_plan_limit_sheet.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/screens/home_screen.dart';
@@ -37,6 +38,10 @@ bool showPostForRole([String? role]) {
 /// Opens the Post an animal page.
 void navigateToPost(BuildContext context) {
   final user = context.read<ProfileCubit>().state.user;
+  final role = context.read<AuthCubit>().state.role.trim().toLowerCase();
+
+  // Only owners and shelters can post animals.
+  if (role != 'owner' && role != 'shelter') return;
 
   // Prevent posting before the real profile has loaded.
   if (user.id.isEmpty) {
@@ -47,11 +52,6 @@ void navigateToPost(BuildContext context) {
     );
     return;
   }
-
-  final role = user.role.trim().toLowerCase();
-
-  // Only owners and shelters can post animals.
-  if (role != 'owner' && role != 'shelter') return;
 
   // Keep the shelter subscription restriction.
   if (role == 'shelter' && !shelterHasPlus) {
@@ -115,7 +115,7 @@ void navigateToTab(
 
     case 4:
       final currentRole =
-          role ?? context.read<ProfileCubit>().state.user.role;
+          role ?? context.read<AuthCubit>().state.role;
 
       Navigator.pushAndRemoveUntil(
         context,

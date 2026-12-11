@@ -19,6 +19,7 @@ import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/status_badge.dart';
 import 'package:petnet_mobdev_project/features/requests/presentation/screens/adoption_request_screen.dart';
 import 'package:petnet_mobdev_project/features/organizations/presentation/screens/shelter_details_screen.dart';
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 
 /// Page 9 - Animal details
 class AnimalDetailsScreen extends StatefulWidget {
@@ -65,16 +66,30 @@ class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
     }
   }
 
-  String _storyHeading(Animal animal) {
+  String _storyHeading(AppLocalizations l10n, Animal animal) {
     switch (animal.sex.toLowerCase()) {
       case 'female':
-        return 'Her story';
+        return l10n.details_story_her;
       case 'male':
-        return 'His story';
+        return l10n.details_story_his;
       default:
-        return 'Their story';
+        return l10n.details_story_their;
     }
   }
+
+  String _sexLabel(AppLocalizations l10n, String sex) => switch (sex.toLowerCase()) {
+        'male' => l10n.filters_sex_male,
+        'female' => l10n.filters_sex_female,
+        _ => sex,
+      };
+
+  String _sizeLabel(AppLocalizations l10n, String size) =>
+      switch (size.toLowerCase()) {
+        'small' => l10n.filters_size_small,
+        'medium' => l10n.filters_size_medium,
+        'large' => l10n.filters_size_large,
+        _ => size,
+      };
 
   void _openShelter(Animal animal) {
     final org = organizationForShelterName(
@@ -92,6 +107,7 @@ class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final animalsState = context.watch<AnimalsCubit>().state;
     final a = _resolveAnimal(animalsState);
     final isSaved = context.watch<SavedCubit>().state.isSaved(a.id);
@@ -105,7 +121,7 @@ class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+          padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 20, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -139,17 +155,17 @@ class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
                                 ),
                               ),
                             ),
-                      Positioned(
+                      PositionedDirectional(
                         top: 12,
-                        left: 12,
+                        start: 12,
                         child: RoundIconButton(
                           icon: Icons.chevron_left,
                           onTap: () => Navigator.maybePop(context),
                         ),
                       ),
-                      Positioned(
+                      PositionedDirectional(
                         top: 12,
-                        right: 12,
+                        end: 12,
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -170,13 +186,13 @@ class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
                             const SizedBox(width: 8),
                             RoundIconButton(
                               icon: Icons.share_outlined,
-                              onTap: () => comingSoon(context, 'Share'),
+                              onTap: () => comingSoon(context, l10n.details_share),
                             ),
                           ],
                         ),
                       ),
-                      Positioned(
-                        right: 12,
+                      PositionedDirectional(
+                        end: 12,
                         bottom: 12,
                         child: Container(
                           padding: const EdgeInsets.symmetric(
@@ -258,28 +274,34 @@ class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
                 runSpacing: 8,
                 children: [
                   AppChip(label: a.species, selected: true),
-                  AppChip(label: a.sex),
+                  AppChip(label: _sexLabel(l10n, a.sex)),
                   AppChip(label: a.ageLabel),
-                  AppChip(label: a.size),
+                  AppChip(label: _sizeLabel(l10n, a.size)),
                 ],
               ),
               const Divider(height: 28),
 
               // Health
               if (a.health.isNotEmpty) ...[
-                _InfoSection(title: 'Health', body: a.health),
+                _InfoSection(title: l10n.details_health, body: a.health),
                 const SizedBox(height: 16),
               ],
 
               // Temperament
               if (a.temperament.isNotEmpty) ...[
-                _InfoSection(title: 'Temperament', body: a.temperament),
+                _InfoSection(
+                  title: l10n.details_temperament,
+                  body: a.temperament,
+                ),
                 const SizedBox(height: 16),
               ],
 
               // Story
               if (a.story.isNotEmpty) ...[
-                _InfoSection(title: _storyHeading(a), body: a.story),
+                _InfoSection(
+                  title: _storyHeading(l10n, a),
+                  body: a.story,
+                ),
                 const SizedBox(height: 20),
               ],
 
@@ -343,7 +365,7 @@ class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
 
               // Request CTA
               CustomButton(
-                label: 'Send a request',
+                label: l10n.details_send_request,
                 onPressed: () => Navigator.push(
                   context,
                   MaterialPageRoute(

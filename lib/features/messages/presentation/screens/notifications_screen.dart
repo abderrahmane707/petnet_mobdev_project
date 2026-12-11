@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:petnet_mobdev_project/features/animals/data/dummy_animals.dart';
-import 'package:petnet_mobdev_project/features/messages/data/message_data.dart';
+import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
+import 'package:petnet_mobdev_project/features/messages/data/models/message_models.dart';
+import 'package:petnet_mobdev_project/features/messages/logic/messages_cubit.dart';
+import 'package:petnet_mobdev_project/features/messages/logic/messages_state.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
@@ -22,39 +25,54 @@ class NotificationsScreen extends StatefulWidget {
 class _NotificationsScreenState extends State<NotificationsScreen> {
   final Set<String> _readIds = {};
 
-  void _markAllRead() {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<MessagesCubit>().loadNotifications();
+    });
+  }
+
+  void _markAllRead(List<AppNotification> items) {
     setState(() {
-      for (final n in kAppNotifications) {
+      for (final n in items) {
         _readIds.add(n.id);
       }
     });
   }
 
-  void _openNotification(AppNotification n) {
+  Future<void> _openNotification(AppNotification n) async {
     setState(() => _readIds.add(n.id));
+    final navigator = Navigator.of(context);
+    final messagesCubit = context.read<MessagesCubit>();
+    final animalsCubit = context.read<AnimalsCubit>();
+
     switch (n.kind) {
       case NotificationKind.request:
-        Navigator.push(
-          context,
+        navigator.push(
           MaterialPageRoute(builder: (_) => const IncomingRequestsScreen()),
         );
       case NotificationKind.message:
-        Navigator.push(
-          context,
+        final thread =
+            await messagesCubit.resolveThreadForRecipient('Refuge El Rifq');
+        if (!mounted) return;
+        navigator.push(
           MaterialPageRoute(
-            builder: (_) => ChatScreen(
-              thread: threadForRecipient('Refuge El Rifq'),
-            ),
+            builder: (_) => ChatScreen(thread: thread),
           ),
         );
       case NotificationKind.listing:
       case NotificationKind.adopted:
-        Navigator.push(
-          context,
+        final animal =
+            await animalsCubit.getAnimalById(n.animalId ?? 'rami') ??
+                (animalsCubit.state.animals.isNotEmpty
+                    ? animalsCubit.state.animals.first
+                    : null);
+        if (!mounted || animal == null) return;
+        navigator.push(
           MaterialPageRoute(
-            builder: (_) => AnimalDetailsScreen(
-              animal: findAnimal(n.animalId ?? 'rami'),
-            ),
+            builder: (_) => AnimalDetailsScreen(animal: animal),
           ),
         );
     }
@@ -63,8 +81,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final todayItems = kAppNotifications.where((n) => n.isToday).toList();
-    final earlierItems = kAppNotifications.where((n) => !n.isToday).toList();
 
     return Scaffold(
       bottomNavigationBar: PetNetBottomNavBar(
@@ -74,100 +90,144 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         onPost: () => navigateToPost(context),
       ),
       body: SafeArea(
-        child: Column(
-          children: [
-            // Header
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-              child: Row(
-                children: [
-                  RoundIconButton(
-                    icon: Icons.chevron_left,
-                    onTap: () => Navigator.maybePop(context),
-                  ),
-                  Expanded(
-                    child: Text(
-                      'Notifications',
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.titleLarge,
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: _markAllRead,
-                    style: TextButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      minimumSize: const Size(44, 36),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    child: const Text('Mark all read'),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
+        child: BlocBuilder<MessagesCubit, MessagesState>(
+          builder: (context, state) {
+            final items = state.notifications;
+            final todayItems = items.where((n) => n.isToday).toList();
+            final earlierItems = items.where((n) => !n.isToday).toList();
 
-            // List
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                children: [
-                  if (todayItems.isNotEmpty) ...[
-                    Text('Today', style: theme.textTheme.titleSmall),
-                    const SizedBox(height: 10),
-                    for (final item in todayItems) ...[
-                      _NotificationRow(
-                        item: item,
-                        isUnread: item.unread && !_readIds.contains(item.id),
-                        onTap: () => _openNotification(item),
+            return Column(
+              children: [
+                // Header
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                  child: Row(
+                    children: [
+                      RoundIconButton(
+                        icon: Icons.chevron_left,
+                        onTap: () => Navigator.maybePop(context),
                       ),
-                      const SizedBox(height: 10),
-                    ],
-                  ],
-                  if (earlierItems.isNotEmpty) ...[
-                    const SizedBox(height: 6),
-                    Text('Earlier', style: theme.textTheme.titleSmall),
-                    const SizedBox(height: 10),
-                    for (final item in earlierItems) ...[
-                      _NotificationRow(
-                        item: item,
-                        isUnread: item.unread && !_readIds.contains(item.id),
-                        onTap: () => _openNotification(item),
+                      Expanded(
+                        child: Text(
+                          'Notifications',
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.titleLarge,
+                        ),
                       ),
-                      const SizedBox(height: 10),
+                      TextButton(
+                        onPressed: () => _markAllRead(items),
+                        style: TextButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          minimumSize: const Size(44, 36),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: const Text('Mark all read'),
+                      ),
                     ],
-                  ],
-                  const SizedBox(height: 18),
+                  ),
+                ),
+                const SizedBox(height: 16),
 
-                  // Empty-state sleeping cat footer
-                  Center(
-                    child: Column(
-                      children: [
-                        Image.asset(
-                          'assets/images/cat_sleeping.png',
-                          height: 80,
-                          errorBuilder: (_, _, _) => const Icon(
-                            Icons.pets,
-                            size: 48,
-                            color: AppColors.textHint,
+                // List
+                Expanded(
+                  child: state.status == MessagesStatus.loading && items.isEmpty
+                      ? const Center(
+                          child: CircularProgressIndicator(
+                            color: AppColors.primary,
                           ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          "That's all for now",
-                          style: theme.textTheme.titleSmall,
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'This little one is keeping watch.',
-                          style: theme.textTheme.bodySmall,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+                        )
+                      : state.status == MessagesStatus.error && items.isEmpty
+                          ? Center(
+                              child: Padding(
+                                padding: const EdgeInsets.all(24),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      state.message.isEmpty
+                                          ? 'Could not load notifications.'
+                                          : state.message,
+                                      textAlign: TextAlign.center,
+                                      style: theme.textTheme.bodyMedium,
+                                    ),
+                                    const SizedBox(height: 12),
+                                    ElevatedButton(
+                                      onPressed: () => context
+                                          .read<MessagesCubit>()
+                                          .loadNotifications(),
+                                      child: const Text('Try again'),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                          : ListView(
+                              padding:
+                                  const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                              children: [
+                                if (todayItems.isNotEmpty) ...[
+                                  Text('Today',
+                                      style: theme.textTheme.titleSmall),
+                                  const SizedBox(height: 10),
+                                  for (final item in todayItems) ...[
+                                    _NotificationRow(
+                                      item: item,
+                                      isUnread: item.unread &&
+                                          !_readIds.contains(item.id),
+                                      onTap: () => _openNotification(item),
+                                    ),
+                                    const SizedBox(height: 10),
+                                  ],
+                                ],
+                                if (earlierItems.isNotEmpty) ...[
+                                  const SizedBox(height: 6),
+                                  Text('Earlier',
+                                      style: theme.textTheme.titleSmall),
+                                  const SizedBox(height: 10),
+                                  for (final item in earlierItems) ...[
+                                    _NotificationRow(
+                                      item: item,
+                                      isUnread: item.unread &&
+                                          !_readIds.contains(item.id),
+                                      onTap: () => _openNotification(item),
+                                    ),
+                                    const SizedBox(height: 10),
+                                  ],
+                                ],
+                                const SizedBox(height: 18),
+
+                                // Empty-state sleeping cat footer
+                                Center(
+                                  child: Column(
+                                    children: [
+                                      Image.asset(
+                                        'assets/images/cat_sleeping.png',
+                                        height: 80,
+                                        errorBuilder: (_, _, _) => const Icon(
+                                          Icons.pets,
+                                          size: 48,
+                                          color: AppColors.textHint,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        "That's all for now",
+                                        style: theme.textTheme.titleSmall,
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        'This little one is keeping watch.',
+                                        style: theme.textTheme.bodySmall,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );

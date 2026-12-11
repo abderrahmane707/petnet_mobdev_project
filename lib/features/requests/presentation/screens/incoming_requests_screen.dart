@@ -1,10 +1,10 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:petnet_mobdev_project/core/database/mock_data.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
+import 'package:petnet_mobdev_project/features/auth/logic/auth_cubit.dart';
 import 'package:petnet_mobdev_project/features/requests/data/models/request_item.dart';
 import 'package:petnet_mobdev_project/features/requests/logic/requests_cubit.dart';
 import 'package:petnet_mobdev_project/features/requests/presentation/widgets/request_card.dart';
@@ -21,9 +21,18 @@ class IncomingRequestsScreen extends StatefulWidget {
 }
 
 class _IncomingRequestsScreenState extends State<IncomingRequestsScreen> {
-  bool get _isAdopter => selectedUserRole.toLowerCase() == 'adopter';
+  bool get _isAdopter =>
+      context.watch<AuthCubit>().state.role.toLowerCase() == 'adopter';
 
-  late int _tab = _isAdopter ? 1 : 0; // 0 = Received, 1 = Sent
+  late int _tab;
+
+  @override
+  void initState() {
+    super.initState();
+    final isAdopter =
+        context.read<AuthCubit>().state.role.toLowerCase() == 'adopter';
+    _tab = isAdopter ? 1 : 0; // 0 = Received, 1 = Sent
+  }
 
   List<RequestItem> get _inbox =>
       context.watch<RequestsCubit>().state.received;

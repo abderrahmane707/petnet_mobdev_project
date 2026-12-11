@@ -5,6 +5,8 @@ import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/petnet_logo.dart';
 import 'package:petnet_mobdev_project/features/settings/logic/settings_cubit.dart';
+import 'package:petnet_mobdev_project/features/settings/logic/settings_state.dart';
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 
 import 'signup_screen.dart';
 
@@ -26,25 +28,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   final _pageController = PageController();
   int _page = 0;
 
-  // Slides 2 and 3 use placeholder copy. Edit freely.
-  static const _slides = [
-    _Slide(
-      'assets/images/rami.png',
-      'A home is waiting',
-      'Discover loving animals near you, ready for their second chance.',
-    ),
-    _Slide(
-      'assets/images/felfel.png',
-      'Every request counts',
-      'Send a thoughtful message and meet them in a safe, simple way.',
-    ),
-    _Slide(
-      'assets/images/mina.png',
-      'A caring community',
-      "Shelters, vets and animal lovers across Algeria, together.",
-    ),
-  ];
-
   @override
   void dispose() {
     _pageController.dispose();
@@ -54,12 +37,35 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final language = context.watch<SettingsCubit>().state.language;
+    final l10n = AppLocalizations.of(context)!;
+    final settings = context.watch<SettingsCubit>().state;
+    final language = settings.status == SettingsStatus.loading ||
+            !const ['en', 'fr', 'ar'].contains(settings.language)
+        ? 'en'
+        : settings.language;
+
+    final slides = [
+      _Slide(
+        'assets/images/rami.png',
+        l10n.welcome_slide1_title,
+        l10n.welcome_slide1_subtitle,
+      ),
+      _Slide(
+        'assets/images/felfel.png',
+        l10n.welcome_slide2_title,
+        l10n.welcome_slide2_subtitle,
+      ),
+      _Slide(
+        'assets/images/mina.png',
+        l10n.welcome_slide3_title,
+        l10n.welcome_slide3_subtitle,
+      ),
+    ];
 
     return Scaffold(
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 1, vertical: 10),
+          padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 20, 24),
           child: Column(
             children: [
               Expanded(
@@ -70,12 +76,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                       const PetNetLogo(size: 22),
                       const SizedBox(height: 24),
                       Text(
-                        'Welcome to PetNet',
+                        l10n.welcome_title,
                         style: theme.textTheme.headlineMedium,
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Choose your preferred language',
+                        l10n.welcome_subtitle,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: AppColors.textSecondary,
                         ),
@@ -85,30 +91,30 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                         children: [
                           Expanded(
                             child: _LanguageCard(
-                              name: 'العربية',
-                              caption: 'Arabic · RTL',
-                              selected: language == 'ar',
-                              onTap: () => context
-                                  .read<SettingsCubit>()
-                                  .setLanguage('ar'),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: _LanguageCard(
                               name: 'English',
-                              caption: 'English · LTR',
+                              caption: l10n.welcome_lang_en_caption,
                               selected: language == 'en',
                               onTap: () => context
                                   .read<SettingsCubit>()
                                   .setLanguage('en'),
                             ),
                           ),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: 10),
                           Expanded(
                             child: _LanguageCard(
-                              name: 'French',
-                              caption: 'francais · LTR',
+                              name: 'العربية',
+                              caption: l10n.welcome_lang_ar_caption,
+                              selected: language == 'ar',
+                              onTap: () => context
+                                  .read<SettingsCubit>()
+                                  .setLanguage('ar'),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: _LanguageCard(
+                              name: 'Français',
+                              caption: l10n.welcome_lang_fr_caption,
                               selected: language == 'fr',
                               onTap: () => context
                                   .read<SettingsCubit>()
@@ -122,16 +128,16 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                         height: 340,
                         child: PageView.builder(
                           controller: _pageController,
-                          itemCount: _slides.length,
+                          itemCount: slides.length,
                           onPageChanged: (i) => setState(() => _page = i),
-                          itemBuilder: (_, i) => _SlideCard(slide: _slides[i]),
+                          itemBuilder: (_, i) => _SlideCard(slide: slides[i]),
                         ),
                       ),
                       const SizedBox(height: 14),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: List.generate(
-                          _slides.length,
+                          slides.length,
                           (i) => AnimatedContainer(
                             duration: const Duration(milliseconds: 250),
                             margin: const EdgeInsets.symmetric(horizontal: 3),
@@ -154,7 +160,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
               ),
               const SizedBox(height: 16),
               CustomButton(
-                label: 'Get started',
+                label: l10n.welcome_get_started,
                 onPressed: () => Navigator.push(
                   context,
                   MaterialPageRoute(builder: (_) => const SignupScreen()),
@@ -188,7 +194,7 @@ class _LanguageCard extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsetsDirectional.fromSTEB(12, 14, 12, 14),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(AppRadius.lg),
@@ -202,10 +208,17 @@ class _LanguageCard extends StatelessWidget {
           children: [
             Text(
               name,
-              style: theme.textTheme.titleLarge?.copyWith(fontSize: 20),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleLarge?.copyWith(fontSize: 18),
             ),
             const SizedBox(height: 4),
-            Text(caption, style: theme.textTheme.bodySmall),
+            Text(
+              caption,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall,
+            ),
           ],
         ),
       ),
@@ -243,7 +256,7 @@ class _SlideCard extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 20, 16),
             child: Column(
               children: [
                 Text(

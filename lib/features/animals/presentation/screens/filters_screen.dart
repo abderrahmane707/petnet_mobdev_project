@@ -12,6 +12,7 @@ import 'package:petnet_mobdev_project/core/widgets/custom_text_field.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/widgets/removable_chip.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
 import 'package:petnet_mobdev_project/features/organizations/presentation/screens/community_directory_screen.dart';
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 
 /// Page 8 - Filters
 class FiltersScreen extends StatefulWidget {
@@ -27,7 +28,7 @@ class FiltersScreen extends StatefulWidget {
 }
 
 class _FiltersScreenState extends State<FiltersScreen> {
-  static const _speciesOptions = <(String, IconData?)>[
+  static const _speciesKeys = <(String, IconData?)>[
     ('All', Icons.pets_outlined),
     ('Dogs', Icons.pets),
     ('Cats', Icons.pets),
@@ -48,6 +49,48 @@ class _FiltersScreenState extends State<FiltersScreen> {
 
   late SearchFilters _filters;
   late final TextEditingController _searchCtrl;
+
+  String _speciesLabel(AppLocalizations l10n, String value) => switch (value) {
+        'All' => l10n.filters_species_all,
+        'Dogs' => l10n.filters_species_dogs,
+        'Cats' => l10n.filters_species_cats,
+        'Birds' => l10n.filters_species_birds,
+        'Rabbits' => l10n.filters_species_rabbits,
+        'Other' => l10n.filters_species_other,
+        _ => value,
+      };
+
+  String _ageLabel(AppLocalizations l10n, String value) => switch (value) {
+        'Baby · under 6 months' => l10n.filters_age_baby,
+        'Young' => l10n.filters_age_young,
+        'Adult' => l10n.filters_age_adult,
+        'Senior' => l10n.filters_age_senior,
+        _ => value,
+      };
+
+  String _sexLabel(AppLocalizations l10n, String value) => switch (value) {
+        'Any' => l10n.filters_sex_any,
+        'Male' => l10n.filters_sex_male,
+        'Female' => l10n.filters_sex_female,
+        _ => value,
+      };
+
+  String _sizeLabel(AppLocalizations l10n, String value) => switch (value) {
+        'Any' => l10n.filters_size_any,
+        'Small' => l10n.filters_size_small,
+        'Medium' => l10n.filters_size_medium,
+        'Large' => l10n.filters_size_large,
+        _ => value,
+      };
+
+  String _activeChipLabel(AppLocalizations l10n, ActiveFilterChip chip) =>
+      switch (chip.key) {
+        'species' => _speciesLabel(l10n, chip.label),
+        'size' => _sizeLabel(l10n, chip.label),
+        'sex' => _sexLabel(l10n, chip.label),
+        'ageGroup' => _ageLabel(l10n, chip.label),
+        _ => chip.label,
+      };
 
   @override
   void initState() {
@@ -82,6 +125,7 @@ class _FiltersScreenState extends State<FiltersScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final chips = _filters.activeChips;
 
     return BlocBuilder<AnimalsCubit, AnimalsState>(
@@ -89,302 +133,330 @@ class _FiltersScreenState extends State<FiltersScreen> {
         final resultCount = _filters.apply(state.animals).length;
 
         return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Header
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-              child: Row(
-                children: [
-                  RoundIconButton(
-                    icon: Icons.chevron_left,
-                    onTap: () => Navigator.maybePop(context),
-                  ),
-                  Expanded(
-                    child: Text(
-                      'Filters',
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.titleLarge,
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: _resetAll,
-                    style: TextButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      minimumSize: const Size(44, 36),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    child: const Text('Reset all'),
-                  ),
-                ],
-              ),
-            ),
-
-            // Body
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    CustomTextField(
-                      hint: 'Search by name or breed',
-                      prefixIcon: Icons.search,
-                      controller: _searchCtrl,
-                    ),
-                    const SizedBox(height: 14),
-
-                    // Segmented Animals / Organizations switch
-                    Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceDim,
-                        borderRadius: BorderRadius.circular(AppRadius.md),
+          body: SafeArea(
+            child: Column(
+              children: [
+                // Header
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 20, 0),
+                  child: Row(
+                    children: [
+                      RoundIconButton(
+                        icon: Icons.chevron_left,
+                        onTap: () => Navigator.maybePop(context),
                       ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 10),
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: AppColors.surface,
-                                borderRadius:
-                                    BorderRadius.circular(AppRadius.sm),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color:
-                                        Colors.black.withValues(alpha: 0.06),
-                                    blurRadius: 6,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ],
-                              ),
-                              child: Text(
-                                'Animals',
-                                style: theme.textTheme.labelMedium?.copyWith(
-                                  color: AppColors.brown,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            child: GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) =>
-                                        const CommunityDirectoryScreen(),
-                                  ),
-                                );
-                              },
-                              child: Container(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 10),
-                                alignment: Alignment.center,
-                                child: Text(
-                                  'Organizations',
-                                  style: theme.textTheme.labelMedium?.copyWith(
-                                    color: AppColors.textSecondary,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
+                      Expanded(
+                        child: Text(
+                          l10n.filters_title,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.titleLarge,
+                        ),
                       ),
-                    ),
-
-                    if (chips.isNotEmpty) ...[
-                      const SizedBox(height: 14),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          for (final c in chips)
-                            RemovableChip(
-                              label: c.label,
-                              onRemove: () => setState(() {
-                                _filters = _filters.removeChip(c.key);
-                              }),
-                            ),
-                        ],
+                      TextButton(
+                        onPressed: _resetAll,
+                        style: TextButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          minimumSize: const Size(44, 36),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: Text(l10n.filters_reset_all),
                       ),
                     ],
+                  ),
+                ),
 
-                    const SizedBox(height: 20),
-
-                    // Species
-                    _SectionTitle(icon: Icons.pets, title: 'Species'),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
+                // Body
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding:
+                        const EdgeInsetsDirectional.fromSTEB(20, 16, 20, 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        for (final item in _speciesOptions)
-                          AppChip(
-                            label: item.$1,
-                            icon: item.$2,
-                            selected: _filters.species == item.$1,
-                            onTap: () => setState(() {
-                              _filters = _filters.copyWith(species: item.$1);
-                            }),
+                        CustomTextField(
+                          hint: l10n.filters_search_hint,
+                          prefixIcon: Icons.search,
+                          controller: _searchCtrl,
+                        ),
+                        const SizedBox(height: 14),
+
+                        // Segmented Animals / Organizations switch
+                        Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: AppColors.surfaceDim,
+                            borderRadius: BorderRadius.circular(AppRadius.md),
                           ),
-                      ],
-                    ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Container(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 10),
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.surface,
+                                    borderRadius:
+                                        BorderRadius.circular(AppRadius.sm),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black
+                                            .withValues(alpha: 0.06),
+                                        blurRadius: 6,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Text(
+                                    l10n.filters_tab_animals,
+                                    style:
+                                        theme.textTheme.labelMedium?.copyWith(
+                                      color: AppColors.brown,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              Expanded(
+                                child: GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) =>
+                                            const CommunityDirectoryScreen(),
+                                      ),
+                                    );
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 10),
+                                    alignment: Alignment.center,
+                                    child: Text(
+                                      l10n.filters_tab_organizations,
+                                      style:
+                                          theme.textTheme.labelMedium?.copyWith(
+                                        color: AppColors.textSecondary,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
 
-                    const Divider(height: 32),
+                        if (chips.isNotEmpty) ...[
+                          const SizedBox(height: 14),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              for (final c in chips)
+                                RemovableChip(
+                                  label: _activeChipLabel(l10n, c),
+                                  onRemove: () => setState(() {
+                                    _filters = _filters.removeChip(c.key);
+                                  }),
+                                ),
+                            ],
+                          ),
+                        ],
 
-                    // Age (visual only)
-                    _SectionTitle(icon: Icons.schedule, title: 'Age'),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final group in _ageGroups)
-                          AppChip(
-                            label: group,
-                            selected: _filters.ageGroup == group,
-                            onTap: () => setState(() {
-                              final already = _filters.ageGroup == group;
+                        const SizedBox(height: 20),
+
+                        // Species
+                        _SectionTitle(
+                          icon: Icons.pets,
+                          title: l10n.filters_species_title,
+                        ),
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final item in _speciesKeys)
+                              AppChip(
+                                label: _speciesLabel(l10n, item.$1),
+                                icon: item.$2,
+                                selected: _filters.species == item.$1,
+                                onTap: () => setState(() {
+                                  _filters =
+                                      _filters.copyWith(species: item.$1);
+                                }),
+                              ),
+                          ],
+                        ),
+
+                        const Divider(height: 32),
+
+                        // Age (visual only)
+                        _SectionTitle(
+                          icon: Icons.schedule,
+                          title: l10n.filters_age_title,
+                        ),
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final group in _ageGroups)
+                              AppChip(
+                                label: _ageLabel(l10n, group),
+                                selected: _filters.ageGroup == group,
+                                onTap: () => setState(() {
+                                  final already = _filters.ageGroup == group;
+                                  _filters = _filters.copyWith(
+                                    ageGroup: already ? null : group,
+                                    clearAgeGroup: already,
+                                  );
+                                }),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              l10n.filters_age_range_label,
+                              style: theme.textTheme.bodySmall,
+                            ),
+                            Text(
+                              l10n.filters_age_range_value(
+                                _filters.ageMin.round(),
+                                _filters.ageMax.round(),
+                              ),
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: AppColors.primary,
+                              ),
+                            ),
+                          ],
+                        ),
+                        SliderTheme(
+                          data: SliderTheme.of(context).copyWith(
+                            activeTrackColor: AppColors.primary,
+                            inactiveTrackColor: AppColors.surfaceDim,
+                            thumbColor: AppColors.surface,
+                            overlayColor:
+                                AppColors.primary.withValues(alpha: 0.14),
+                          ),
+                          child: RangeSlider(
+                            values:
+                                RangeValues(_filters.ageMin, _filters.ageMax),
+                            min: 0,
+                            max: 15,
+                            divisions: 15,
+                            onChanged: (range) => setState(() {
                               _filters = _filters.copyWith(
-                                ageGroup: already ? null : group,
-                                clearAgeGroup: already,
+                                ageMin: range.start,
+                                ageMax: range.end,
                               );
                             }),
                           ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text('Chosen range', style: theme.textTheme.bodySmall),
-                        Text(
-                          '${_filters.ageMin.round()} - ${_filters.ageMax.round()} years',
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: AppColors.primary,
-                          ),
+                        ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text('0', style: theme.textTheme.labelSmall),
+                            Text(
+                              l10n.filters_age_max_label,
+                              style: theme.textTheme.labelSmall,
+                            ),
+                          ],
+                        ),
+
+                        const Divider(height: 32),
+
+                        // Sex
+                        _SectionTitle(
+                          icon: Icons.person_outline,
+                          title: l10n.filters_sex_title,
+                        ),
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final sex in _sexOptions)
+                              AppChip(
+                                label: _sexLabel(l10n, sex),
+                                selected: _filters.sex == sex,
+                                onTap: () => setState(() {
+                                  _filters = _filters.copyWith(sex: sex);
+                                }),
+                              ),
+                          ],
+                        ),
+
+                        const Divider(height: 32),
+
+                        // Size (visual only)
+                        _SectionTitle(
+                          icon: Icons.straighten,
+                          title: l10n.filters_size_title,
+                        ),
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final size in _sizeOptions)
+                              AppChip(
+                                label: _sizeLabel(l10n, size),
+                                selected: _filters.size == size,
+                                onTap: () => setState(() {
+                                  _filters = _filters.copyWith(size: size);
+                                }),
+                              ),
+                          ],
                         ),
                       ],
                     ),
-                    SliderTheme(
-                      data: SliderTheme.of(context).copyWith(
-                        activeTrackColor: AppColors.primary,
-                        inactiveTrackColor: AppColors.surfaceDim,
-                        thumbColor: AppColors.surface,
-                        overlayColor:
-                            AppColors.primary.withValues(alpha: 0.14),
-                      ),
-                      child: RangeSlider(
-                        values: RangeValues(_filters.ageMin, _filters.ageMax),
-                        min: 0,
-                        max: 15,
-                        divisions: 15,
-                        onChanged: (range) => setState(() {
-                          _filters = _filters.copyWith(
-                            ageMin: range.start,
-                            ageMax: range.end,
-                          );
-                        }),
-                      ),
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text('0', style: theme.textTheme.labelSmall),
-                        Text('15 years', style: theme.textTheme.labelSmall),
-                      ],
-                    ),
-
-                    const Divider(height: 32),
-
-                    // Sex
-                    _SectionTitle(icon: Icons.person_outline, title: 'Sex'),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final sex in _sexOptions)
-                          AppChip(
-                            label: sex,
-                            selected: _filters.sex == sex,
-                            onTap: () => setState(() {
-                              _filters = _filters.copyWith(sex: sex);
-                            }),
-                          ),
-                      ],
-                    ),
-
-                    const Divider(height: 32),
-
-                    // Size (visual only)
-                    _SectionTitle(icon: Icons.straighten, title: 'Size'),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final size in _sizeOptions)
-                          AppChip(
-                            label: size,
-                            selected: _filters.size == size,
-                            onTap: () => setState(() {
-                              _filters = _filters.copyWith(size: size);
-                            }),
-                          ),
-                      ],
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            ),
 
-            // Bottom action bar
-            Container(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-              decoration: const BoxDecoration(
-                color: AppColors.background,
-                border: Border(top: BorderSide(color: AppColors.border)),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    flex: 2,
-                    child: CustomButton(
-                      label: 'Reset',
-                      kind: ButtonKind.secondary,
-                      onPressed: _resetAll,
-                    ),
+                // Bottom action bar
+                Container(
+                  padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 20, 16),
+                  decoration: const BoxDecoration(
+                    color: AppColors.background,
+                    border: Border(top: BorderSide(color: AppColors.border)),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    flex: 4,
-                    child: CustomButton(
-                      label:
-                          'Show $resultCount ${resultCount == 1 ? 'result' : 'results'}',
-                      onPressed: () {
-                        context
-                            .read<AnimalsCubit>()
-                            .searchAnimals(filters: _filters);
-                        Navigator.pop(context, _filters);
-                      },
-                    ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        flex: 2,
+                        child: CustomButton(
+                          label: l10n.filters_reset,
+                          kind: ButtonKind.secondary,
+                          onPressed: _resetAll,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        flex: 4,
+                        child: CustomButton(
+                          label: resultCount == 1
+                              ? l10n.filters_show_one_result
+                              : l10n.filters_show_results(resultCount),
+                          onPressed: () {
+                            context
+                                .read<AnimalsCubit>()
+                                .searchAnimals(filters: _filters);
+                            Navigator.pop(context, _filters);
+                          },
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
-    );
+          ),
+        );
       },
     );
   }
