@@ -1,7 +1,10 @@
+
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
+import 'package:petnet_mobdev_project/features/settings/logic/settings_state.dart';
 import 'package:get_it/get_it.dart';
 
 import 'package:petnet_mobdev_project/features/messages/logic/messages_cubit.dart';

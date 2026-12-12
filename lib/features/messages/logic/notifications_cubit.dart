@@ -21,24 +21,28 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     load();
   }
 
-  Future<void> load() async {
-    emit(NotificationsState(
-      status: NotificationsStatus.loading,
-      items: state.items,
-    ));
-    try {
-      final items = await _repo.all();
-      if (isClosed) return;
-      emit(NotificationsState(status: NotificationsStatus.done, items: items));
-    } catch (e) {
-      if (isClosed) return;
-      emit(NotificationsState(
-        status: NotificationsStatus.error,
-        items: state.items,
+ 
+Future<void> load() async {
+  emit(NotificationsState.loading(items: state.items));
+
+  try {
+    final items = await _repo.all();
+
+    if (isClosed) return;
+
+    emit(NotificationsState.done(items: items));
+  } catch (e) {
+    if (isClosed) return;
+
+    emit(
+      NotificationsState.error(
         message: e.toString(),
-      ));
-    }
+        items: state.items,
+      ),
+    );
   }
+}
+
 
   Future<ReturnResult> markRead(String id) async {
     final result = await _repo.markRead(id);
