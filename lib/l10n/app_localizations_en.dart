@@ -452,4 +452,185 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get directory_verified => 'Verified';
+
+  @override
+  String get settings_title => 'Settings';
+
+  @override
+  String get settings_preferences => 'PREFERENCES';
+
+  @override
+  String get settings_language => 'Language';
+
+  @override
+  String get settings_notifications => 'Notifications';
+
+  @override
+  String get settings_push_notifications => 'Push notifications';
+
+  @override
+  String get settings_message_previews => 'Message previews';
+
+  @override
+  String get settings_support_legal => 'SUPPORT & LEGAL';
+
+  @override
+  String get settings_privacy => 'Privacy';
+
+  @override
+  String get settings_help_center => 'Help center';
+
+  @override
+  String get settings_about => 'About PetNet';
+
+  @override
+  String get settings_account => 'ACCOUNT';
+
+  @override
+  String get settings_logout => 'Log out';
+
+  @override
+  String get settings_logout_confirm => 'Are you sure you want to log out?';
+
+  @override
+  String get settings_delete_account => 'Delete account';
+
+  @override
+  String get settings_choose_language => 'Choose your language';
+
+  @override
+  String get settings_language_error => 'Could not change the language';
+
+  @override
+  String get help_faq => 'Frequently asked questions';
+
+  @override
+  String get help_privacy_title => 'Privacy, simply explained';
+
+  @override
+  String get help_privacy_subtitle => 'Your trust matters.';
+
+  @override
+  String get help_terms => 'Terms of use';
+
+  @override
+  String get help_full_privacy => 'Full privacy policy';
+
+  @override
+  String get help_contact => 'Contact PetNet';
+
+  @override
+  String get help_our_mission => 'Our mission';
+
+  @override
+  String get help_version => 'Version';
+
+  @override
+  String get profile_retry => 'Retry';
+
+  @override
+  String get profile_try_again => 'Try again';
+
+  @override
+  String get profile_edit => 'Edit profile';
+
+  @override
+  String get profile_saved_animals => 'Saved animals';
+
+  @override
+  String get profile_no_saved_animals => 'No saved animals yet';
+
+  @override
+  String get profile_saved_animals_hint =>
+      'Tap the heart on an animal to save it here.';
+
+  @override
+  String get profile_my_requests => 'My requests';
+
+  @override
+  String get profile_recent_requests => 'Recent requests';
+
+  @override
+  String get profile_my_animals => 'My animals';
+
+  @override
+  String get profile_animals_posted => 'Animals posted';
+
+  @override
+  String get profile_no_animals => 'You have not posted any animal yet.';
+
+  @override
+  String get profile_post_animal => 'Post an animal';
+
+  @override
+  String get profile_shelter_dashboard => 'Shelter dashboard';
+
+  @override
+  String get profile_verified_shelter => 'Verified shelter';
+
+  @override
+  String get profile_contact_shelter => 'Contact shelter';
+
+  @override
+  String get profile_about_us => 'About us';
+
+  @override
+  String get profile_available => 'Available';
+
+  @override
+  String get profile_adopted => 'Adopted';
+
+  @override
+  String get profile_no_description => 'No description added yet.';
+
+  @override
+  String get edit_profile_title => 'Edit profile';
+
+  @override
+  String get edit_profile_change_photo => 'Change photo';
+
+  @override
+  String get edit_profile_full_name => 'Full name';
+
+  @override
+  String get edit_profile_name_hint => 'Enter your name';
+
+  @override
+  String get edit_profile_email => 'Email';
+
+  @override
+  String get edit_profile_email_hint => 'Enter your email';
+
+  @override
+  String get edit_profile_phone => 'Phone number';
+
+  @override
+  String get edit_profile_phone_hint => 'Enter your phone';
+
+  @override
+  String get edit_profile_location => 'Location';
+
+  @override
+  String get edit_profile_location_hint => 'Enter your location';
+
+  @override
+  String get edit_profile_organization_details => 'Organisation details';
+
+  @override
+  String get edit_profile_organization_name => 'Organisation name';
+
+  @override
+  String get edit_profile_organization_hint => 'Enter organisation name';
+
+  @override
+  String get edit_profile_description => 'Description';
+
+  @override
+  String get edit_profile_description_hint => 'Tell us about your organisation';
+
+  @override
+  String get edit_profile_save => 'Save changes';
+
+  @override
+  String get edit_profile_cancel => 'Cancel';
 }

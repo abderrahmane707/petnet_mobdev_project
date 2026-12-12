@@ -456,4 +456,189 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get directory_verified => 'Vérifié';
+
+  @override
+  String get settings_title => 'Paramètres';
+
+  @override
+  String get settings_preferences => 'PRÉFÉRENCES';
+
+  @override
+  String get settings_language => 'Langue';
+
+  @override
+  String get settings_notifications => 'Notifications';
+
+  @override
+  String get settings_push_notifications => 'Notifications push';
+
+  @override
+  String get settings_message_previews => 'Aperçu des messages';
+
+  @override
+  String get settings_support_legal => 'ASSISTANCE ET INFORMATIONS LÉGALES';
+
+  @override
+  String get settings_privacy => 'Confidentialité';
+
+  @override
+  String get settings_help_center => 'Centre d’aide';
+
+  @override
+  String get settings_about => 'À propos de PetNet';
+
+  @override
+  String get settings_account => 'COMPTE';
+
+  @override
+  String get settings_logout => 'Se déconnecter';
+
+  @override
+  String get settings_logout_confirm =>
+      'Voulez-vous vraiment vous déconnecter ?';
+
+  @override
+  String get settings_delete_account => 'Supprimer le compte';
+
+  @override
+  String get settings_choose_language => 'Choisissez votre langue';
+
+  @override
+  String get settings_language_error => 'Impossible de changer la langue';
+
+  @override
+  String get help_faq => 'Questions fréquentes';
+
+  @override
+  String get help_privacy_title => 'La confidentialité en toute simplicité';
+
+  @override
+  String get help_privacy_subtitle => 'Votre confiance compte.';
+
+  @override
+  String get help_terms => 'Conditions d’utilisation';
+
+  @override
+  String get help_full_privacy => 'Politique de confidentialité complète';
+
+  @override
+  String get help_contact => 'Contacter PetNet';
+
+  @override
+  String get help_our_mission => 'Notre mission';
+
+  @override
+  String get help_version => 'Version';
+
+  @override
+  String get profile_retry => 'Réessayer';
+
+  @override
+  String get profile_try_again => 'Réessayer';
+
+  @override
+  String get profile_edit => 'Modifier le profil';
+
+  @override
+  String get profile_saved_animals => 'Animaux enregistrés';
+
+  @override
+  String get profile_no_saved_animals =>
+      'Aucun animal enregistré pour le moment';
+
+  @override
+  String get profile_saved_animals_hint =>
+      'Appuyez sur le cœur d’un animal pour l’enregistrer ici.';
+
+  @override
+  String get profile_my_requests => 'Mes demandes';
+
+  @override
+  String get profile_recent_requests => 'Demandes récentes';
+
+  @override
+  String get profile_my_animals => 'Mes animaux';
+
+  @override
+  String get profile_animals_posted => 'Annonces publiées';
+
+  @override
+  String get profile_no_animals => 'Vous n’avez encore publié aucun animal.';
+
+  @override
+  String get profile_post_animal => 'Publier une annonce';
+
+  @override
+  String get profile_shelter_dashboard => 'Tableau de bord du refuge';
+
+  @override
+  String get profile_verified_shelter => 'Refuge vérifié';
+
+  @override
+  String get profile_contact_shelter => 'Contacter le refuge';
+
+  @override
+  String get profile_about_us => 'À propos de nous';
+
+  @override
+  String get profile_available => 'Disponibles';
+
+  @override
+  String get profile_adopted => 'Adoptés';
+
+  @override
+  String get profile_no_description => 'Aucune description pour le moment.';
+
+  @override
+  String get edit_profile_title => 'Modifier le profil';
+
+  @override
+  String get edit_profile_change_photo => 'Changer la photo';
+
+  @override
+  String get edit_profile_full_name => 'Nom complet';
+
+  @override
+  String get edit_profile_name_hint => 'Saisissez votre nom';
+
+  @override
+  String get edit_profile_email => 'E-mail';
+
+  @override
+  String get edit_profile_email_hint => 'Saisissez votre e-mail';
+
+  @override
+  String get edit_profile_phone => 'Numéro de téléphone';
+
+  @override
+  String get edit_profile_phone_hint => 'Saisissez votre numéro';
+
+  @override
+  String get edit_profile_location => 'Localisation';
+
+  @override
+  String get edit_profile_location_hint => 'Saisissez votre localisation';
+
+  @override
+  String get edit_profile_organization_details =>
+      'Informations sur l’organisation';
+
+  @override
+  String get edit_profile_organization_name => 'Nom de l’organisation';
+
+  @override
+  String get edit_profile_organization_hint =>
+      'Saisissez le nom de l’organisation';
+
+  @override
+  String get edit_profile_description => 'Description';
+
+  @override
+  String get edit_profile_description_hint => 'Présentez votre organisation';
+
+  @override
+  String get edit_profile_save => 'Enregistrer les modifications';
+
+  @override
+  String get edit_profile_cancel => 'Annuler';
 }

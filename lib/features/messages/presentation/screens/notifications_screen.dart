@@ -1,78 +1,87 @@
+
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:petnet_mobdev_project/features/animals/data/dummy_animals.dart';
-import 'package:petnet_mobdev_project/features/messages/data/message_data.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/screens/animal_details_screen.dart';
+import 'package:petnet_mobdev_project/features/messages/logic/notifications_cubit.dart';
+import 'package:petnet_mobdev_project/features/messages/logic/notifications_state.dart';
 import 'chat_screen.dart';
 import 'package:petnet_mobdev_project/features/requests/presentation/screens/incoming_requests_screen.dart';
 
 /// Page 15 - Notifications
-class NotificationsScreen extends StatefulWidget {
+class NotificationsScreen extends StatelessWidget {
   const NotificationsScreen({super.key});
 
-  @override
-  State<NotificationsScreen> createState() => _NotificationsScreenState();
-}
-
-class _NotificationsScreenState extends State<NotificationsScreen> {
-  final Set<String> _readIds = {};
-
-  void _markAllRead() {
-    setState(() {
-      for (final n in kAppNotifications) {
-        _readIds.add(n.id);
-      }
-    });
+  void _markAllRead(BuildContext context) {
+    context.read<NotificationsCubit>().markAllRead();
   }
 
-  void _openNotification(AppNotification n) {
-    setState(() => _readIds.add(n.id));
-    switch (n.kind) {
-      case NotificationKind.request:
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const IncomingRequestsScreen()),
-        );
-      case NotificationKind.message:
+  void _openNotification(BuildContext context, dynamic notification) {
+    // Mark notification as read through the Cubit.
+    context.read<NotificationsCubit>().markRead(notification.id);
+
+    switch (notification.kind.name) {
+      case 'request':
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => ChatScreen(
-              thread: threadForRecipient('Refuge El Rifq'),
-            ),
+            builder: (_) => const IncomingRequestsScreen(),
           ),
         );
-      case NotificationKind.listing:
-      case NotificationKind.adopted:
+        break;
+
+      case 'message':
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const ChatScreen(),
+          ),
+        );
+        break;
+
+      case 'listing':
+      case 'adopted':
         Navigator.push(
           context,
           MaterialPageRoute(
             builder: (_) => AnimalDetailsScreen(
-              animal: findAnimal(n.animalId ?? 'rami'),
+              animal: findAnimal(notification.animalId ?? 'rami'),
             ),
           ),
         );
+        break;
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final todayItems = kAppNotifications.where((n) => n.isToday).toList();
-    final earlierItems = kAppNotifications.where((n) => !n.isToday).toList();
+    final state = context.watch<NotificationsCubit>().state;
+
+    final todayItems =
+        state.items.where((n) => n.isToday).toList();
+
+    final earlierItems =
+        state.items.where((n) => !n.isToday).toList();
 
     return Scaffold(
       bottomNavigationBar: PetNetBottomNavBar(
         currentIndex: -1,
         showPost: showPostForRole(),
-        onTap: (i) => navigateToTab(context, i, currentIndex: -1),
+        onTap: (i) => navigateToTab(
+          context,
+          i,
+          currentIndex: -1,
+        ),
         onPost: () => navigateToPost(context),
       ),
+
       body: SafeArea(
         child: Column(
           children: [
@@ -85,6 +94,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     icon: Icons.chevron_left,
                     onTap: () => Navigator.maybePop(context),
                   ),
+
                   Expanded(
                     child: Text(
                       'Notifications',
@@ -92,50 +102,119 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       style: theme.textTheme.titleLarge,
                     ),
                   ),
+
                   TextButton(
-                    onPressed: _markAllRead,
+                    onPressed: () => _markAllRead(context),
                     style: TextButton.styleFrom(
                       padding: EdgeInsets.zero,
                       minimumSize: const Size(44, 36),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      tapTargetSize:
+                          MaterialTapTargetSize.shrinkWrap,
                     ),
                     child: const Text('Mark all read'),
                   ),
                 ],
               ),
             ),
+
             const SizedBox(height: 16),
 
-            // List
+            // Notifications list
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                padding: const EdgeInsets.fromLTRB(
+                  20,
+                  0,
+                  20,
+                  24,
+                ),
                 children: [
+                  // Loading state
+                  if (state.status ==
+                          NotificationsStatus.loading &&
+                      state.items.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Center(
+                        child: CircularProgressIndicator(),
+                      ),
+                    )
+
+                  // Error state
+                  else if (state.status ==
+                      NotificationsStatus.error)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 12,
+                      ),
+                      child: Text(
+                        state.message.isEmpty
+                            ? 'Could not load notifications'
+                            : state.message,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Colors.red,
+                        ),
+                      ),
+                    )
+
+                  // Empty state
+                  else if (state.items.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 12,
+                      ),
+                      child: Text(
+                        'No notifications yet',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ),
+
+                  // Today
                   if (todayItems.isNotEmpty) ...[
-                    Text('Today', style: theme.textTheme.titleSmall),
+                    Text(
+                      'Today',
+                      style: theme.textTheme.titleSmall,
+                    ),
+
                     const SizedBox(height: 10),
+
                     for (final item in todayItems) ...[
                       _NotificationRow(
                         item: item,
-                        isUnread: item.unread && !_readIds.contains(item.id),
-                        onTap: () => _openNotification(item),
+                        isUnread: item.unread,
+                        onTap: () =>
+                            _openNotification(context, item),
                       ),
+
                       const SizedBox(height: 10),
                     ],
                   ],
+
+                  // Earlier
                   if (earlierItems.isNotEmpty) ...[
                     const SizedBox(height: 6),
-                    Text('Earlier', style: theme.textTheme.titleSmall),
+
+                    Text(
+                      'Earlier',
+                      style: theme.textTheme.titleSmall,
+                    ),
+
                     const SizedBox(height: 10),
+
                     for (final item in earlierItems) ...[
                       _NotificationRow(
                         item: item,
-                        isUnread: item.unread && !_readIds.contains(item.id),
-                        onTap: () => _openNotification(item),
+                        isUnread: item.unread,
+                        onTap: () =>
+                            _openNotification(context, item),
                       ),
+
                       const SizedBox(height: 10),
                     ],
                   ],
+
                   const SizedBox(height: 18),
 
                   // Empty-state sleeping cat footer
@@ -145,18 +224,23 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         Image.asset(
                           'assets/images/cat_sleeping.png',
                           height: 80,
-                          errorBuilder: (_, _, _) => const Icon(
+                          errorBuilder: (_, _, _) =>
+                              const Icon(
                             Icons.pets,
                             size: 48,
                             color: AppColors.textHint,
                           ),
                         ),
+
                         const SizedBox(height: 8),
+
                         Text(
                           "That's all for now",
                           style: theme.textTheme.titleSmall,
                         ),
+
                         const SizedBox(height: 2),
+
                         Text(
                           'This little one is keeping watch.',
                           style: theme.textTheme.bodySmall,
@@ -175,7 +259,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 }
 
 class _NotificationRow extends StatelessWidget {
-  final AppNotification item;
+  final dynamic item;
   final bool isUnread;
   final VoidCallback onTap;
 
@@ -185,28 +269,44 @@ class _NotificationRow extends StatelessWidget {
     required this.onTap,
   });
 
-  (IconData, Color, Color) get _iconStyle => switch (item.kind) {
-        NotificationKind.request => (
-            Icons.favorite_border,
-            AppColors.primary,
-            AppColors.primarySoft,
-          ),
-        NotificationKind.message => (
-            Icons.chat_bubble_outline,
-            AppColors.brown,
-            AppColors.background,
-          ),
-        NotificationKind.listing => (
-            Icons.check,
-            AppColors.green,
-            AppColors.greenSoft,
-          ),
-        NotificationKind.adopted => (
-            Icons.pets,
-            AppColors.adopted,
-            AppColors.adoptedSoft,
-          ),
-      };
+  (IconData, Color, Color) get _iconStyle {
+    switch (item.kind.name) {
+      case 'request':
+        return (
+          Icons.favorite_border,
+          AppColors.primary,
+          AppColors.primarySoft,
+        );
+
+      case 'message':
+        return (
+          Icons.chat_bubble_outline,
+          AppColors.brown,
+          AppColors.background,
+        );
+
+      case 'listing':
+        return (
+          Icons.check,
+          AppColors.green,
+          AppColors.greenSoft,
+        );
+
+      case 'adopted':
+        return (
+          Icons.pets,
+          AppColors.adopted,
+          AppColors.adoptedSoft,
+        );
+
+      default:
+        return (
+          Icons.notifications_outlined,
+          AppColors.primary,
+          AppColors.primarySoft,
+        );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -221,11 +321,15 @@ class _NotificationRow extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(AppRadius.lg),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(
+            color: AppColors.border,
+          ),
         ),
+
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Notification icon
             Container(
               width: 38,
               height: 38,
@@ -233,26 +337,51 @@ class _NotificationRow extends StatelessWidget {
                 color: bg,
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 18, color: fg),
+              child: Icon(
+                icon,
+                size: 18,
+                color: fg,
+              ),
             ),
+
             const SizedBox(width: 12),
+
+            // Notification information
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(item.title, style: theme.textTheme.titleSmall),
+                  Text(
+                    item.title,
+                    style: theme.textTheme.titleSmall,
+                  ),
+
                   const SizedBox(height: 2),
-                  Text(item.subtitle, style: theme.textTheme.bodySmall),
+
+                  Text(
+                    item.subtitle,
+                    style: theme.textTheme.bodySmall,
+                  ),
+
                   const SizedBox(height: 4),
-                  Text(item.time, style: theme.textTheme.labelSmall),
+
+                  Text(
+                    item.time,
+                    style: theme.textTheme.labelSmall,
+                  ),
                 ],
               ),
             ),
+
+            // Unread indicator
             if (isUnread)
               Container(
                 width: 8,
                 height: 8,
-                margin: const EdgeInsets.only(top: 6, left: 8),
+                margin: const EdgeInsets.only(
+                  top: 6,
+                  left: 8,
+                ),
                 decoration: const BoxDecoration(
                   color: AppColors.primary,
                   shape: BoxShape.circle,
