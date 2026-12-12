@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
-import 'package:petnet_mobdev_project/core/widgets/custom_button.dart';
+import 'package:petnet_mobdev_project/core/utils/return_result.dart';
+import 'package:petnet_mobdev_project/core/widgets/my_progress_button.dart';
+import 'package:petnet_mobdev_project/features/requests/logic/requests_cubit.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/screens/animal_details_screen.dart';
@@ -87,25 +90,35 @@ class _AdoptionRequestScreenState extends State<AdoptionRequestScreen> {
     }
   }
 
-  void _submit() {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(
-          content: Text('Request sent'),
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: AppColors.brown,
-          duration: Duration(milliseconds: 1800),
-        ),
-      );
-    if (Navigator.canPop(context)) {
-      Navigator.popUntil(context, (route) => route.isFirst);
-    } else {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const HomeScreen()),
-      );
+  /// Called by MyProgressButton: spinner, no double tap, snackbar from result.
+  Future<ReturnResult> _submit() async {
+    final cubit = context.read<RequestsCubit>();
+    final navigator = Navigator.of(context);
+    final animal = widget.animal;
+
+    final note = _messageCtrl.text.trim();
+    final details = '$_housing \u00b7 $_otherPets \u00b7 $_experience';
+
+    final result = await cubit.addSent(
+      animalId: animal.id,
+      animalName: animal.name,
+      shelterName: animal.shelterName,
+      type: _isFoster ? 'Foster' : 'Adoption',
+      message: note.isEmpty ? details : '$details\n$note',
+    );
+
+    if (result.state && mounted) {
+      if (navigator.canPop()) {
+        navigator.popUntil((route) => route.isFirst);
+      } else {
+        navigator.pushReplacement(
+          MaterialPageRoute(builder: (_) => const HomeScreen()),
+        );
+      }
     }
+    return (result.state && result.message.isEmpty)
+        ? const ReturnResult.ok('Request sent')
+        : result;
   }
 
   @override
@@ -340,7 +353,7 @@ class _AdoptionRequestScreenState extends State<AdoptionRequestScreen> {
                     ),
                     const SizedBox(height: 18),
 
-                    CustomButton(
+                    MyProgressButton(
                       label: 'Send request',
                       onPressed: _submit,
                     ),

@@ -1,14 +1,16 @@
-
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 
 import 'package:petnet_mobdev_project/core/config/service_locator.dart';
+import 'package:petnet_mobdev_project/core/services/notification_service.dart';
 import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
 import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
 import 'package:petnet_mobdev_project/features/auth/logic/auth_cubit.dart';
 import 'package:petnet_mobdev_project/features/auth/presentation/screens/splash_screen.dart';
+import 'package:petnet_mobdev_project/features/messages/logic/notifications_cubit.dart';
 import 'package:petnet_mobdev_project/firebase_options.dart';
 import 'package:petnet_mobdev_project/features/profile/data/models/user_model.dart';
 import 'package:petnet_mobdev_project/features/profile/data/repositories/profile_repository.dart';
@@ -22,6 +24,9 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  // FCM: the background handler must be registered before runApp.
+  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
 
   // All repositories are registered here (ProfileRepository was registered
   // twice before: in main and in setupLocator, which makes GetIt throw).
@@ -54,6 +59,9 @@ Future<void> main() async {
     ),
   );
   runApp(const PetNetApp());
+
+  // Permission, token, handlers and topic. Not awaited: never delays startup.
+  NotificationService.instance.init();
 }
 
 class PetNetApp extends StatelessWidget {
@@ -72,6 +80,7 @@ class PetNetApp extends StatelessWidget {
       BlocProvider<MyAnimalsCubit>(create: (_) => MyAnimalsCubit()),
       BlocProvider<RequestsCubit>(create: (_) => RequestsCubit()),
       BlocProvider<SettingsCubit>(create: (_) => SettingsCubit()),
+      BlocProvider<NotificationsCubit>(create: (_) => NotificationsCubit()),
     ];
 
     final app = MaterialApp(

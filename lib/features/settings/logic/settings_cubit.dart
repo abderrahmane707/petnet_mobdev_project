@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:petnet_mobdev_project/core/services/notification_service.dart';
 import 'package:petnet_mobdev_project/core/utils/return_result.dart';
 
 import '../data/repositories/settings_repository.dart';
@@ -47,7 +48,11 @@ class SettingsCubit extends Cubit<SettingsState> {
 
   Future<ReturnResult> setPush(bool value) async {
     final result = await _repo.setFlag('push', value);
-    if (result.state && !isClosed) emit(state.copyWith(push: value));
+    if (result.state && !isClosed) {
+      emit(state.copyWith(push: value));
+      // Push switch on = subscribed to the topic, off = unsubscribed.
+      await NotificationService.instance.setTopicSubscribed(value);
+    }
     return result;
   }
 

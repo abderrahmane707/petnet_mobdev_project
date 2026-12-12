@@ -1,7 +1,7 @@
-
 import 'package:get_it/get_it.dart';
 import 'package:petnet_mobdev_project/features/animals/data/animals_repository.dart';
 import 'package:petnet_mobdev_project/features/auth/data/auth_repository.dart';
+import 'package:petnet_mobdev_project/features/messages/data/notifications_repository.dart';
 import 'package:petnet_mobdev_project/features/profile/data/repositories/my_animals_repository.dart';
 import 'package:petnet_mobdev_project/features/profile/data/repositories/profile_repository.dart';
 import 'package:petnet_mobdev_project/features/saved/data/saved_repository.dart';
@@ -23,4 +23,5 @@ void setupLocator() {
   GetIt.I.registerLazySingleton<MyAnimalsRepository>(() => MyAnimalsRepository());
   GetIt.I.registerLazySingleton<RequestsRepository>(() => RequestsRepository());
   GetIt.I.registerLazySingleton<SettingsRepository>(() => SettingsRepository());
+  GetIt.I.registerLazySingleton<NotificationsRepository>(() => NotificationsRepository());
 }

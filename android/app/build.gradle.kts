@@ -35,6 +35,10 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+            // Release candidate: no code shrinking, so R8 cannot remove
+            // classes used by Firebase or flutter_local_notifications.
+            isMinifyEnabled = false
+            isShrinkResources = false
         }
     }
 }

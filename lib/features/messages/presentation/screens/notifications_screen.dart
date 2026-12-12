@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:petnet_mobdev_project/features/animals/data/dummy_animals.dart';
 import 'package:petnet_mobdev_project/features/messages/data/message_data.dart';
@@ -8,6 +9,8 @@ import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/screens/animal_details_screen.dart';
+import 'package:petnet_mobdev_project/features/messages/logic/notifications_cubit.dart';
+import 'package:petnet_mobdev_project/features/messages/logic/notifications_state.dart';
 import 'chat_screen.dart';
 import 'package:petnet_mobdev_project/features/requests/presentation/screens/incoming_requests_screen.dart';
 
@@ -20,18 +23,20 @@ class NotificationsScreen extends StatefulWidget {
 }
 
 class _NotificationsScreenState extends State<NotificationsScreen> {
-  final Set<String> _readIds = {};
-
-  void _markAllRead() {
-    setState(() {
-      for (final n in kAppNotifications) {
-        _readIds.add(n.id);
-      }
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<NotificationsCubit>().load();
     });
   }
 
+  void _markAllRead() {
+    context.read<NotificationsCubit>().markAllRead();
+  }
+
   void _openNotification(AppNotification n) {
-    setState(() => _readIds.add(n.id));
+    context.read<NotificationsCubit>().markRead(n.id);
     switch (n.kind) {
       case NotificationKind.request:
         Navigator.push(
@@ -63,8 +68,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final todayItems = kAppNotifications.where((n) => n.isToday).toList();
-    final earlierItems = kAppNotifications.where((n) => !n.isToday).toList();
+    final state = context.watch<NotificationsCubit>().state;
+    final todayItems = state.items.where((n) => n.isToday).toList();
+    final earlierItems = state.items.where((n) => !n.isToday).toList();
 
     return Scaffold(
       bottomNavigationBar: PetNetBottomNavBar(
@@ -111,13 +117,38 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                 children: [
+                  if (state.status == NotificationsStatus.loading &&
+                      state.items.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Center(child: CircularProgressIndicator()),
+                    )
+                  else if (state.status == NotificationsStatus.error)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Text(
+                        state.message.isEmpty
+                            ? 'Could not load notifications'
+                            : state.message,
+                        style: const TextStyle(color: Colors.red),
+                      ),
+                    )
+                  else if (state.items.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Text(
+                        'No notifications yet',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ),
                   if (todayItems.isNotEmpty) ...[
                     Text('Today', style: theme.textTheme.titleSmall),
                     const SizedBox(height: 10),
                     for (final item in todayItems) ...[
                       _NotificationRow(
                         item: item,
-                        isUnread: item.unread && !_readIds.contains(item.id),
+                        isUnread: item.unread,
                         onTap: () => _openNotification(item),
                       ),
                       const SizedBox(height: 10),
@@ -130,7 +161,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     for (final item in earlierItems) ...[
                       _NotificationRow(
                         item: item,
-                        isUnread: item.unread && !_readIds.contains(item.id),
+                        isUnread: item.unread,
                         onTap: () => _openNotification(item),
                       ),
                       const SizedBox(height: 10),
