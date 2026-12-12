@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:petnet_mobdev_project/core/services/image_storage_service.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
+import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
+import 'package:petnet_mobdev_project/core/widgets/status_badge.dart';
 import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 
 import 'package:petnet_mobdev_project/features/profile/logic/profile_cubit.dart';
@@ -13,8 +16,12 @@ import 'package:petnet_mobdev_project/features/profile/logic/profile_state.dart'
 import 'package:petnet_mobdev_project/features/profile/presentation/widgets/my_animals_section.dart';
 import 'package:petnet_mobdev_project/features/profile/data/models/my_animal_item.dart';
 
+import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
 import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
+import 'package:petnet_mobdev_project/features/animals/logic/animals_state.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/screens/animal_details_screen.dart';
+import 'package:petnet_mobdev_project/features/saved/logic/saved_cubit.dart';
+import 'package:petnet_mobdev_project/features/saved/logic/saved_state.dart';
 
 import 'edit_profile_screen.dart';
 import 'package:petnet_mobdev_project/features/requests/presentation/screens/dashboard_screen.dart';
@@ -67,6 +74,198 @@ class _ShelterProfileScreenState extends State<ShelterProfileScreen> {
       context,
       MaterialPageRoute(
         builder: (_) => AnimalDetailsScreen(animal: animal),
+      ),
+    );
+  }
+
+  BadgeKind _badgeFor(Animal animal) {
+    if (animal.isUrgent) return BadgeKind.urgent;
+    switch (animal.status) {
+      case AnimalStatus.pending:
+        return BadgeKind.pending;
+      case AnimalStatus.adopted:
+        return BadgeKind.adopted;
+      case AnimalStatus.available:
+        return BadgeKind.available;
+    }
+  }
+
+  Widget _buildSavedAnimalsSection(
+      BuildContext context, ThemeData theme, AppLocalizations l10n) {
+    final savedState = context.watch<SavedCubit>().state;
+    final animalsState = context.watch<AnimalsCubit>().state;
+
+    if (savedState.status == SavedStatus.loading ||
+        (animalsState.status == AnimalsStatus.loading &&
+            animalsState.animals.isEmpty)) {
+      return const Padding(
+        padding: EdgeInsets.all(24),
+        child: Center(
+          child: CircularProgressIndicator(color: AppColors.primary),
+        ),
+      );
+    }
+
+    if (savedState.status == SavedStatus.error) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Center(
+          child: Column(
+            children: [
+              Text(savedState.message, style: theme.textTheme.bodyMedium),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: () => context.read<SavedCubit>().load(),
+                child: Text(l10n.profile_try_again),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final saved = animalsState.animals
+        .where((a) => savedState.isSaved(a.id))
+        .toList();
+
+    if (saved.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 20),
+        child: Center(
+          child: Column(
+            children: [
+              const Icon(Icons.favorite_border,
+                  size: 36, color: AppColors.brown),
+              const SizedBox(height: 8),
+              Text(l10n.profile_saved_empty_title,
+                  style: theme.textTheme.titleMedium),
+              const SizedBox(height: 4),
+              Text(
+                l10n.profile_saved_empty_subtitle,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        for (var i = 0; i < saved.length; i += 2) ...[
+          if (i > 0) const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: _savedAnimalCard(context, saved[i])),
+              const SizedBox(width: 12),
+              Expanded(
+                child: i + 1 < saved.length
+                    ? _savedAnimalCard(context, saved[i + 1])
+                    : const SizedBox(),
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _savedAnimalCard(BuildContext context, Animal animal) {
+    final theme = Theme.of(context);
+
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => AnimalDetailsScreen(animal: animal),
+        ),
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          border: Border.all(color: AppColors.border),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Stack(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    child: animal.image.isEmpty
+                        ? Container(
+                            color: theme.colorScheme.primary
+                                .withValues(alpha: 0.1),
+                            child: const Icon(Icons.pets, size: 32),
+                          )
+                        : Image(
+                            image: ImageStorageService.provider(animal.image),
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => Container(
+                              color: theme.colorScheme.primary
+                                  .withValues(alpha: 0.1),
+                              child: const Icon(Icons.pets, size: 32),
+                            ),
+                          ),
+                  ),
+                ),
+                Positioned(
+                  top: 6,
+                  right: 6,
+                  child: GestureDetector(
+                    onTap: () async {
+                      final result =
+                          await context.read<SavedCubit>().toggle(animal.id);
+                      if (!context.mounted) return;
+                      if (result.state) {
+                        MySnackBar.success(context, result.message);
+                      } else {
+                        MySnackBar.error(context, result.message);
+                      }
+                    },
+                    child: Container(
+                      width: 30,
+                      height: 30,
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.favorite,
+                        color: Colors.red,
+                        size: 17,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(animal.name, style: theme.textTheme.titleMedium),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${animal.species} • ${animal.ageLabel}',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 6),
+                  StatusBadge(_badgeFor(animal)),
+                  const SizedBox(height: 4),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -347,10 +546,21 @@ class _ShelterProfileScreenState extends State<ShelterProfileScreen> {
                 const SizedBox(height: 18),
 
                 // Actual animals belonging to the logged-in shelter.
-                // Delete button and existing tile design are preserved.
                 MyAnimalsSection(
                   onAnimalTap: _openAnimalDetails,
                 ),
+
+                const SizedBox(height: 22),
+
+                // Saved animals section
+                Text(
+                  l10n.profile_tab_saved,
+                  style: theme.textTheme.titleLarge,
+                ),
+
+                const SizedBox(height: 12),
+
+                _buildSavedAnimalsSection(context, theme, l10n),
               ],
             ),
           );
