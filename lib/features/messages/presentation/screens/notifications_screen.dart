@@ -1,18 +1,18 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
-import 'package:petnet_mobdev_project/features/animals/data/dummy_animals.dart';
+import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
-import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
+import 'package:petnet_mobdev_project/features/animals/data/dummy_animals.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/screens/animal_details_screen.dart';
+import 'package:petnet_mobdev_project/features/messages/data/models/message_models.dart';
 import 'package:petnet_mobdev_project/features/messages/logic/notifications_cubit.dart';
 import 'package:petnet_mobdev_project/features/messages/logic/notifications_state.dart';
-import 'chat_screen.dart';
 import 'package:petnet_mobdev_project/features/requests/presentation/screens/incoming_requests_screen.dart';
+
+import 'chat_screen.dart';
 
 /// Page 15 - Notifications
 class NotificationsScreen extends StatelessWidget {
@@ -26,8 +26,8 @@ class NotificationsScreen extends StatelessWidget {
     // Mark notification as read through the Cubit.
     context.read<NotificationsCubit>().markRead(notification.id);
 
-    switch (notification.kind.name) {
-      case 'request':
+    switch (notification.kind) {
+      case NotificationKind.request:
         Navigator.push(
           context,
           MaterialPageRoute(
@@ -36,7 +36,7 @@ class NotificationsScreen extends StatelessWidget {
         );
         break;
 
-      case 'message':
+      case NotificationKind.message:
         Navigator.push(
           context,
           MaterialPageRoute(
@@ -45,8 +45,8 @@ class NotificationsScreen extends StatelessWidget {
         );
         break;
 
-      case 'listing':
-      case 'adopted':
+      case NotificationKind.listing:
+      case NotificationKind.adopted:
         Navigator.push(
           context,
           MaterialPageRoute(
@@ -64,11 +64,8 @@ class NotificationsScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final state = context.watch<NotificationsCubit>().state;
 
-    final todayItems =
-        state.items.where((n) => n.isToday).toList();
-
-    final earlierItems =
-        state.items.where((n) => !n.isToday).toList();
+    final todayItems = state.items.where((n) => n.isToday).toList();
+    final earlierItems = state.items.where((n) => !n.isToday).toList();
 
     return Scaffold(
       bottomNavigationBar: PetNetBottomNavBar(
@@ -81,7 +78,6 @@ class NotificationsScreen extends StatelessWidget {
         ),
         onPost: () => navigateToPost(context),
       ),
-
       body: SafeArea(
         child: Column(
           children: [
@@ -94,7 +90,6 @@ class NotificationsScreen extends StatelessWidget {
                     icon: Icons.chevron_left,
                     onTap: () => Navigator.maybePop(context),
                   ),
-
                   Expanded(
                     child: Text(
                       'Notifications',
@@ -102,14 +97,12 @@ class NotificationsScreen extends StatelessWidget {
                       style: theme.textTheme.titleLarge,
                     ),
                   ),
-
                   TextButton(
                     onPressed: () => _markAllRead(context),
                     style: TextButton.styleFrom(
                       padding: EdgeInsets.zero,
                       minimumSize: const Size(44, 36),
-                      tapTargetSize:
-                          MaterialTapTargetSize.shrinkWrap,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     child: const Text('Mark all read'),
                   ),
@@ -122,16 +115,10 @@ class NotificationsScreen extends StatelessWidget {
             // Notifications list
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(
-                  20,
-                  0,
-                  20,
-                  24,
-                ),
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                 children: [
                   // Loading state
-                  if (state.status ==
-                          NotificationsStatus.loading &&
+                  if (state.status == NotificationsStatus.loading &&
                       state.items.isEmpty)
                     const Padding(
                       padding: EdgeInsets.all(24),
@@ -141,29 +128,22 @@ class NotificationsScreen extends StatelessWidget {
                     )
 
                   // Error state
-                  else if (state.status ==
-                      NotificationsStatus.error)
+                  else if (state.status == NotificationsStatus.error)
                     Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 12,
-                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
                       child: Text(
                         state.message.isEmpty
                             ? 'Could not load notifications'
                             : state.message,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Colors.red,
-                        ),
+                        style: const TextStyle(color: Colors.red),
                       ),
                     )
 
                   // Empty state
                   else if (state.items.isEmpty)
                     Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 12,
-                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
                       child: Text(
                         'No notifications yet',
                         textAlign: TextAlign.center,
@@ -177,17 +157,13 @@ class NotificationsScreen extends StatelessWidget {
                       'Today',
                       style: theme.textTheme.titleSmall,
                     ),
-
                     const SizedBox(height: 10),
-
                     for (final item in todayItems) ...[
                       _NotificationRow(
                         item: item,
                         isUnread: item.unread,
-                        onTap: () =>
-                            _openNotification(context, item),
+                        onTap: () => _openNotification(context, item),
                       ),
-
                       const SizedBox(height: 10),
                     ],
                   ],
@@ -195,22 +171,17 @@ class NotificationsScreen extends StatelessWidget {
                   // Earlier
                   if (earlierItems.isNotEmpty) ...[
                     const SizedBox(height: 6),
-
                     Text(
                       'Earlier',
                       style: theme.textTheme.titleSmall,
                     ),
-
                     const SizedBox(height: 10),
-
                     for (final item in earlierItems) ...[
                       _NotificationRow(
                         item: item,
                         isUnread: item.unread,
-                        onTap: () =>
-                            _openNotification(context, item),
+                        onTap: () => _openNotification(context, item),
                       ),
-
                       const SizedBox(height: 10),
                     ],
                   ],
@@ -224,23 +195,18 @@ class NotificationsScreen extends StatelessWidget {
                         Image.asset(
                           'assets/images/cat_sleeping.png',
                           height: 80,
-                          errorBuilder: (_, _, _) =>
-                              const Icon(
+                          errorBuilder: (_, _, _) => const Icon(
                             Icons.pets,
                             size: 48,
                             color: AppColors.textHint,
                           ),
                         ),
-
                         const SizedBox(height: 8),
-
                         Text(
                           "That's all for now",
                           style: theme.textTheme.titleSmall,
                         ),
-
                         const SizedBox(height: 2),
-
                         Text(
                           'This little one is keeping watch.',
                           style: theme.textTheme.bodySmall,
@@ -270,29 +236,29 @@ class _NotificationRow extends StatelessWidget {
   });
 
   (IconData, Color, Color) get _iconStyle {
-    switch (item.kind.name) {
-      case 'request':
+    switch (item.kind) {
+      case NotificationKind.request:
         return (
           Icons.favorite_border,
           AppColors.primary,
           AppColors.primarySoft,
         );
 
-      case 'message':
+      case NotificationKind.message:
         return (
           Icons.chat_bubble_outline,
           AppColors.brown,
           AppColors.background,
         );
 
-      case 'listing':
+      case NotificationKind.listing:
         return (
           Icons.check,
           AppColors.green,
           AppColors.greenSoft,
         );
 
-      case 'adopted':
+      case NotificationKind.adopted:
         return (
           Icons.pets,
           AppColors.adopted,
@@ -325,7 +291,6 @@ class _NotificationRow extends StatelessWidget {
             color: AppColors.border,
           ),
         ),
-
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -355,16 +320,12 @@ class _NotificationRow extends StatelessWidget {
                     item.title,
                     style: theme.textTheme.titleSmall,
                   ),
-
                   const SizedBox(height: 2),
-
                   Text(
                     item.subtitle,
                     style: theme.textTheme.bodySmall,
                   ),
-
                   const SizedBox(height: 4),
-
                   Text(
                     item.time,
                     style: theme.textTheme.labelSmall,
