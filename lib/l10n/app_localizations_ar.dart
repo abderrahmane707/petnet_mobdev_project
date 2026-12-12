@@ -449,4 +449,185 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get directory_verified => 'موثّق';
+
+  @override
+  String get settings_title => 'الإعدادات';
+
+  @override
+  String get settings_preferences => 'التفضيلات';
+
+  @override
+  String get settings_language => 'اللغة';
+
+  @override
+  String get settings_notifications => 'الإشعارات';
+
+  @override
+  String get settings_push_notifications => 'الإشعارات الفورية';
+
+  @override
+  String get settings_message_previews => 'معاينة الرسائل';
+
+  @override
+  String get settings_support_legal => 'الدعم والمعلومات القانونية';
+
+  @override
+  String get settings_privacy => 'الخصوصية';
+
+  @override
+  String get settings_help_center => 'مركز المساعدة';
+
+  @override
+  String get settings_about => 'حول PetNet';
+
+  @override
+  String get settings_account => 'الحساب';
+
+  @override
+  String get settings_logout => 'تسجيل الخروج';
+
+  @override
+  String get settings_logout_confirm => 'هل أنت متأكد أنك تريد تسجيل الخروج؟';
+
+  @override
+  String get settings_delete_account => 'حذف الحساب';
+
+  @override
+  String get settings_choose_language => 'اختر لغتك';
+
+  @override
+  String get settings_language_error => 'تعذر تغيير اللغة';
+
+  @override
+  String get help_faq => 'الأسئلة الشائعة';
+
+  @override
+  String get help_privacy_title => 'الخصوصية ببساطة';
+
+  @override
+  String get help_privacy_subtitle => 'ثقتك تهمنا.';
+
+  @override
+  String get help_terms => 'شروط الاستخدام';
+
+  @override
+  String get help_full_privacy => 'سياسة الخصوصية الكاملة';
+
+  @override
+  String get help_contact => 'اتصل بـ PetNet';
+
+  @override
+  String get help_our_mission => 'مهمتنا';
+
+  @override
+  String get help_version => 'الإصدار';
+
+  @override
+  String get profile_retry => 'إعادة المحاولة';
+
+  @override
+  String get profile_try_again => 'حاول مرة أخرى';
+
+  @override
+  String get profile_edit => 'تعديل الملف الشخصي';
+
+  @override
+  String get profile_saved_animals => 'الحيوانات المحفوظة';
+
+  @override
+  String get profile_no_saved_animals => 'لا توجد حيوانات محفوظة بعد';
+
+  @override
+  String get profile_saved_animals_hint =>
+      'اضغط على رمز القلب في صفحة الحيوان لحفظه هنا.';
+
+  @override
+  String get profile_my_requests => 'طلباتي';
+
+  @override
+  String get profile_recent_requests => 'الطلبات الأخيرة';
+
+  @override
+  String get profile_my_animals => 'حيواناتي';
+
+  @override
+  String get profile_animals_posted => 'الحيوانات المنشورة';
+
+  @override
+  String get profile_no_animals => 'لم تنشر أي حيوان بعد.';
+
+  @override
+  String get profile_post_animal => 'نشر إعلان حيوان';
+
+  @override
+  String get profile_shelter_dashboard => 'لوحة تحكم الملجأ';
+
+  @override
+  String get profile_verified_shelter => 'ملجأ موثّق';
+
+  @override
+  String get profile_contact_shelter => 'الاتصال بالملجأ';
+
+  @override
+  String get profile_about_us => 'من نحن';
+
+  @override
+  String get profile_available => 'متاحة';
+
+  @override
+  String get profile_adopted => 'تم تبنيها';
+
+  @override
+  String get profile_no_description => 'لم تتم إضافة وصف بعد.';
+
+  @override
+  String get edit_profile_title => 'تعديل الملف الشخصي';
+
+  @override
+  String get edit_profile_change_photo => 'تغيير الصورة';
+
+  @override
+  String get edit_profile_full_name => 'الاسم الكامل';
+
+  @override
+  String get edit_profile_name_hint => 'أدخل اسمك';
+
+  @override
+  String get edit_profile_email => 'البريد الإلكتروني';
+
+  @override
+  String get edit_profile_email_hint => 'أدخل بريدك الإلكتروني';
+
+  @override
+  String get edit_profile_phone => 'رقم الهاتف';
+
+  @override
+  String get edit_profile_phone_hint => 'أدخل رقم هاتفك';
+
+  @override
+  String get edit_profile_location => 'الموقع';
+
+  @override
+  String get edit_profile_location_hint => 'أدخل موقعك';
+
+  @override
+  String get edit_profile_organization_details => 'تفاصيل المؤسسة';
+
+  @override
+  String get edit_profile_organization_name => 'اسم المؤسسة';
+
+  @override
+  String get edit_profile_organization_hint => 'أدخل اسم المؤسسة';
+
+  @override
+  String get edit_profile_description => 'الوصف';
+
+  @override
+  String get edit_profile_description_hint => 'عرّفنا بمؤسستك';
+
+  @override
+  String get edit_profile_save => 'حفظ التغييرات';
+
+  @override
+  String get edit_profile_cancel => 'إلغاء';
 }

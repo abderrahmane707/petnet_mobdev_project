@@ -957,6 +957,366 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Verified'**
   String get directory_verified;
+
+  /// No description provided for @settings_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings_title;
+
+  /// No description provided for @settings_preferences.
+  ///
+  /// In en, this message translates to:
+  /// **'PREFERENCES'**
+  String get settings_preferences;
+
+  /// No description provided for @settings_language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settings_language;
+
+  /// No description provided for @settings_notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get settings_notifications;
+
+  /// No description provided for @settings_push_notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Push notifications'**
+  String get settings_push_notifications;
+
+  /// No description provided for @settings_message_previews.
+  ///
+  /// In en, this message translates to:
+  /// **'Message previews'**
+  String get settings_message_previews;
+
+  /// No description provided for @settings_support_legal.
+  ///
+  /// In en, this message translates to:
+  /// **'SUPPORT & LEGAL'**
+  String get settings_support_legal;
+
+  /// No description provided for @settings_privacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get settings_privacy;
+
+  /// No description provided for @settings_help_center.
+  ///
+  /// In en, this message translates to:
+  /// **'Help center'**
+  String get settings_help_center;
+
+  /// No description provided for @settings_about.
+  ///
+  /// In en, this message translates to:
+  /// **'About PetNet'**
+  String get settings_about;
+
+  /// No description provided for @settings_account.
+  ///
+  /// In en, this message translates to:
+  /// **'ACCOUNT'**
+  String get settings_account;
+
+  /// No description provided for @settings_logout.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get settings_logout;
+
+  /// No description provided for @settings_logout_confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to log out?'**
+  String get settings_logout_confirm;
+
+  /// No description provided for @settings_delete_account.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get settings_delete_account;
+
+  /// No description provided for @settings_choose_language.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your language'**
+  String get settings_choose_language;
+
+  /// No description provided for @settings_language_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change the language'**
+  String get settings_language_error;
+
+  /// No description provided for @help_faq.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequently asked questions'**
+  String get help_faq;
+
+  /// No description provided for @help_privacy_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy, simply explained'**
+  String get help_privacy_title;
+
+  /// No description provided for @help_privacy_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your trust matters.'**
+  String get help_privacy_subtitle;
+
+  /// No description provided for @help_terms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of use'**
+  String get help_terms;
+
+  /// No description provided for @help_full_privacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Full privacy policy'**
+  String get help_full_privacy;
+
+  /// No description provided for @help_contact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact PetNet'**
+  String get help_contact;
+
+  /// No description provided for @help_our_mission.
+  ///
+  /// In en, this message translates to:
+  /// **'Our mission'**
+  String get help_our_mission;
+
+  /// No description provided for @help_version.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get help_version;
+
+  /// No description provided for @profile_retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get profile_retry;
+
+  /// No description provided for @profile_try_again.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get profile_try_again;
+
+  /// No description provided for @profile_edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get profile_edit;
+
+  /// No description provided for @profile_saved_animals.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved animals'**
+  String get profile_saved_animals;
+
+  /// No description provided for @profile_no_saved_animals.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved animals yet'**
+  String get profile_no_saved_animals;
+
+  /// No description provided for @profile_saved_animals_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the heart on an animal to save it here.'**
+  String get profile_saved_animals_hint;
+
+  /// No description provided for @profile_my_requests.
+  ///
+  /// In en, this message translates to:
+  /// **'My requests'**
+  String get profile_my_requests;
+
+  /// No description provided for @profile_recent_requests.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent requests'**
+  String get profile_recent_requests;
+
+  /// No description provided for @profile_my_animals.
+  ///
+  /// In en, this message translates to:
+  /// **'My animals'**
+  String get profile_my_animals;
+
+  /// No description provided for @profile_animals_posted.
+  ///
+  /// In en, this message translates to:
+  /// **'Animals posted'**
+  String get profile_animals_posted;
+
+  /// No description provided for @profile_no_animals.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not posted any animal yet.'**
+  String get profile_no_animals;
+
+  /// No description provided for @profile_post_animal.
+  ///
+  /// In en, this message translates to:
+  /// **'Post an animal'**
+  String get profile_post_animal;
+
+  /// No description provided for @profile_shelter_dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Shelter dashboard'**
+  String get profile_shelter_dashboard;
+
+  /// No description provided for @profile_verified_shelter.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified shelter'**
+  String get profile_verified_shelter;
+
+  /// No description provided for @profile_contact_shelter.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact shelter'**
+  String get profile_contact_shelter;
+
+  /// No description provided for @profile_about_us.
+  ///
+  /// In en, this message translates to:
+  /// **'About us'**
+  String get profile_about_us;
+
+  /// No description provided for @profile_available.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get profile_available;
+
+  /// No description provided for @profile_adopted.
+  ///
+  /// In en, this message translates to:
+  /// **'Adopted'**
+  String get profile_adopted;
+
+  /// No description provided for @profile_no_description.
+  ///
+  /// In en, this message translates to:
+  /// **'No description added yet.'**
+  String get profile_no_description;
+
+  /// No description provided for @edit_profile_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get edit_profile_title;
+
+  /// No description provided for @edit_profile_change_photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get edit_profile_change_photo;
+
+  /// No description provided for @edit_profile_full_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get edit_profile_full_name;
+
+  /// No description provided for @edit_profile_name_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name'**
+  String get edit_profile_name_hint;
+
+  /// No description provided for @edit_profile_email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get edit_profile_email;
+
+  /// No description provided for @edit_profile_email_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email'**
+  String get edit_profile_email_hint;
+
+  /// No description provided for @edit_profile_phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get edit_profile_phone;
+
+  /// No description provided for @edit_profile_phone_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your phone'**
+  String get edit_profile_phone_hint;
+
+  /// No description provided for @edit_profile_location.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get edit_profile_location;
+
+  /// No description provided for @edit_profile_location_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your location'**
+  String get edit_profile_location_hint;
+
+  /// No description provided for @edit_profile_organization_details.
+  ///
+  /// In en, this message translates to:
+  /// **'Organisation details'**
+  String get edit_profile_organization_details;
+
+  /// No description provided for @edit_profile_organization_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Organisation name'**
+  String get edit_profile_organization_name;
+
+  /// No description provided for @edit_profile_organization_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter organisation name'**
+  String get edit_profile_organization_hint;
+
+  /// No description provided for @edit_profile_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get edit_profile_description;
+
+  /// No description provided for @edit_profile_description_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us about your organisation'**
+  String get edit_profile_description_hint;
+
+  /// No description provided for @edit_profile_save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get edit_profile_save;
+
+  /// No description provided for @edit_profile_cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get edit_profile_cancel;
 }
 
 class _AppLocalizationsDelegate
