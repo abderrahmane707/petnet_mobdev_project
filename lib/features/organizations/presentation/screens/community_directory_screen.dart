@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:petnet_mobdev_project/features/messages/data/message_data.dart';
+import 'package:petnet_mobdev_project/core/services/external_launcher.dart';
+import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
+import 'package:petnet_mobdev_project/features/messages/logic/messages_cubit.dart';
 import 'package:petnet_mobdev_project/features/organizations/data/organization_data.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
-import 'package:petnet_mobdev_project/core/widgets/coming_soon.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_text_field.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/status_badge.dart';
 import 'package:petnet_mobdev_project/features/messages/presentation/screens/chat_screen.dart';
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'shelter_details_screen.dart';
 
 /// Page 10 - Community directory
@@ -23,12 +26,6 @@ class CommunityDirectoryScreen extends StatefulWidget {
 }
 
 class _CommunityDirectoryScreenState extends State<CommunityDirectoryScreen> {
-  static const _tabs = [
-    (OrganizationKind.shelter, 'Shelters'),
-    (OrganizationKind.vet, 'Vets'),
-    (OrganizationKind.petStore, 'Pet stores'),
-  ];
-
   final _searchCtrl = TextEditingController();
   OrganizationKind _selectedKind = OrganizationKind.shelter;
   String _query = '';
@@ -62,7 +59,13 @@ class _CommunityDirectoryScreenState extends State<CommunityDirectoryScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final entries = _entries;
+    final tabs = [
+      (OrganizationKind.shelter, l10n.directory_tab_shelters),
+      (OrganizationKind.vet, l10n.directory_tab_vets),
+      (OrganizationKind.petStore, l10n.directory_tab_pet_stores),
+    ];
 
     return Scaffold(
       bottomNavigationBar: PetNetBottomNavBar(
@@ -76,7 +79,7 @@ class _CommunityDirectoryScreenState extends State<CommunityDirectoryScreen> {
           children: [
             // Header
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 20, 0),
               child: Row(
                 children: [
                   if (Navigator.canPop(context))
@@ -88,7 +91,7 @@ class _CommunityDirectoryScreenState extends State<CommunityDirectoryScreen> {
                     const SizedBox(width: 44),
                   Expanded(
                     child: Text(
-                      'Community directory',
+                      l10n.directory_title,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.titleLarge,
                     ),
@@ -101,9 +104,9 @@ class _CommunityDirectoryScreenState extends State<CommunityDirectoryScreen> {
 
             // Search bar
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsetsDirectional.symmetric(horizontal: 20),
               child: CustomTextField(
-                hint: 'Search organizations...',
+                hint: l10n.directory_search_hint,
                 prefixIcon: Icons.search,
                 controller: _searchCtrl,
               ),
@@ -112,7 +115,7 @@ class _CommunityDirectoryScreenState extends State<CommunityDirectoryScreen> {
 
             // Segmented tabs: Shelters | Vets | Pet stores
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsetsDirectional.symmetric(horizontal: 20),
               child: Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
@@ -121,7 +124,7 @@ class _CommunityDirectoryScreenState extends State<CommunityDirectoryScreen> {
                 ),
                 child: Row(
                   children: [
-                    for (final tab in _tabs)
+                    for (final tab in tabs)
                       Expanded(
                         child: GestureDetector(
                           behavior: HitTestBehavior.opaque,
@@ -149,6 +152,8 @@ class _CommunityDirectoryScreenState extends State<CommunityDirectoryScreen> {
                             ),
                             child: Text(
                               tab.$2,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.labelMedium?.copyWith(
                                 color: _selectedKind == tab.$1
                                     ? AppColors.brown
@@ -170,21 +175,24 @@ class _CommunityDirectoryScreenState extends State<CommunityDirectoryScreen> {
             // List + trusted community banner
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 20),
                 children: [
                   if (entries.isEmpty)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 28),
                       child: Center(
                         child: Text(
-                          'No organizations match your search.',
+                          l10n.directory_empty,
                           style: theme.textTheme.bodySmall,
                         ),
                       ),
                     )
                   else
                     for (final org in entries) ...[
-                      _OrganizationCard(org: org),
+                      _OrganizationCard(
+                        org: org,
+                        verifiedLabel: l10n.directory_verified,
+                      ),
                       const SizedBox(height: 12),
                     ],
                   const SizedBox(height: 6),
@@ -208,12 +216,12 @@ class _CommunityDirectoryScreenState extends State<CommunityDirectoryScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Trusted community partners',
+                                l10n.directory_trusted_title,
                                 style: theme.textTheme.titleSmall,
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                'Professional profiles are reviewed by PetNet.',
+                                l10n.directory_trusted_subtitle,
                                 style: theme.textTheme.bodySmall,
                               ),
                             ],
@@ -234,8 +242,12 @@ class _CommunityDirectoryScreenState extends State<CommunityDirectoryScreen> {
 
 class _OrganizationCard extends StatelessWidget {
   final Organization org;
+  final String verifiedLabel;
 
-  const _OrganizationCard({required this.org});
+  const _OrganizationCard({
+    required this.org,
+    required this.verifiedLabel,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -302,7 +314,7 @@ class _OrganizationCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 6),
-                  const StatusBadge(BadgeKind.available, label: 'Verified'),
+                  StatusBadge(BadgeKind.available, label: verifiedLabel),
                 ],
               ),
             ),
@@ -312,19 +324,28 @@ class _OrganizationCard extends StatelessWidget {
               children: [
                 _ActionIcon(
                   icon: Icons.phone_outlined,
-                  onTap: () => comingSoon(context, 'Call ${org.name}'),
+                  onTap: () async {
+                    final result = await callNumber(org.phone);
+                    if (!result.state && context.mounted) {
+                      MySnackBar.error(context, result.message);
+                    }
+                  },
                 ),
                 const SizedBox(height: 8),
                 _ActionIcon(
                   icon: Icons.chat_bubble_outline,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => ChatScreen(
-                        thread: threadForRecipient(org.name),
+                  onTap: () async {
+                    final navigator = Navigator.of(context);
+                    final thread = await context
+                        .read<MessagesCubit>()
+                        .resolveThreadForRecipient(org.name);
+                    if (!context.mounted) return;
+                    navigator.push(
+                      MaterialPageRoute(
+                        builder: (_) => ChatScreen(thread: thread),
                       ),
-                    ),
-                  ),
+                    );
+                  },
                 ),
               ],
             ),

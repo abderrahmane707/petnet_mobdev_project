@@ -10,6 +10,7 @@ import 'package:petnet_mobdev_project/features/animals/presentation/widgets/anim
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/screens/animal_details_screen.dart';
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 
 class SavedScreen extends StatelessWidget {
   const SavedScreen({super.key});
@@ -20,6 +21,7 @@ class SavedScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final savedState = context.watch<SavedCubit>().state;
     final animalsState = context.watch<AnimalsCubit>().state;
 
@@ -45,7 +47,7 @@ class SavedScreen extends StatelessWidget {
               const SizedBox(height: 12),
               ElevatedButton(
                 onPressed: () => context.read<SavedCubit>().load(),
-                child: const Text('Try again'),
+                child: Text(l10n.saved_retry),
               ),
             ],
           ),
@@ -67,7 +69,7 @@ class SavedScreen extends StatelessWidget {
               const SizedBox(height: 12),
               ElevatedButton(
                 onPressed: () => context.read<AnimalsCubit>().load(),
-                child: const Text('Try again'),
+                child: Text(l10n.saved_retry),
               ),
             ],
           ),
@@ -91,10 +93,13 @@ class SavedScreen extends StatelessWidget {
                   color: AppColors.brown,
                 ),
                 const SizedBox(height: 12),
-                Text('No saved animals yet', style: theme.textTheme.titleMedium),
+                Text(
+                  l10n.saved_empty_title,
+                  style: theme.textTheme.titleMedium,
+                ),
                 const SizedBox(height: 4),
                 Text(
-                  'Tap the heart on an animal to save it here.',
+                  l10n.saved_empty_subtitle,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodySmall,
                 ),
@@ -104,7 +109,7 @@ class SavedScreen extends StatelessWidget {
         );
       } else {
         body = ListView.separated(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 24),
           itemCount: saved.length,
           separatorBuilder: (_, _) => const SizedBox(height: 12),
           itemBuilder: (_, i) => AnimalCard(
@@ -131,7 +136,7 @@ class SavedScreen extends StatelessWidget {
         automaticallyImplyLeading: false,
         centerTitle: true,
         title: Text(
-          'Saved animals',
+          l10n.saved_title,
           style: theme.textTheme.titleLarge?.copyWith(color: _brown),
         ),
       ),

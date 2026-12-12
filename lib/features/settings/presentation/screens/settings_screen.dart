@@ -5,10 +5,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
 import 'package:petnet_mobdev_project/core/widgets/coming_soon.dart';
+import 'package:petnet_mobdev_project/core/widgets/my_confirmation_dialog.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'help_screen.dart';
-import 'package:petnet_mobdev_project/features/auth/presentation/screens/login_screen.dart';
+import 'package:petnet_mobdev_project/features/auth/logic/auth_cubit.dart';
+import 'package:petnet_mobdev_project/features/auth/presentation/screens/welcome_screen.dart';
 import 'package:petnet_mobdev_project/features/messages/presentation/screens/notifications_screen.dart';
 import 'package:petnet_mobdev_project/features/settings/logic/settings_cubit.dart';
 import 'package:petnet_mobdev_project/features/settings/logic/settings_state.dart';
@@ -245,11 +247,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 theme,
                 Icons.person_outline,
                 'Log out',
-                onTap: () => Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (_) => const LoginScreen()),
-                  (route) => false,
-                ),
+                onTap: () async {
+                  final authCubit = context.read<AuthCubit>();
+                  final navigator = Navigator.of(context);
+                  var signedOut = false;
+                  await MyConfirmationDialog.show(
+                    context,
+                    dialogType: 'danger',
+                    title: 'Log out',
+                    message: 'Are you sure you want to log out?',
+                    confirmLabel: 'Log out',
+                    onConfirm: () async {
+                      final result = await authCubit.signOut();
+                      signedOut = result.state;
+                      return result;
+                    },
+                  );
+                  if (signedOut && mounted) {
+                    navigator.pushAndRemoveUntil(
+                      MaterialPageRoute(builder: (_) => const WelcomeScreen()),
+                      (route) => false,
+                    );
+                  }
+                },
               ),
               Align(
                 alignment: Alignment.centerLeft,
