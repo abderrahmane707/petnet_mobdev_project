@@ -10,6 +10,7 @@ import 'package:petnet_mobdev_project/core/widgets/my_progress_button.dart';
 import 'package:petnet_mobdev_project/features/requests/logic/requests_cubit.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/screens/animal_details_screen.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/screens/home_screen.dart';
 
@@ -24,28 +25,10 @@ class AdoptionRequestScreen extends StatefulWidget {
 }
 
 class _AdoptionRequestScreenState extends State<AdoptionRequestScreen> {
-  static const _housingOptions = [
-    'Apartment',
-    'House with garden',
-    'Shared home',
-    'Other',
-  ];
-  static const _otherPetsOptions = [
-    'No other pets',
-    'Yes, cats',
-    'Yes, dogs',
-    'Yes, other pets',
-  ];
-  static const _experienceOptions = [
-    'First-time pet parent',
-    'Some experience',
-    'Experienced owner',
-  ];
-
   bool _isFoster = false;
-  String _housing = _housingOptions.first;
-  String _otherPets = _otherPetsOptions.first;
-  String _experience = _experienceOptions[1];
+  int _housingIndex = 0;
+  int _otherPetsIndex = 0;
+  int _experienceIndex = 1;
   final _messageCtrl = TextEditingController();
 
   @override
@@ -57,10 +40,10 @@ class _AdoptionRequestScreenState extends State<AdoptionRequestScreen> {
   Future<void> _pickOption({
     required String title,
     required List<String> options,
-    required String current,
-    required ValueChanged<String> onSelected,
+    required int currentIndex,
+    required ValueChanged<int> onSelected,
   }) async {
-    final chosen = await showModalBottomSheet<String>(
+    final chosen = await showModalBottomSheet<int>(
       context: context,
       builder: (ctx) => SafeArea(
         child: Padding(
@@ -71,14 +54,15 @@ class _AdoptionRequestScreenState extends State<AdoptionRequestScreen> {
             children: [
               Text(title, style: Theme.of(ctx).textTheme.titleLarge),
               const SizedBox(height: 8),
-              for (final option in options)
+              for (var i = 0; i < options.length; i++)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(option, style: Theme.of(ctx).textTheme.bodyLarge),
-                  trailing: option == current
+                  title: Text(options[i],
+                      style: Theme.of(ctx).textTheme.bodyLarge),
+                  trailing: i == currentIndex
                       ? const Icon(Icons.check, color: AppColors.primary)
                       : null,
-                  onTap: () => Navigator.pop(ctx, option),
+                  onTap: () => Navigator.pop(ctx, i),
                 ),
             ],
           ),
@@ -94,10 +78,30 @@ class _AdoptionRequestScreenState extends State<AdoptionRequestScreen> {
   Future<ReturnResult> _submit() async {
     final cubit = context.read<RequestsCubit>();
     final navigator = Navigator.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final animal = widget.animal;
 
+    final housingOptions = [
+      l10n.adopt_req_housing_apartment,
+      l10n.adopt_req_housing_house,
+      l10n.adopt_req_housing_shared,
+      l10n.adopt_req_housing_other,
+    ];
+    final otherPetsOptions = [
+      l10n.adopt_req_pets_none,
+      l10n.adopt_req_pets_cats,
+      l10n.adopt_req_pets_dogs,
+      l10n.adopt_req_pets_other,
+    ];
+    final experienceOptions = [
+      l10n.adopt_req_exp_first,
+      l10n.adopt_req_exp_some,
+      l10n.adopt_req_exp_experienced,
+    ];
+
     final note = _messageCtrl.text.trim();
-    final details = '$_housing \u00b7 $_otherPets \u00b7 $_experience';
+    final details =
+        '${housingOptions[_housingIndex]} \u00b7 ${otherPetsOptions[_otherPetsIndex]} \u00b7 ${experienceOptions[_experienceIndex]}';
 
     final result = await cubit.addSent(
       animalId: animal.id,
@@ -117,14 +121,33 @@ class _AdoptionRequestScreenState extends State<AdoptionRequestScreen> {
       }
     }
     return (result.state && result.message.isEmpty)
-        ? const ReturnResult.ok('Request sent')
+        ? ReturnResult.ok(l10n.adopt_req_sent)
         : result;
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final animal = widget.animal;
+
+    final housingOptions = [
+      l10n.adopt_req_housing_apartment,
+      l10n.adopt_req_housing_house,
+      l10n.adopt_req_housing_shared,
+      l10n.adopt_req_housing_other,
+    ];
+    final otherPetsOptions = [
+      l10n.adopt_req_pets_none,
+      l10n.adopt_req_pets_cats,
+      l10n.adopt_req_pets_dogs,
+      l10n.adopt_req_pets_other,
+    ];
+    final experienceOptions = [
+      l10n.adopt_req_exp_first,
+      l10n.adopt_req_exp_some,
+      l10n.adopt_req_exp_experienced,
+    ];
 
     return Scaffold(
       bottomNavigationBar: PetNetBottomNavBar(
@@ -147,7 +170,7 @@ class _AdoptionRequestScreenState extends State<AdoptionRequestScreen> {
                   ),
                   Expanded(
                     child: Text(
-                      'Send a request',
+                      l10n.adopt_req_title,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.titleLarge,
                     ),
@@ -241,14 +264,14 @@ class _AdoptionRequestScreenState extends State<AdoptionRequestScreen> {
                         children: [
                           Expanded(
                             child: _TypeSegment(
-                              label: 'Adopt',
+                              label: l10n.adopt_req_adopt,
                               selected: !_isFoster,
                               onTap: () => setState(() => _isFoster = false),
                             ),
                           ),
                           Expanded(
                             child: _TypeSegment(
-                              label: 'Foster',
+                              label: l10n.adopt_req_foster,
                               selected: _isFoster,
                               onTap: () => setState(() => _isFoster = true),
                             ),
@@ -260,44 +283,44 @@ class _AdoptionRequestScreenState extends State<AdoptionRequestScreen> {
 
                     // Dropdown rows
                     _SelectorField(
-                      label: 'Your housing',
-                      value: _housing,
+                      label: l10n.adopt_req_housing_label,
+                      value: housingOptions[_housingIndex],
                       onTap: () => _pickOption(
-                        title: 'Your housing',
-                        options: _housingOptions,
-                        current: _housing,
-                        onSelected: (v) => _housing = v,
+                        title: l10n.adopt_req_housing_label,
+                        options: housingOptions,
+                        currentIndex: _housingIndex,
+                        onSelected: (i) => _housingIndex = i,
                       ),
                     ),
                     const SizedBox(height: 14),
 
                     _SelectorField(
-                      label: 'Do you have other pets?',
-                      value: _otherPets,
+                      label: l10n.adopt_req_pets_label,
+                      value: otherPetsOptions[_otherPetsIndex],
                       onTap: () => _pickOption(
-                        title: 'Do you have other pets?',
-                        options: _otherPetsOptions,
-                        current: _otherPets,
-                        onSelected: (v) => _otherPets = v,
+                        title: l10n.adopt_req_pets_label,
+                        options: otherPetsOptions,
+                        currentIndex: _otherPetsIndex,
+                        onSelected: (i) => _otherPetsIndex = i,
                       ),
                     ),
                     const SizedBox(height: 14),
 
                     _SelectorField(
-                      label: 'Animal care experience',
-                      value: _experience,
+                      label: l10n.adopt_req_exp_label,
+                      value: experienceOptions[_experienceIndex],
                       onTap: () => _pickOption(
-                        title: 'Animal care experience',
-                        options: _experienceOptions,
-                        current: _experience,
-                        onSelected: (v) => _experience = v,
+                        title: l10n.adopt_req_exp_label,
+                        options: experienceOptions,
+                        currentIndex: _experienceIndex,
+                        onSelected: (i) => _experienceIndex = i,
                       ),
                     ),
                     const SizedBox(height: 14),
 
                     // Message box
                     Text(
-                      'Message to the shelter',
+                      l10n.adopt_req_message_label,
                       style: theme.textTheme.titleSmall,
                     ),
                     const SizedBox(height: 8),
@@ -306,8 +329,7 @@ class _AdoptionRequestScreenState extends State<AdoptionRequestScreen> {
                       maxLines: 4,
                       style: theme.textTheme.bodyLarge,
                       decoration: InputDecoration(
-                        hintText:
-                            'Tell them why ${animal.name} would be happy with you...',
+                        hintText: l10n.adopt_req_message_hint(animal.name),
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -337,12 +359,12 @@ class _AdoptionRequestScreenState extends State<AdoptionRequestScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'A thoughtful note helps.',
+                                  l10n.adopt_req_note_title,
                                   style: theme.textTheme.titleSmall,
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  'Share your routine, household and what kind of home you can offer.',
+                                  l10n.adopt_req_note_body,
                                   style: theme.textTheme.bodySmall,
                                 ),
                               ],
@@ -354,7 +376,7 @@ class _AdoptionRequestScreenState extends State<AdoptionRequestScreen> {
                     const SizedBox(height: 18),
 
                     MyProgressButton(
-                      label: 'Send request',
+                      label: l10n.adopt_req_submit,
                       onPressed: _submit,
                     ),
                   ],

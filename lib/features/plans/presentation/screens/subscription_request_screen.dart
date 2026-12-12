@@ -6,6 +6,7 @@ import 'package:petnet_mobdev_project/core/widgets/coming_soon.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_button.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'package:petnet_mobdev_project/features/requests/presentation/screens/dashboard_screen.dart';
 
 /// Page 28 - Subscription request
@@ -21,18 +22,13 @@ class _SubscriptionRequestScreenState extends State<SubscriptionRequestScreen> {
   static const _brown = Color(0xFF4B2A1B);
   static const _orange = Color(0xFFE07B39);
 
-  static const _methods = [
-    ('Ba', 'BaridiMob', 'Transfer details shown next'),
-    ('CC', 'CCP transfer', 'Transfer details shown next'),
-    ('Ca', 'Cash at partner', 'Selected partner locations'),
-  ];
-
   int _method = 0;
 
   void _submit() {
+    final l10n = AppLocalizations.of(context)!;
     shelterHasPlus = true; // the dashboard now shows Community Plus
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Subscription request sent (demo only)')),
+      SnackBar(content: Text(l10n.sub_sent_snackbar)),
     );
     Navigator.pushAndRemoveUntil(
       context,
@@ -41,8 +37,9 @@ class _SubscriptionRequestScreenState extends State<SubscriptionRequestScreen> {
     );
   }
 
-  Widget _methodCard(ThemeData theme, int i) {
-    final m = _methods[i];
+  Widget _methodCard(
+      ThemeData theme, List<(String, String, String)> methods, int i) {
+    final m = methods[i];
     final selected = _method == i;
     return GestureDetector(
       onTap: () => setState(() => _method = i),
@@ -96,6 +93,12 @@ class _SubscriptionRequestScreenState extends State<SubscriptionRequestScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final methods = [
+      ('Ba', l10n.sub_method_baridimob, l10n.sub_method_transfer_desc),
+      ('CC', l10n.sub_method_ccp, l10n.sub_method_transfer_desc),
+      ('Ca', l10n.sub_method_cash, l10n.sub_method_cash_desc),
+    ];
 
     return Scaffold(
       bottomNavigationBar: PetNetBottomNavBar(
@@ -115,7 +118,7 @@ class _SubscriptionRequestScreenState extends State<SubscriptionRequestScreen> {
                   onTap: () => Navigator.maybePop(context),
                 ),
                 Expanded(
-                  child: Text('Subscription request',
+                  child: Text(l10n.sub_title,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.titleLarge),
                 ),
@@ -137,10 +140,10 @@ class _SubscriptionRequestScreenState extends State<SubscriptionRequestScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Community Plus',
+                        Text(l10n.sub_plan_name,
                             style: theme.textTheme.titleLarge
                                 ?.copyWith(color: Colors.white)),
-                        Text('1,200 DA / month',
+                        Text(l10n.sub_plan_price,
                             style: theme.textTheme.labelMedium?.copyWith(
                               color: _orange,
                               fontWeight: FontWeight.w700,
@@ -150,8 +153,8 @@ class _SubscriptionRequestScreenState extends State<SubscriptionRequestScreen> {
                   ),
                   TextButton(
                     onPressed: () => Navigator.maybePop(context), // page 27
-                    child: const Text('Change',
-                        style: TextStyle(
+                    child: Text(l10n.sub_change,
+                        style: const TextStyle(
                           color: Colors.white,
                           decoration: TextDecoration.underline,
                         )),
@@ -161,9 +164,10 @@ class _SubscriptionRequestScreenState extends State<SubscriptionRequestScreen> {
             ),
             const SizedBox(height: 18),
 
-            Text('Choose payment method', style: theme.textTheme.titleMedium),
+            Text(l10n.sub_choose_method, style: theme.textTheme.titleMedium),
             const SizedBox(height: 10),
-            for (var i = 0; i < _methods.length; i++) _methodCard(theme, i),
+            for (var i = 0; i < methods.length; i++)
+              _methodCard(theme, methods, i),
             const SizedBox(height: 4),
 
             // Payment reference
@@ -177,7 +181,7 @@ class _SubscriptionRequestScreenState extends State<SubscriptionRequestScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('PAYMENT REFERENCE',
+                  Text(l10n.sub_payment_ref_label,
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: AppColors.textSecondary,
                         letterSpacing: 1,
@@ -186,7 +190,7 @@ class _SubscriptionRequestScreenState extends State<SubscriptionRequestScreen> {
                   Text('PN-2025-0418', style: theme.textTheme.titleMedium),
                   const SizedBox(height: 4),
                   Text(
-                    'Please include this reference with your transfer so we can confirm it quickly.',
+                    l10n.sub_payment_ref_help,
                     style: theme.textTheme.bodySmall,
                   ),
                 ],
@@ -196,7 +200,7 @@ class _SubscriptionRequestScreenState extends State<SubscriptionRequestScreen> {
 
             // Upload receipt (cosmetic)
             GestureDetector(
-              onTap: () => comingSoon(context, 'Upload receipt'),
+              onTap: () => comingSoon(context, l10n.sub_upload_receipt),
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 18),
@@ -210,10 +214,11 @@ class _SubscriptionRequestScreenState extends State<SubscriptionRequestScreen> {
                     const Icon(Icons.file_upload_outlined,
                         color: AppColors.primary),
                     const SizedBox(height: 4),
-                    Text('Upload payment receipt',
+                    Text(l10n.sub_upload_title,
                         style: theme.textTheme.labelMedium
                             ?.copyWith(color: AppColors.primary)),
-                    Text('JPG, PNG or PDF', style: theme.textTheme.bodySmall),
+                    Text(l10n.sub_upload_formats,
+                        style: theme.textTheme.bodySmall),
                   ],
                 ),
               ),
@@ -238,13 +243,13 @@ class _SubscriptionRequestScreenState extends State<SubscriptionRequestScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Waiting for confirmation',
+                        Text(l10n.sub_waiting_title,
                             style: theme.textTheme.labelMedium?.copyWith(
                               color: AppColors.pending,
                               fontWeight: FontWeight.w700,
                             )),
                         Text(
-                          'Most payments are reviewed within one business day.',
+                          l10n.sub_waiting_body,
                           style: theme.textTheme.bodySmall
                               ?.copyWith(color: AppColors.pending),
                         ),
@@ -256,7 +261,7 @@ class _SubscriptionRequestScreenState extends State<SubscriptionRequestScreen> {
             ),
             const SizedBox(height: 18),
 
-            CustomButton(label: 'Submit request', onPressed: _submit),
+            CustomButton(label: l10n.sub_submit_button, onPressed: _submit),
           ],
         ),
       ),

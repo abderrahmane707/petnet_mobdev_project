@@ -1,4 +1,4 @@
-import 'package:petnet_mobdev_project/features/messages/data/message_data.dart';
+import 'package:petnet_mobdev_project/features/messages/data/models/message_models.dart';
 
 enum NotificationsStatus { loading, done, error }
 

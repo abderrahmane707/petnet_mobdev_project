@@ -456,4 +456,661 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get directory_verified => 'Vérifié';
+
+  @override
+  String get profile_title => 'Mon profil';
+
+  @override
+  String get profile_load_error => 'Impossible de charger le profil';
+
+  @override
+  String get profile_retry => 'Réessayer';
+
+  @override
+  String get profile_try_again => 'Réessayer';
+
+  @override
+  String get profile_edit_button => 'Modifier le profil';
+
+  @override
+  String get profile_edit_my_button => 'Modifier mon profil';
+
+  @override
+  String get profile_role_adopter => 'Ami des animaux';
+
+  @override
+  String get profile_role_owner => 'Propriétaire';
+
+  @override
+  String get profile_role_shelter => 'Refuge vérifié';
+
+  @override
+  String get profile_tab_saved => 'Animaux enregistrés';
+
+  @override
+  String get profile_tab_requests => 'Mes demandes';
+
+  @override
+  String get profile_recent_requests => 'Demandes récentes';
+
+  @override
+  String get profile_saved_empty_title => 'Aucun animal enregistré';
+
+  @override
+  String get profile_saved_empty_subtitle =>
+      'Appuyez sur le cœur d\'un animal pour l\'enregistrer ici.';
+
+  @override
+  String get profile_my_animals_title => 'Mes animaux';
+
+  @override
+  String get profile_animals_posted => 'Animaux publiés';
+
+  @override
+  String profile_limit_reached(int limit) {
+    return 'Vous avez atteint la limite de $limit animaux';
+  }
+
+  @override
+  String get profile_remaining_one => 'Vous pouvez publier 1 animal de plus';
+
+  @override
+  String profile_remaining_many(int count) {
+    return 'Vous pouvez publier $count animaux de plus';
+  }
+
+  @override
+  String get profile_my_animals_error => 'Impossible de charger vos animaux';
+
+  @override
+  String get profile_my_animals_empty =>
+      'Vous n\'avez pas encore publié d\'animal.';
+
+  @override
+  String get profile_post_animal => 'Publier un animal';
+
+  @override
+  String profile_delete_title(String name) {
+    return 'Supprimer $name ?';
+  }
+
+  @override
+  String get profile_delete_message =>
+      'Cette annonce sera supprimée pour tout le monde. Cette action est irréversible.';
+
+  @override
+  String get profile_delete_confirm => 'Supprimer';
+
+  @override
+  String get profile_animal_details_error =>
+      'Impossible de charger les détails de l\'animal.';
+
+  @override
+  String get profile_no_description =>
+      'Aucune description ajoutée pour le moment.';
+
+  @override
+  String get profile_contact_shelter => 'Contacter le refuge';
+
+  @override
+  String get profile_stat_animals => 'Animaux';
+
+  @override
+  String get profile_stat_adopted => 'Adoptés';
+
+  @override
+  String get profile_stat_available => 'Disponibles';
+
+  @override
+  String get profile_shelter_dashboard => 'Tableau de bord du refuge';
+
+  @override
+  String get profile_about_us => 'À propos de nous';
+
+  @override
+  String get edit_profile_title => 'Modifier le profil';
+
+  @override
+  String get edit_profile_no_user => 'Aucun utilisateur trouvé';
+
+  @override
+  String get edit_profile_change_photo => 'Changer la photo';
+
+  @override
+  String get edit_profile_name_label => 'Nom complet';
+
+  @override
+  String get edit_profile_name_hint => 'Entrez votre nom';
+
+  @override
+  String get edit_profile_email_label => 'E-mail';
+
+  @override
+  String get edit_profile_email_hint => 'Entrez votre e-mail';
+
+  @override
+  String get edit_profile_phone_label => 'Numéro de téléphone';
+
+  @override
+  String get edit_profile_phone_hint => 'Entrez votre téléphone';
+
+  @override
+  String get edit_profile_location_label => 'Localisation';
+
+  @override
+  String get edit_profile_location_hint => 'Entrez votre localisation';
+
+  @override
+  String get edit_profile_org_section => 'Détails de l\'organisation';
+
+  @override
+  String get edit_profile_org_name_label => 'Nom de l\'organisation';
+
+  @override
+  String get edit_profile_org_name_hint => 'Entrez le nom de l\'organisation';
+
+  @override
+  String get edit_profile_desc_label => 'Description';
+
+  @override
+  String get edit_profile_desc_hint => 'Parlez-nous de votre organisation';
+
+  @override
+  String get edit_profile_save => 'Enregistrer';
+
+  @override
+  String get edit_profile_cancel => 'Annuler';
+
+  @override
+  String get settings_title => 'Paramètres';
+
+  @override
+  String get settings_choose_language => 'Choisissez votre langue';
+
+  @override
+  String get settings_language_error => 'Impossible de changer la langue';
+
+  @override
+  String get settings_section_preferences => 'PRÉFÉRENCES';
+
+  @override
+  String get settings_language => 'Langue';
+
+  @override
+  String get settings_notifications => 'Notifications';
+
+  @override
+  String get settings_push => 'Notifications push';
+
+  @override
+  String get settings_previews => 'Aperçu des messages';
+
+  @override
+  String get settings_section_support => 'AIDE ET MENTIONS LÉGALES';
+
+  @override
+  String get settings_privacy => 'Confidentialité';
+
+  @override
+  String get settings_help => 'Centre d\'aide';
+
+  @override
+  String get settings_about => 'À propos de PetNet';
+
+  @override
+  String get settings_section_account => 'COMPTE';
+
+  @override
+  String get settings_logout => 'Se déconnecter';
+
+  @override
+  String get settings_logout_confirm_msg =>
+      'Voulez-vous vraiment vous déconnecter ?';
+
+  @override
+  String get settings_delete_account => 'Supprimer le compte';
+
+  @override
+  String get help_title_help => 'Centre d\'aide';
+
+  @override
+  String get help_title_privacy => 'Confidentialité';
+
+  @override
+  String get help_title_about => 'À propos de PetNet';
+
+  @override
+  String get help_faq_heading => 'Questions fréquentes';
+
+  @override
+  String get help_faq1_q => 'Comment fonctionne l\'adoption ?';
+
+  @override
+  String get help_faq1_a =>
+      'Envoyez une demande attentionnée depuis le profil d\'un animal. L\'annonceur vous contactera pour organiser une rencontre en toute sécurité.';
+
+  @override
+  String get help_faq2_q => 'Les organisations sont-elles vérifiées ?';
+
+  @override
+  String get help_faq2_a =>
+      'Les refuges et vétérinaires sont examinés par PetNet avant d\'obtenir le badge Vérifié.';
+
+  @override
+  String get help_faq3_q => 'Comment signaler une annonce ?';
+
+  @override
+  String get help_privacy_heading => 'La confidentialité, simplement expliquée';
+
+  @override
+  String get help_privacy_card_title => 'Votre confiance compte.';
+
+  @override
+  String get help_privacy_card_body =>
+      'Nous collectons uniquement ce dont PetNet a besoin pour relier les animaux à des foyers sûrs. Vos coordonnées ne sont jamais vendues et les adresses précises restent privées jusqu\'à ce que vous choisissiez de les partager.';
+
+  @override
+  String get help_legal_terms => 'Conditions d\'utilisation';
+
+  @override
+  String get help_legal_policy => 'Politique de confidentialité complète';
+
+  @override
+  String get help_legal_contact => 'Contacter PetNet';
+
+  @override
+  String get help_about_tagline =>
+      'Un réseau bienveillant pour les animaux d\'Algérie et ceux qui en prennent soin.';
+
+  @override
+  String get help_about_mission_title => 'Notre mission';
+
+  @override
+  String get help_about_mission_body =>
+      'PetNet met en relation les refuges, propriétaires et adoptants à travers l\'Algérie, afin que chaque animal trouve un foyer sûr et aimant.';
+
+  @override
+  String get help_about_version => 'Version';
+
+  @override
+  String get post_title => 'Publier un animal';
+
+  @override
+  String get post_save_draft => 'Enregistrer le brouillon';
+
+  @override
+  String get post_subtitle => 'Aidez la bonne famille à faire sa connaissance.';
+
+  @override
+  String post_quota_used(int used, int limit) {
+    return '$used sur $limit utilisés';
+  }
+
+  @override
+  String get post_gallery_error => 'Impossible d\'ouvrir la galerie';
+
+  @override
+  String get post_fix_fields => 'Veuillez corriger les champs indiqués';
+
+  @override
+  String get post_photo_required => 'Ajoutez au moins une photo';
+
+  @override
+  String get post_add_photos => 'Ajouter des photos';
+
+  @override
+  String post_up_to_photos(int max) {
+    return 'Jusqu\'à $max';
+  }
+
+  @override
+  String get post_name_label => 'Nom de l\'animal';
+
+  @override
+  String get post_name_hint => 'ex. Rami';
+
+  @override
+  String get post_name_required => 'Entrez le nom de l\'animal';
+
+  @override
+  String get post_species_label => 'Espèce';
+
+  @override
+  String get post_species_cat => 'Chat';
+
+  @override
+  String get post_species_dog => 'Chien';
+
+  @override
+  String get post_species_bird => 'Oiseau';
+
+  @override
+  String get post_species_rabbit => 'Lapin';
+
+  @override
+  String get post_species_other => 'Autre';
+
+  @override
+  String get post_age_label => 'Âge';
+
+  @override
+  String get post_age_hint => 'Exemple : 2 ans';
+
+  @override
+  String get post_age_required => 'Entrez l\'âge';
+
+  @override
+  String get post_age_invalid =>
+      'Utilisez un format comme « 2 years » ou « 8 months »';
+
+  @override
+  String get post_sex_label => 'Sexe';
+
+  @override
+  String get post_sex_male => 'Mâle';
+
+  @override
+  String get post_sex_female => 'Femelle';
+
+  @override
+  String get post_sex_unknown => 'Inconnu';
+
+  @override
+  String get post_size_label => 'Taille';
+
+  @override
+  String get post_size_small => 'Petit';
+
+  @override
+  String get post_size_medium => 'Moyen';
+
+  @override
+  String get post_size_large => 'Grand';
+
+  @override
+  String get post_vaccination_label => 'Vaccination';
+
+  @override
+  String get post_vaccination_yes => 'Vacciné';
+
+  @override
+  String get post_vaccination_no => 'Non vacciné';
+
+  @override
+  String get post_vaccination_unknown => 'Inconnu';
+
+  @override
+  String get post_notes_label => 'Informations complémentaires';
+
+  @override
+  String get post_notes_hint => 'Décrivez l\'animal et sa personnalité...';
+
+  @override
+  String get post_submit_button => 'Publier l\'animal';
+
+  @override
+  String get post_cancel_button => 'Annuler';
+
+  @override
+  String get dashboard_welcome_back => 'Bon retour,';
+
+  @override
+  String get dashboard_active_listings => 'Annonces actives';
+
+  @override
+  String get dashboard_placed_month => 'Adoptés ce mois-ci';
+
+  @override
+  String get dashboard_incoming_requests => 'Demandes reçues';
+
+  @override
+  String get dashboard_see_all => 'Voir tout';
+
+  @override
+  String get dashboard_caught_up => 'Vous êtes à jour';
+
+  @override
+  String get dashboard_post_animal => 'Publier un animal';
+
+  @override
+  String get dashboard_free_plan_badge => 'FORFAIT GRATUIT';
+
+  @override
+  String get dashboard_free_plan_usage => '2 animaux gratuits sur 2 utilisés';
+
+  @override
+  String get dashboard_subscribe_cta => 'Abonnez-vous pour 3 animaux ou plus';
+
+  @override
+  String get dashboard_plus_badge => 'COMMUNITY PLUS';
+
+  @override
+  String get dashboard_active_badge => 'Actif';
+
+  @override
+  String get dashboard_plus_title => 'Community Plus — Actif';
+
+  @override
+  String get dashboard_plus_subtitle =>
+      'Animaux illimités · Renouvellement le 12 juin 2025';
+
+  @override
+  String get dashboard_manage_sub => 'Gérer l\'abonnement ›';
+
+  @override
+  String get plans_title => 'Choisissez votre forfait';
+
+  @override
+  String get plans_subtitle =>
+      'Un soutien simple pour ceux qui accomplissent un travail au grand cœur.';
+
+  @override
+  String get plans_free_badge => 'GRATUIT';
+
+  @override
+  String get plans_free_title => 'Essentiel Communauté';
+
+  @override
+  String get plans_per_month => '/ mois';
+
+  @override
+  String get plans_free_feat1 => 'Jusqu\'à 5 annonces actives';
+
+  @override
+  String get plans_free_feat2 => 'Recevoir des demandes d\'adoption';
+
+  @override
+  String get plans_free_feat3 => 'Profil communautaire';
+
+  @override
+  String get plans_current_plan => 'Forfait actuel';
+
+  @override
+  String get plans_plus_badge => 'COMMUNITY PLUS';
+
+  @override
+  String get plans_plus_title => 'Plus de visibilité, plus de sauvetages';
+
+  @override
+  String get plans_plus_feat1 => 'Annonces actives illimitées';
+
+  @override
+  String get plans_plus_feat2 => 'Mise en avant dans les recherches';
+
+  @override
+  String get plans_plus_feat3 => 'Tableau de bord et statistiques du refuge';
+
+  @override
+  String get plans_plus_feat4 => 'Badge partenaire vérifié';
+
+  @override
+  String get plans_choose_plus => 'Choisir Community Plus';
+
+  @override
+  String get plans_most_loved => 'LE PLUS APPRÉCIÉ';
+
+  @override
+  String get limit_sheet_title => 'Limite du forfait gratuit atteinte';
+
+  @override
+  String get limit_sheet_body =>
+      'Abonnez-vous pour publier 3 animaux ou plus et gérer toutes les demandes.';
+
+  @override
+  String get limit_sheet_per_month => 'par mois';
+
+  @override
+  String get limit_sheet_see_plans => 'Voir les forfaits';
+
+  @override
+  String get limit_sheet_not_now => 'Pas maintenant';
+
+  @override
+  String get sub_title => 'Demande d\'abonnement';
+
+  @override
+  String get sub_sent_snackbar =>
+      'Demande d\'abonnement envoyée (démo uniquement)';
+
+  @override
+  String get sub_plan_name => 'Community Plus';
+
+  @override
+  String get sub_plan_price => '1 200 DA / mois';
+
+  @override
+  String get sub_change => 'Modifier';
+
+  @override
+  String get sub_choose_method => 'Choisissez un mode de paiement';
+
+  @override
+  String get sub_method_baridimob => 'BaridiMob';
+
+  @override
+  String get sub_method_ccp => 'Virement CCP';
+
+  @override
+  String get sub_method_transfer_desc => 'Coordonnées affichées ensuite';
+
+  @override
+  String get sub_method_cash => 'Espèces chez un partenaire';
+
+  @override
+  String get sub_method_cash_desc => 'Points partenaires sélectionnés';
+
+  @override
+  String get sub_payment_ref_label => 'RÉFÉRENCE DE PAIEMENT';
+
+  @override
+  String get sub_payment_ref_help =>
+      'Veuillez inclure cette référence lors de votre virement afin que nous puissions le confirmer rapidement.';
+
+  @override
+  String get sub_upload_receipt => 'Téléverser le reçu';
+
+  @override
+  String get sub_upload_title => 'Téléverser le reçu de paiement';
+
+  @override
+  String get sub_upload_formats => 'JPG, PNG ou PDF';
+
+  @override
+  String get sub_waiting_title => 'En attente de confirmation';
+
+  @override
+  String get sub_waiting_body =>
+      'La plupart des paiements sont vérifiés sous un jour ouvrable.';
+
+  @override
+  String get sub_submit_button => 'Envoyer la demande';
+
+  @override
+  String get requests_title => 'Demandes';
+
+  @override
+  String get requests_tab_received => 'Reçues';
+
+  @override
+  String get requests_tab_sent => 'Envoyées';
+
+  @override
+  String get requests_caught_up => 'Vous êtes à jour';
+
+  @override
+  String requests_item_title(String type, String animalName) {
+    return 'Demande ($type) - $animalName';
+  }
+
+  @override
+  String get adopt_req_title => 'Envoyer une demande';
+
+  @override
+  String get adopt_req_sent => 'Demande envoyée';
+
+  @override
+  String get adopt_req_adopt => 'Adopter';
+
+  @override
+  String get adopt_req_foster => 'Famille d\'accueil';
+
+  @override
+  String get adopt_req_housing_label => 'Votre logement';
+
+  @override
+  String get adopt_req_housing_apartment => 'Appartement';
+
+  @override
+  String get adopt_req_housing_house => 'Maison avec jardin';
+
+  @override
+  String get adopt_req_housing_shared => 'Logement partagé';
+
+  @override
+  String get adopt_req_housing_other => 'Autre';
+
+  @override
+  String get adopt_req_pets_label => 'Avez-vous d\'autres animaux ?';
+
+  @override
+  String get adopt_req_pets_none => 'Aucun autre animal';
+
+  @override
+  String get adopt_req_pets_cats => 'Oui, des chats';
+
+  @override
+  String get adopt_req_pets_dogs => 'Oui, des chiens';
+
+  @override
+  String get adopt_req_pets_other => 'Oui, d\'autres animaux';
+
+  @override
+  String get adopt_req_exp_label => 'Expérience avec les animaux';
+
+  @override
+  String get adopt_req_exp_first => 'Première adoption';
+
+  @override
+  String get adopt_req_exp_some => 'Un peu d\'expérience';
+
+  @override
+  String get adopt_req_exp_experienced => 'Propriétaire expérimenté';
+
+  @override
+  String get adopt_req_message_label => 'Message au refuge';
+
+  @override
+  String adopt_req_message_hint(String name) {
+    return 'Expliquez pourquoi $name serait heureux avec vous...';
+  }
+
+  @override
+  String get adopt_req_note_title => 'Un message attentionné aide beaucoup.';
+
+  @override
+  String get adopt_req_note_body =>
+      'Partagez votre quotidien, votre foyer et le cadre de vie que vous pouvez offrir.';
+
+  @override
+  String get adopt_req_submit => 'Envoyer la demande';
 }

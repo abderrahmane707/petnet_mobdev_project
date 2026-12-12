@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:petnet_mobdev_project/features/animals/data/dummy_animals.dart';
@@ -11,6 +10,7 @@ import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'package:petnet_mobdev_project/features/requests/presentation/widgets/request_card.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/screens/animal_details_screen.dart';
 import 'package:petnet_mobdev_project/features/plans/presentation/screens/choose_plan_screen.dart';
 import 'package:petnet_mobdev_project/features/plans/presentation/screens/free_plan_limit_sheet.dart';
@@ -73,6 +73,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final animals = kAnimals.take(4).toList();
     final requests = context.watch<RequestsCubit>().state.received;
     final pending = requests.where(_isPending).toList();
@@ -102,7 +103,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Welcome back,', style: theme.textTheme.bodySmall),
+                      Text(l10n.dashboard_welcome_back,
+                          style: theme.textTheme.bodySmall),
                       Text('Refuge El Rifq',
                           style: theme.textTheme.headlineSmall),
                     ],
@@ -122,17 +124,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
             const SizedBox(height: 16),
 
             // Plan card
-            widget.plus ? _plusCard(theme) : _freeCard(theme),
+            widget.plus ? _plusCard(theme, l10n) : _freeCard(theme, l10n),
             const SizedBox(height: 12),
 
             // Counters
             Row(
               children: [
-                Expanded(child: _stat(theme, Icons.pets, '12', 'Active listings')),
-                const SizedBox(width: 12),
                 Expanded(
                   child: _stat(
-                      theme, Icons.favorite_border, '8', 'Placed this month'),
+                      theme, Icons.pets, '12', l10n.dashboard_active_listings),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _stat(theme, Icons.favorite_border, '8',
+                      l10n.dashboard_placed_month),
                 ),
               ],
             ),
@@ -142,12 +147,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Row(
               children: [
                 Expanded(
-                  child: Text('Incoming requests',
+                  child: Text(l10n.dashboard_incoming_requests,
                       style: theme.textTheme.titleLarge),
                 ),
                 TextButton(
                   onPressed: _openRequests,
-                  child: const Text('See all'),
+                  child: Text(l10n.dashboard_see_all),
                 ),
               ],
             ),
@@ -155,7 +160,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 child: Center(
-                  child: Text("You're all caught up",
+                  child: Text(l10n.dashboard_caught_up,
                       style: theme.textTheme.bodySmall),
                 ),
               )
@@ -171,7 +176,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Row(
               children: [
                 Expanded(
-                  child: Text('Active listings',
+                  child: Text(l10n.dashboard_active_listings,
                       style: theme.textTheme.titleLarge),
                 ),
                 TextButton.icon(
@@ -179,7 +184,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   icon: widget.plus
                       ? const SizedBox.shrink()
                       : const Icon(Icons.lock_outline, size: 14),
-                  label: const Text('Post an animal'),
+                  label: Text(l10n.dashboard_post_animal),
                 ),
               ],
             ),
@@ -212,7 +217,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   // ---------- plan cards ----------
 
-  Widget _freeCard(ThemeData theme) {
+  Widget _freeCard(ThemeData theme, AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
@@ -223,14 +228,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('FREE PLAN',
+          Text(l10n.dashboard_free_plan_badge,
               style: theme.textTheme.labelSmall?.copyWith(
                 color: _orange,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 1,
               )),
           const SizedBox(height: 6),
-          Text('2 of 2 free animals used',
+          Text(l10n.dashboard_free_plan_usage,
               style: theme.textTheme.titleLarge?.copyWith(color: Colors.white)),
           const SizedBox(height: 10),
           const LinearProgressIndicator(
@@ -251,7 +256,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('Subscribe for 3 or more animals',
+                  Text(l10n.dashboard_subscribe_cta,
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.w700,
@@ -267,7 +272,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _plusCard(ThemeData theme) {
+  Widget _plusCard(ThemeData theme, AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
@@ -281,7 +286,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           Row(
             children: [
               Expanded(
-                child: Text('COMMUNITY PLUS',
+                child: Text(l10n.dashboard_plus_badge,
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: _orange,
                       fontWeight: FontWeight.w700,
@@ -300,7 +305,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   children: [
                     const Icon(Icons.check, size: 12, color: Colors.white),
                     const SizedBox(width: 4),
-                    Text('Active',
+                    Text(l10n.dashboard_active_badge,
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.w700,
@@ -311,15 +316,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ],
           ),
           const SizedBox(height: 6),
-          Text('Community Plus \u2014 Active',
+          Text(l10n.dashboard_plus_title,
               style: theme.textTheme.titleLarge?.copyWith(color: Colors.white)),
           const SizedBox(height: 2),
-          Text('Unlimited animals \u00b7 Renews 12 June 2025',
+          Text(l10n.dashboard_plus_subtitle,
               style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70)),
           const SizedBox(height: 10),
           GestureDetector(
             onTap: _openPlans,
-            child: Text('Manage subscription \u203a',
+            child: Text(l10n.dashboard_manage_sub,
                 style: theme.textTheme.labelMedium?.copyWith(
                   color: _orange,
                   fontWeight: FontWeight.w700,

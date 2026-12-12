@@ -8,6 +8,7 @@ import 'package:petnet_mobdev_project/core/widgets/coming_soon.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_confirmation_dialog.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'help_screen.dart';
 import 'package:petnet_mobdev_project/features/auth/logic/auth_cubit.dart';
 import 'package:petnet_mobdev_project/features/auth/presentation/screens/welcome_screen.dart';
@@ -38,6 +39,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _pickLanguage() {
     final cubit = context.read<SettingsCubit>();
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context)!;
     showModalBottomSheet(
       context: context,
       showDragHandle: false,
@@ -61,7 +63,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                'Choose your language',
+                l10n.settings_choose_language,
                 style: Theme.of(sheetContext).textTheme.titleLarge,
               ),
               const SizedBox(height: 8),
@@ -79,7 +81,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       MySnackBar.showOn(
                         messenger,
                         result.message.isEmpty
-                            ? 'Could not change the language'
+                            ? l10n.settings_language_error
                             : result.message,
                         isError: true,
                       );
@@ -173,6 +175,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final SettingsState settings = context.watch<SettingsCubit>().state;
 
     return Scaffold(
@@ -186,14 +189,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
           children: [
-            Center(child: Text('Settings', style: theme.textTheme.titleLarge)),
+            Center(
+              child: Text(l10n.settings_title, style: theme.textTheme.titleLarge),
+            ),
             const SizedBox(height: 16),
 
-            _card(theme, 'PREFERENCES', [
+            _card(theme, l10n.settings_section_preferences, [
               _tile(
                 theme,
                 Icons.chat_bubble_outline,
-                'Language',
+                l10n.settings_language,
                 value: _languageNames[settings.language] ?? 'English',
                 onTap: _pickLanguage,
               ),
@@ -201,52 +206,52 @@ class _SettingsScreenState extends State<SettingsScreen> {
               _tile(
                 theme,
                 Icons.notifications_none,
-                'Notifications',
+                l10n.settings_notifications,
                 onTap: () => _open(const NotificationsScreen()),
               ),
               const Divider(height: 1),
               _switchRow(
                 theme,
-                'Push notifications',
+                l10n.settings_push,
                 settings.push,
                 (v) => context.read<SettingsCubit>().setPush(v),
               ),
               _switchRow(
                 theme,
-                'Message previews',
+                l10n.settings_previews,
                 settings.previews,
                 (v) => context.read<SettingsCubit>().setPreviews(v),
               ),
             ]),
 
-            _card(theme, 'SUPPORT & LEGAL', [
+            _card(theme, l10n.settings_section_support, [
               _tile(
                 theme,
                 Icons.lock_outline,
-                'Privacy',
+                l10n.settings_privacy,
                 onTap: () => _open(const HelpScreen(topic: HelpTopic.privacy)),
               ),
               const Divider(height: 1),
               _tile(
                 theme,
                 Icons.chat_bubble_outline,
-                'Help center',
+                l10n.settings_help,
                 onTap: () => _open(const HelpScreen(topic: HelpTopic.help)),
               ),
               const Divider(height: 1),
               _tile(
                 theme,
                 Icons.pets,
-                'About PetNet',
+                l10n.settings_about,
                 onTap: () => _open(const HelpScreen(topic: HelpTopic.about)),
               ),
             ]),
 
-            _card(theme, 'ACCOUNT', [
+            _card(theme, l10n.settings_section_account, [
               _tile(
                 theme,
                 Icons.person_outline,
-                'Log out',
+                l10n.settings_logout,
                 onTap: () async {
                   final authCubit = context.read<AuthCubit>();
                   final navigator = Navigator.of(context);
@@ -254,9 +259,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   await MyConfirmationDialog.show(
                     context,
                     dialogType: 'danger',
-                    title: 'Log out',
-                    message: 'Are you sure you want to log out?',
-                    confirmLabel: 'Log out',
+                    title: l10n.settings_logout,
+                    message: l10n.settings_logout_confirm_msg,
+                    confirmLabel: l10n.settings_logout,
                     onConfirm: () async {
                       final result = await authCubit.signOut();
                       signedOut = result.state;
@@ -274,8 +279,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
               Align(
                 alignment: Alignment.centerLeft,
                 child: TextButton(
-                  onPressed: () => comingSoon(context, 'Delete account'),
-                  child: const Text('Delete account'),
+                  onPressed: () =>
+                      comingSoon(context, l10n.settings_delete_account),
+                  child: Text(l10n.settings_delete_account),
                 ),
               ),
             ]),

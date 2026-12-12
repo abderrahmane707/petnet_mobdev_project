@@ -8,6 +8,7 @@ import 'package:petnet_mobdev_project/core/widgets/custom_text_field.dart';
 import 'package:petnet_mobdev_project/core/widgets/coming_soon.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_progress_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'package:petnet_mobdev_project/features/profile/data/models/user_model.dart';
 import 'package:petnet_mobdev_project/features/profile/data/profile_validators.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/profile_cubit.dart';
@@ -66,9 +67,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Future<ReturnResult> _save() async {
     final cubit = context.read<ProfileCubit>();
     final navigator = Navigator.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     final base = cubit.state.user;
-    if (base.id.isEmpty) return const ReturnResult.fail('No user found');
+    if (base.id.isEmpty) {
+      return ReturnResult.fail(l10n.edit_profile_no_user);
+    }
 
     final updated = base.copyWith(
       name: nameController.text.trim(),
@@ -109,6 +113,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return BlocListener<ProfileCubit, ProfileState>(
       // The cubit may still be loading when the screen opens: fill once ready.
@@ -131,7 +136,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             ),
           ),
           title: Text(
-            'Edit profile',
+            l10n.edit_profile_title,
             style: theme.textTheme.titleLarge?.copyWith(color: _brown),
           ),
           centerTitle: true,
@@ -167,7 +172,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       bottom: 0,
                       right: 0,
                       child: GestureDetector(
-                        onTap: () => comingSoon(context, 'Change photo'),
+                        onTap: () =>
+                            comingSoon(context, l10n.edit_profile_change_photo),
                         child: Container(
                           width: 28,
                           height: 28,
@@ -189,47 +195,48 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               ),
               const SizedBox(height: 20),
               CustomTextField(
-                label: 'Full name',
-                hint: 'Enter your name',
+                label: l10n.edit_profile_name_label,
+                hint: l10n.edit_profile_name_hint,
                 controller: nameController,
               ),
               const SizedBox(height: 14),
               CustomTextField(
-                label: 'Email',
-                hint: 'Enter your email',
+                label: l10n.edit_profile_email_label,
+                hint: l10n.edit_profile_email_hint,
                 prefixIcon: Icons.mail_outline,
                 controller: emailController,
               ),
               const SizedBox(height: 14),
               CustomTextField(
-                label: 'Phone number',
-                hint: 'Enter your phone',
+                label: l10n.edit_profile_phone_label,
+                hint: l10n.edit_profile_phone_hint,
                 prefixIcon: Icons.phone_outlined,
                 controller: phoneController,
               ),
               const SizedBox(height: 14),
               CustomTextField(
-                label: 'Location',
-                hint: 'Enter your location',
+                label: l10n.edit_profile_location_label,
+                hint: l10n.edit_profile_location_hint,
                 prefixIcon: Icons.location_on_outlined,
                 controller: locationController,
               ),
               const SizedBox(height: 22),
-              _sectionDivider(theme, 'Organisation details'),
+              _sectionDivider(theme, l10n.edit_profile_org_section),
               const SizedBox(height: 14),
               CustomTextField(
-                label: 'Organisation name',
-                hint: 'Enter organisation name',
+                label: l10n.edit_profile_org_name_label,
+                hint: l10n.edit_profile_org_name_hint,
                 controller: organisationController,
               ),
               const SizedBox(height: 14),
-              Text('Description', style: theme.textTheme.titleSmall),
+              Text(l10n.edit_profile_desc_label,
+                  style: theme.textTheme.titleSmall),
               const SizedBox(height: 8),
               TextField(
                 controller: aboutController,
                 maxLines: 4,
                 decoration: InputDecoration(
-                  hintText: 'Tell us about your organisation',
+                  hintText: l10n.edit_profile_desc_hint,
                   hintStyle: theme.textTheme.bodyMedium
                       ?.copyWith(color: AppColors.textHint),
                   filled: true,
@@ -250,10 +257,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 ),
               ),
               const SizedBox(height: 22),
-              MyProgressButton(label: 'Save changes', onPressed: _save),
+              MyProgressButton(
+                label: l10n.edit_profile_save,
+                onPressed: _save,
+              ),
               const SizedBox(height: 12),
               CustomButton(
-                label: 'Cancel',
+                label: l10n.edit_profile_cancel,
                 kind: ButtonKind.secondary,
                 onPressed: () => Navigator.pop(context),
               ),

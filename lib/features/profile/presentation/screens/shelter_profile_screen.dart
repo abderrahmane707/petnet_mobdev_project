@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -7,6 +6,7 @@ import 'package:petnet_mobdev_project/core/widgets/custom_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 
 import 'package:petnet_mobdev_project/features/profile/logic/profile_cubit.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/profile_state.dart';
@@ -48,6 +48,7 @@ class _ShelterProfileScreenState extends State<ShelterProfileScreen> {
 
   // Open the existing animal details screen.
   Future<void> _openAnimalDetails(MyAnimalItem item) async {
+    final l10n = AppLocalizations.of(context)!;
     final animal =
         await context.read<AnimalsCubit>().getAnimalById(item.id);
 
@@ -55,8 +56,8 @@ class _ShelterProfileScreenState extends State<ShelterProfileScreen> {
 
     if (animal == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not load animal details.'),
+        SnackBar(
+          content: Text(l10n.profile_animal_details_error),
         ),
       );
       return;
@@ -73,6 +74,7 @@ class _ShelterProfileScreenState extends State<ShelterProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
       backgroundColor: _bg,
@@ -83,7 +85,7 @@ class _ShelterProfileScreenState extends State<ShelterProfileScreen> {
         elevation: 0,
         scrolledUnderElevation: 0,
         title: Text(
-          'My profile',
+          l10n.profile_title,
           style: theme.textTheme.titleLarge?.copyWith(
             color: _brown,
           ),
@@ -128,7 +130,7 @@ class _ShelterProfileScreenState extends State<ShelterProfileScreen> {
                   children: [
                     Text(
                       profile.message.isEmpty
-                          ? 'Could not load profile'
+                          ? l10n.profile_load_error
                           : profile.message,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyMedium,
@@ -137,7 +139,7 @@ class _ShelterProfileScreenState extends State<ShelterProfileScreen> {
                     TextButton(
                       onPressed: () =>
                           context.read<ProfileCubit>().load(),
-                      child: const Text('Retry'),
+                      child: Text(l10n.profile_retry),
                     ),
                   ],
                 ),
@@ -152,7 +154,7 @@ class _ShelterProfileScreenState extends State<ShelterProfileScreen> {
 
           final aboutText = user.about.trim().isNotEmpty
               ? user.about
-              : 'No description added yet.';
+              : l10n.profile_no_description;
 
           return SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
@@ -216,7 +218,7 @@ class _ShelterProfileScreenState extends State<ShelterProfileScreen> {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              'Verified shelter',
+                              l10n.profile_role_shelter,
                               style: theme.textTheme.labelSmall?.copyWith(
                                 color: AppColors.green,
                                 fontWeight: FontWeight.w600,
@@ -248,7 +250,7 @@ class _ShelterProfileScreenState extends State<ShelterProfileScreen> {
                       const SizedBox(height: 14),
 
                       CustomButton(
-                        label: 'Contact shelter',
+                        label: l10n.profile_contact_shelter,
                         onPressed: () => Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -260,7 +262,7 @@ class _ShelterProfileScreenState extends State<ShelterProfileScreen> {
                       const SizedBox(height: 10),
 
                       CustomButton(
-                        label: 'Edit profile',
+                        label: l10n.profile_edit_button,
                         kind: ButtonKind.secondary,
                         onPressed: () {
                           Navigator.push(
@@ -288,15 +290,15 @@ class _ShelterProfileScreenState extends State<ShelterProfileScreen> {
                   child: Row(
                     children: [
                       Expanded(
-                        child: _counter(context, '12', 'Animals'),
+                        child: _counter(context, '12', l10n.profile_stat_animals),
                       ),
                       _divider(),
                       Expanded(
-                        child: _counter(context, '8', 'Adopted'),
+                        child: _counter(context, '8', l10n.profile_stat_adopted),
                       ),
                       _divider(),
                       Expanded(
-                        child: _counter(context, '4', 'Available'),
+                        child: _counter(context, '4', l10n.profile_stat_available),
                       ),
                     ],
                   ),
@@ -317,7 +319,7 @@ class _ShelterProfileScreenState extends State<ShelterProfileScreen> {
                     Icons.home_outlined,
                     color: AppColors.primary,
                   ),
-                  title: const Text('Shelter dashboard'),
+                  title: Text(l10n.profile_shelter_dashboard),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.push(
                     context,
@@ -331,7 +333,7 @@ class _ShelterProfileScreenState extends State<ShelterProfileScreen> {
 
                 // About us
                 Text(
-                  'About us',
+                  l10n.profile_about_us,
                   style: theme.textTheme.titleLarge,
                 ),
 

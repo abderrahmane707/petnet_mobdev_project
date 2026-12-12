@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_button.dart';
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'choose_plan_screen.dart';
 
 /// Page 26 - Free plan limit reached (bottom sheet)
@@ -16,6 +17,7 @@ void showFreePlanLimitSheet(BuildContext screenContext) {
     ),
     builder: (sheetContext) {
       final theme = Theme.of(sheetContext);
+      final l10n = AppLocalizations.of(sheetContext)!;
       return SafeArea(
         top: false,
         child: SingleChildScrollView(
@@ -39,11 +41,11 @@ void showFreePlanLimitSheet(BuildContext screenContext) {
                     const Icon(Icons.pets, size: 60, color: AppColors.primary),
               ),
               const SizedBox(height: 10),
-              Text('Free plan limit reached',
+              Text(l10n.limit_sheet_title,
                   style: theme.textTheme.titleLarge),
               const SizedBox(height: 6),
               Text(
-                'Subscribe to post 3 or more animals and manage all requests.',
+                l10n.limit_sheet_body,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall,
               ),
@@ -51,10 +53,10 @@ void showFreePlanLimitSheet(BuildContext screenContext) {
               Text('500 DZD',
                   style: theme.textTheme.headlineSmall
                       ?.copyWith(color: AppColors.primary)),
-              Text('per month', style: theme.textTheme.bodySmall),
+              Text(l10n.limit_sheet_per_month, style: theme.textTheme.bodySmall),
               const SizedBox(height: 16),
               CustomButton(
-                label: 'See plans',
+                label: l10n.limit_sheet_see_plans,
                 onPressed: () {
                   Navigator.pop(sheetContext);
                   Navigator.push(
@@ -66,7 +68,7 @@ void showFreePlanLimitSheet(BuildContext screenContext) {
               ),
               TextButton(
                 onPressed: () => Navigator.pop(sheetContext),
-                child: const Text('Not now'),
+                child: Text(l10n.limit_sheet_not_now),
               ),
             ],
           ),

@@ -9,6 +9,7 @@ import 'package:petnet_mobdev_project/core/services/image_storage_service.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_confirmation_dialog.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/status_badge.dart';
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 
 import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/screens/post_animal_screen.dart';
@@ -63,6 +64,7 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
       backgroundColor: _bg,
@@ -72,7 +74,7 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
         elevation: 0,
         scrolledUnderElevation: 0,
         title: Text(
-          'My profile',
+          l10n.profile_title,
           style: theme.textTheme.titleLarge?.copyWith(color: _brown),
         ),
         centerTitle: true,
@@ -133,7 +135,7 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
-                          'Animal owner',
+                          l10n.profile_role_owner,
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: _brown,
                             fontWeight: FontWeight.w600,
@@ -154,7 +156,7 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
                         ),
                       const SizedBox(height: 14),
                       CustomButton(
-                        label: 'Edit profile',
+                        label: l10n.profile_edit_button,
                         kind: ButtonKind.secondary,
                         onPressed: () {
                           Navigator.push(
@@ -181,6 +183,12 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
                 final remaining = (limit - count).clamp(0, limit);
                 final firstLoad = state.status == MyAnimalsStatus.loading &&
                     state.items.isEmpty;
+
+                final limitSubtitle = remaining == 0
+                    ? l10n.profile_limit_reached(limit)
+                    : remaining == 1
+                        ? l10n.profile_remaining_one
+                        : l10n.profile_remaining_many(remaining);
 
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -213,9 +221,9 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('My animals',
+                                    Text(l10n.profile_my_animals_title,
                                         style: theme.textTheme.titleMedium),
-                                    Text('Animals posted',
+                                    Text(l10n.profile_animals_posted,
                                         style: theme.textTheme.bodySmall),
                                   ],
                                 ),
@@ -237,10 +245,7 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            remaining == 0
-                                ? 'You reached the limit of $limit animals'
-                                : 'You can post $remaining more '
-                                    '${remaining == 1 ? 'animal' : 'animals'}',
+                            limitSubtitle,
                             style: theme.textTheme.bodySmall,
                           ),
                         ],
@@ -258,7 +263,7 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
                           Expanded(
                             child: Text(
                               state.message.isEmpty
-                                  ? 'Could not load your animals'
+                                  ? l10n.profile_my_animals_error
                                   : state.message,
                               style: const TextStyle(color: Colors.red),
                             ),
@@ -266,18 +271,18 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
                           TextButton(
                             onPressed: () =>
                                 context.read<MyAnimalsCubit>().load(),
-                            child: const Text('Retry'),
+                            child: Text(l10n.profile_retry),
                           ),
                         ],
                       )
                     else if (state.items.isEmpty)
                       Text(
-                        'You have not posted any animal yet.',
+                        l10n.profile_my_animals_empty,
                         style: theme.textTheme.bodySmall,
                       )
                     else
                       for (final item in state.items) ...[
-                        _animalRow(context, item),
+                        _animalRow(context, l10n, item),
                         const SizedBox(height: 10),
                       ],
                   ],
@@ -288,7 +293,7 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
             const SizedBox(height: 12),
 
             CustomButton(
-              label: 'Post an animal',
+              label: l10n.profile_post_animal,
               onPressed: () {
                 Navigator.push(
                   context,
@@ -302,7 +307,7 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
             const SizedBox(height: 12),
 
             CustomButton(
-              label: 'Edit my profile',
+              label: l10n.profile_edit_my_button,
               kind: ButtonKind.secondary,
               onPressed: () {
                 Navigator.push(
@@ -325,7 +330,8 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
     );
   }
 
-  void _confirmDelete(BuildContext context, MyAnimalItem item) {
+  void _confirmDelete(
+      BuildContext context, AppLocalizations l10n, MyAnimalItem item) {
     final myAnimals = context.read<MyAnimalsCubit>();
     final animals = context.read<AnimalsCubit>();
     final saved = context.read<SavedCubit>();
@@ -333,10 +339,9 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
     MyConfirmationDialog.show(
       context,
       dialogType: 'delete',
-      title: 'Delete ${item.name}?',
-      message: 'This listing will be removed for everyone. '
-          'This cannot be undone.',
-      confirmLabel: 'Delete',
+      title: l10n.profile_delete_title(item.name),
+      message: l10n.profile_delete_message,
+      confirmLabel: l10n.profile_delete_confirm,
       onConfirm: () async {
         final result = await myAnimals.remove(item.id);
         if (result.state) {
@@ -348,7 +353,8 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
     );
   }
 
-  Widget _animalRow(BuildContext context, MyAnimalItem item) {
+  Widget _animalRow(
+      BuildContext context, AppLocalizations l10n, MyAnimalItem item) {
     final theme = Theme.of(context);
 
     final fallback = Container(
@@ -395,7 +401,7 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
             ),
           ),
           GestureDetector(
-            onTap: () => _confirmDelete(context, item),
+            onTap: () => _confirmDelete(context, l10n, item),
             child: Container(
               width: 36,
               height: 36,

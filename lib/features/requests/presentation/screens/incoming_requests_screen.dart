@@ -1,9 +1,9 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'package:petnet_mobdev_project/features/auth/logic/auth_cubit.dart';
 import 'package:petnet_mobdev_project/features/requests/data/models/request_item.dart';
 import 'package:petnet_mobdev_project/features/requests/logic/requests_cubit.dart';
@@ -51,6 +51,7 @@ class _IncomingRequestsScreenState extends State<IncomingRequestsScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
       bottomNavigationBar: PetNetBottomNavBar(
@@ -63,7 +64,7 @@ class _IncomingRequestsScreenState extends State<IncomingRequestsScreen> {
         child: Column(
           children: [
             const SizedBox(height: 12),
-            Text('Requests', style: theme.textTheme.titleLarge),
+            Text(l10n.requests_title, style: theme.textTheme.titleLarge),
             const SizedBox(height: 14),
             if (!_isAdopter) ...[
               Padding(
@@ -76,8 +77,11 @@ class _IncomingRequestsScreenState extends State<IncomingRequestsScreen> {
                   ),
                   child: Row(
                     children: [
-                      Expanded(child: _segment(theme, 'Received', 0)),
-                      Expanded(child: _segment(theme, 'Sent', 1)),
+                      Expanded(
+                          child: _segment(
+                              theme, l10n.requests_tab_received, 0)),
+                      Expanded(
+                          child: _segment(theme, l10n.requests_tab_sent, 1)),
                     ],
                   ),
                 ),
@@ -88,8 +92,8 @@ class _IncomingRequestsScreenState extends State<IncomingRequestsScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
                 children: (_isAdopter || _tab == 1)
-                    ? _sent(theme)
-                    : _received(theme),
+                    ? _sent(theme, l10n)
+                    : _received(theme, l10n),
               ),
             ),
           ],
@@ -98,7 +102,7 @@ class _IncomingRequestsScreenState extends State<IncomingRequestsScreen> {
     );
   }
 
-  List<Widget> _received(ThemeData theme) {
+  List<Widget> _received(ThemeData theme, AppLocalizations l10n) {
     return [
       for (final r in _inbox) ...[
         RequestCard(
@@ -115,14 +119,14 @@ class _IncomingRequestsScreenState extends State<IncomingRequestsScreen> {
           children: [
             const Icon(Icons.pets, size: 14, color: AppColors.brown),
             const SizedBox(width: 6),
-            Text("You're all caught up", style: theme.textTheme.bodySmall),
+            Text(l10n.requests_caught_up, style: theme.textTheme.bodySmall),
           ],
         ),
       ),
     ];
   }
 
-  List<Widget> _sent(ThemeData theme) {
+  List<Widget> _sent(ThemeData theme, AppLocalizations l10n) {
     return [
       for (final r in _outbox) ...[
         Container(
@@ -138,7 +142,7 @@ class _IncomingRequestsScreenState extends State<IncomingRequestsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('${r.type} request - ${r.animalName}',
+                    Text(l10n.requests_item_title(r.type, r.animalName),
                         style: theme.textTheme.titleSmall),
                     const SizedBox(height: 2),
                     Text('${r.requesterName} \u00b7 ${r.date}',

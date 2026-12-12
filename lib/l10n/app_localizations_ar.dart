@@ -449,4 +449,654 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get directory_verified => 'موثّق';
+
+  @override
+  String get profile_title => 'ملفي الشخصي';
+
+  @override
+  String get profile_load_error => 'تعذّر تحميل الملف الشخصي';
+
+  @override
+  String get profile_retry => 'إعادة المحاولة';
+
+  @override
+  String get profile_try_again => 'حاول مجدداً';
+
+  @override
+  String get profile_edit_button => 'تعديل الملف الشخصي';
+
+  @override
+  String get profile_edit_my_button => 'تعديل ملفي الشخصي';
+
+  @override
+  String get profile_role_adopter => 'محبّ للحيوانات';
+
+  @override
+  String get profile_role_owner => 'مالك حيوان';
+
+  @override
+  String get profile_role_shelter => 'ملجأ موثّق';
+
+  @override
+  String get profile_tab_saved => 'الحيوانات المحفوظة';
+
+  @override
+  String get profile_tab_requests => 'طلباتي';
+
+  @override
+  String get profile_recent_requests => 'الطلبات الأخيرة';
+
+  @override
+  String get profile_saved_empty_title => 'لا توجد حيوانات محفوظة بعد';
+
+  @override
+  String get profile_saved_empty_subtitle => 'اضغط على القلب لحفظ الحيوان هنا.';
+
+  @override
+  String get profile_my_animals_title => 'حيواناتي';
+
+  @override
+  String get profile_animals_posted => 'الحيوانات المنشورة';
+
+  @override
+  String profile_limit_reached(int limit) {
+    return 'لقد وصلت إلى الحد الأقصى وهو $limit حيوانات';
+  }
+
+  @override
+  String get profile_remaining_one => 'يمكنك نشر حيوان واحد إضافي';
+
+  @override
+  String profile_remaining_many(int count) {
+    return 'يمكنك نشر $count حيوانات إضافية';
+  }
+
+  @override
+  String get profile_my_animals_error => 'تعذّر تحميل حيواناتك';
+
+  @override
+  String get profile_my_animals_empty => 'لم تقم بنشر أي حيوان بعد.';
+
+  @override
+  String get profile_post_animal => 'نشر حيوان';
+
+  @override
+  String profile_delete_title(String name) {
+    return 'حذف $name؟';
+  }
+
+  @override
+  String get profile_delete_message =>
+      'سيتم إزالة هذا الإعلان للجميع. لا يمكن التراجع عن هذا الإجراء.';
+
+  @override
+  String get profile_delete_confirm => 'حذف';
+
+  @override
+  String get profile_animal_details_error => 'تعذّر تحميل تفاصيل الحيوان.';
+
+  @override
+  String get profile_no_description => 'لم يُضف وصف بعد.';
+
+  @override
+  String get profile_contact_shelter => 'تواصل مع الملجأ';
+
+  @override
+  String get profile_stat_animals => 'حيوانات';
+
+  @override
+  String get profile_stat_adopted => 'تم تبنّيها';
+
+  @override
+  String get profile_stat_available => 'متاحة';
+
+  @override
+  String get profile_shelter_dashboard => 'لوحة تحكم الملجأ';
+
+  @override
+  String get profile_about_us => 'من نحن';
+
+  @override
+  String get edit_profile_title => 'تعديل الملف الشخصي';
+
+  @override
+  String get edit_profile_no_user => 'لم يتم العثور على مستخدم';
+
+  @override
+  String get edit_profile_change_photo => 'تغيير الصورة';
+
+  @override
+  String get edit_profile_name_label => 'الاسم الكامل';
+
+  @override
+  String get edit_profile_name_hint => 'أدخل اسمك';
+
+  @override
+  String get edit_profile_email_label => 'البريد الإلكتروني';
+
+  @override
+  String get edit_profile_email_hint => 'أدخل بريدك الإلكتروني';
+
+  @override
+  String get edit_profile_phone_label => 'رقم الهاتف';
+
+  @override
+  String get edit_profile_phone_hint => 'أدخل رقم هاتفك';
+
+  @override
+  String get edit_profile_location_label => 'الموقع';
+
+  @override
+  String get edit_profile_location_hint => 'أدخل موقعك';
+
+  @override
+  String get edit_profile_org_section => 'تفاصيل المؤسسة';
+
+  @override
+  String get edit_profile_org_name_label => 'اسم المؤسسة';
+
+  @override
+  String get edit_profile_org_name_hint => 'أدخل اسم المؤسسة';
+
+  @override
+  String get edit_profile_desc_label => 'الوصف';
+
+  @override
+  String get edit_profile_desc_hint => 'أخبرنا عن مؤسستك';
+
+  @override
+  String get edit_profile_save => 'حفظ التغييرات';
+
+  @override
+  String get edit_profile_cancel => 'إلغاء';
+
+  @override
+  String get settings_title => 'الإعدادات';
+
+  @override
+  String get settings_choose_language => 'اختر لغتك';
+
+  @override
+  String get settings_language_error => 'تعذّر تغيير اللغة';
+
+  @override
+  String get settings_section_preferences => 'التفضيلات';
+
+  @override
+  String get settings_language => 'اللغة';
+
+  @override
+  String get settings_notifications => 'الإشعارات';
+
+  @override
+  String get settings_push => 'الإشعارات الفورية';
+
+  @override
+  String get settings_previews => 'معاينة الرسائل';
+
+  @override
+  String get settings_section_support => 'الدعم والشؤون القانونية';
+
+  @override
+  String get settings_privacy => 'الخصوصية';
+
+  @override
+  String get settings_help => 'مركز المساعدة';
+
+  @override
+  String get settings_about => 'حول PetNet';
+
+  @override
+  String get settings_section_account => 'الحساب';
+
+  @override
+  String get settings_logout => 'تسجيل الخروج';
+
+  @override
+  String get settings_logout_confirm_msg =>
+      'هل أنت متأكد من رغبتك في تسجيل الخروج؟';
+
+  @override
+  String get settings_delete_account => 'حذف الحساب';
+
+  @override
+  String get help_title_help => 'مركز المساعدة';
+
+  @override
+  String get help_title_privacy => 'الخصوصية';
+
+  @override
+  String get help_title_about => 'حول PetNet';
+
+  @override
+  String get help_faq_heading => 'الأسئلة الشائعة';
+
+  @override
+  String get help_faq1_q => 'كيف تتم عملية التبني؟';
+
+  @override
+  String get help_faq1_a =>
+      'أرسل طلباً لطيفاً من ملف الحيوان. سيتواصل معك صاحب الإعلان لترتيب لقاء آمن والخطوات التالية.';
+
+  @override
+  String get help_faq2_q => 'هل المؤسسات موثّقة؟';
+
+  @override
+  String get help_faq2_a =>
+      'تتم مراجعة الملاجئ والأطباء البيطريين من قِبل PetNet قبل حصولهم على شارة التوثيق.';
+
+  @override
+  String get help_faq3_q => 'كيف يمكنني الإبلاغ عن إعلان؟';
+
+  @override
+  String get help_privacy_heading => 'الخصوصية ببساطة';
+
+  @override
+  String get help_privacy_card_title => 'ثقتك تهمنا.';
+
+  @override
+  String get help_privacy_card_body =>
+      'نجمع فقط ما يحتاجه PetNet لربط الحيوانات بمنازل آمنة. لا تُباع بيانات الاتصال الخاصة بك أبداً، وتبقى العناوين الدقيقة خاصة حتى تختار مشاركتها.';
+
+  @override
+  String get help_legal_terms => 'شروط الاستخدام';
+
+  @override
+  String get help_legal_policy => 'سياسة الخصوصية الكاملة';
+
+  @override
+  String get help_legal_contact => 'تواصل مع PetNet';
+
+  @override
+  String get help_about_tagline =>
+      'شبكة أكثر رحمة لحيوانات الجزائر ومن يهتمون بها.';
+
+  @override
+  String get help_about_mission_title => 'مهمتنا';
+
+  @override
+  String get help_about_mission_body =>
+      'يربط PetNet الملاجئ والمالكين والمتبنين عبر الجزائر، ليجد كل حيوان منزلاً آمناً ومحباً.';
+
+  @override
+  String get help_about_version => 'الإصدار';
+
+  @override
+  String get post_title => 'نشر حيوان';
+
+  @override
+  String get post_save_draft => 'حفظ المسودة';
+
+  @override
+  String get post_subtitle => 'ساعد العائلة المناسبة على التعرّف عليه.';
+
+  @override
+  String post_quota_used(int used, int limit) {
+    return 'تم استخدام $used من $limit';
+  }
+
+  @override
+  String get post_gallery_error => 'تعذّر فتح معرض الصور';
+
+  @override
+  String get post_fix_fields => 'يرجى تصحيح الحقول المحددة';
+
+  @override
+  String get post_photo_required => 'أضف صورة واحدة على الأقل';
+
+  @override
+  String get post_add_photos => 'إضافة صور';
+
+  @override
+  String post_up_to_photos(int max) {
+    return 'حتى $max صور';
+  }
+
+  @override
+  String get post_name_label => 'اسم الحيوان';
+
+  @override
+  String get post_name_hint => 'مثال: رامي';
+
+  @override
+  String get post_name_required => 'أدخل اسم الحيوان';
+
+  @override
+  String get post_species_label => 'النوع';
+
+  @override
+  String get post_species_cat => 'قط';
+
+  @override
+  String get post_species_dog => 'كلب';
+
+  @override
+  String get post_species_bird => 'طائر';
+
+  @override
+  String get post_species_rabbit => 'أرنب';
+
+  @override
+  String get post_species_other => 'أخرى';
+
+  @override
+  String get post_age_label => 'العمر';
+
+  @override
+  String get post_age_hint => 'مثال: 2 years';
+
+  @override
+  String get post_age_required => 'أدخل العمر';
+
+  @override
+  String get post_age_invalid => 'استخدم صيغة مثل \"2 years\" أو \"8 months\"';
+
+  @override
+  String get post_sex_label => 'الجنس';
+
+  @override
+  String get post_sex_male => 'ذكر';
+
+  @override
+  String get post_sex_female => 'أنثى';
+
+  @override
+  String get post_sex_unknown => 'غير معروف';
+
+  @override
+  String get post_size_label => 'الحجم';
+
+  @override
+  String get post_size_small => 'صغير';
+
+  @override
+  String get post_size_medium => 'متوسط';
+
+  @override
+  String get post_size_large => 'كبير';
+
+  @override
+  String get post_vaccination_label => 'التطعيم';
+
+  @override
+  String get post_vaccination_yes => 'مُطعّم';
+
+  @override
+  String get post_vaccination_no => 'غير مُطعّم';
+
+  @override
+  String get post_vaccination_unknown => 'غير معروف';
+
+  @override
+  String get post_notes_label => 'معلومات إضافية';
+
+  @override
+  String get post_notes_hint => 'صف الحيوان وشخصيته...';
+
+  @override
+  String get post_submit_button => 'نشر الحيوان';
+
+  @override
+  String get post_cancel_button => 'إلغاء';
+
+  @override
+  String get dashboard_welcome_back => 'مرحباً بعودتك،';
+
+  @override
+  String get dashboard_active_listings => 'الإعلانات النشطة';
+
+  @override
+  String get dashboard_placed_month => 'تم تبنّيها هذا الشهر';
+
+  @override
+  String get dashboard_incoming_requests => 'الطلبات الواردة';
+
+  @override
+  String get dashboard_see_all => 'عرض الكل';
+
+  @override
+  String get dashboard_caught_up => 'اطّلعت على جميع الطلبات';
+
+  @override
+  String get dashboard_post_animal => 'نشر حيوان';
+
+  @override
+  String get dashboard_free_plan_badge => 'الباقة المجانية';
+
+  @override
+  String get dashboard_free_plan_usage => 'تم استخدام 2 من 2 حيوانات مجانية';
+
+  @override
+  String get dashboard_subscribe_cta => 'اشترك لنشر 3 حيوانات أو أكثر';
+
+  @override
+  String get dashboard_plus_badge => 'باقة بلس المجتمعية';
+
+  @override
+  String get dashboard_active_badge => 'نشط';
+
+  @override
+  String get dashboard_plus_title => 'Community Plus — نشط';
+
+  @override
+  String get dashboard_plus_subtitle =>
+      'عدد غير محدود من الحيوانات · يتجدد في 12 يونيو 2025';
+
+  @override
+  String get dashboard_manage_sub => 'إدارة الاشتراك ›';
+
+  @override
+  String get plans_title => 'اختر باقتك';
+
+  @override
+  String get plans_subtitle => 'دعم بسيط لأشخاص يقومون بعمل إنساني عظيم.';
+
+  @override
+  String get plans_free_badge => 'مجاني';
+
+  @override
+  String get plans_free_title => 'أساسيات المجتمع';
+
+  @override
+  String get plans_per_month => '/ شهر';
+
+  @override
+  String get plans_free_feat1 => 'حتى 5 إعلانات نشطة';
+
+  @override
+  String get plans_free_feat2 => 'استقبال طلبات التبني';
+
+  @override
+  String get plans_free_feat3 => 'ملف تعريفي مجتمعي';
+
+  @override
+  String get plans_current_plan => 'الباقة الحالية';
+
+  @override
+  String get plans_plus_badge => 'COMMUNITY PLUS';
+
+  @override
+  String get plans_plus_title => 'وصول أوسع، إنقاذ أكثر';
+
+  @override
+  String get plans_plus_feat1 => 'إعلانات نشطة غير محدودة';
+
+  @override
+  String get plans_plus_feat2 => 'أولوية الظهور في البحث';
+
+  @override
+  String get plans_plus_feat3 => 'لوحة تحكم وإحصائيات الملجأ';
+
+  @override
+  String get plans_plus_feat4 => 'تمييز الشريك الموثّق';
+
+  @override
+  String get plans_choose_plus => 'اختر Community Plus';
+
+  @override
+  String get plans_most_loved => 'الأكثر طلباً';
+
+  @override
+  String get limit_sheet_title => 'تم الوصول إلى حد الباقة المجانية';
+
+  @override
+  String get limit_sheet_body =>
+      'اشترك لنشر 3 حيوانات أو أكثر وإدارة جميع الطلبات.';
+
+  @override
+  String get limit_sheet_per_month => 'شهرياً';
+
+  @override
+  String get limit_sheet_see_plans => 'عرض الباقات';
+
+  @override
+  String get limit_sheet_not_now => 'ليس الآن';
+
+  @override
+  String get sub_title => 'طلب اشتراك';
+
+  @override
+  String get sub_sent_snackbar => 'تم إرسال طلب الاشتراك (تجريبي فقط)';
+
+  @override
+  String get sub_plan_name => 'Community Plus';
+
+  @override
+  String get sub_plan_price => '1,200 دج / شهر';
+
+  @override
+  String get sub_change => 'تغيير';
+
+  @override
+  String get sub_choose_method => 'اختر طريقة الدفع';
+
+  @override
+  String get sub_method_baridimob => 'بريدي موب';
+
+  @override
+  String get sub_method_ccp => 'تحويل بريدي CCP';
+
+  @override
+  String get sub_method_transfer_desc =>
+      'تظهر تفاصيل التحويل في الخطوة التالية';
+
+  @override
+  String get sub_method_cash => 'نقداً لدى شريك';
+
+  @override
+  String get sub_method_cash_desc => 'نقاط الشركاء المعتمدة';
+
+  @override
+  String get sub_payment_ref_label => 'مرجع الدفع';
+
+  @override
+  String get sub_payment_ref_help =>
+      'يرجى إرفاق هذا المرجع مع التحويل حتى نتمكن من تأكيده بسرعة.';
+
+  @override
+  String get sub_upload_receipt => 'رفع إيصال الدفع';
+
+  @override
+  String get sub_upload_title => 'رفع إيصال الدفع';
+
+  @override
+  String get sub_upload_formats => 'JPG أو PNG أو PDF';
+
+  @override
+  String get sub_waiting_title => 'في انتظار التأكيد';
+
+  @override
+  String get sub_waiting_body => 'تُراجع معظم المدفوعات خلال يوم عمل واحد.';
+
+  @override
+  String get sub_submit_button => 'إرسال الطلب';
+
+  @override
+  String get requests_title => 'الطلبات';
+
+  @override
+  String get requests_tab_received => 'الواردة';
+
+  @override
+  String get requests_tab_sent => 'المرسلة';
+
+  @override
+  String get requests_caught_up => 'اطّلعت على جميع الطلبات';
+
+  @override
+  String requests_item_title(String type, String animalName) {
+    return 'طلب $type - $animalName';
+  }
+
+  @override
+  String get adopt_req_title => 'إرسال طلب';
+
+  @override
+  String get adopt_req_sent => 'تم إرسال الطلب';
+
+  @override
+  String get adopt_req_adopt => 'تبنّي';
+
+  @override
+  String get adopt_req_foster => 'رعاية مؤقتة';
+
+  @override
+  String get adopt_req_housing_label => 'نوع السكن';
+
+  @override
+  String get adopt_req_housing_apartment => 'شقة';
+
+  @override
+  String get adopt_req_housing_house => 'منزل مع حديقة';
+
+  @override
+  String get adopt_req_housing_shared => 'سكن مشترك';
+
+  @override
+  String get adopt_req_housing_other => 'أخرى';
+
+  @override
+  String get adopt_req_pets_label => 'هل لديك حيوانات أليفة أخرى؟';
+
+  @override
+  String get adopt_req_pets_none => 'لا توجد حيوانات أخرى';
+
+  @override
+  String get adopt_req_pets_cats => 'نعم، قطط';
+
+  @override
+  String get adopt_req_pets_dogs => 'نعم، كلاب';
+
+  @override
+  String get adopt_req_pets_other => 'نعم، حيوانات أخرى';
+
+  @override
+  String get adopt_req_exp_label => 'الخبرة في رعاية الحيوانات';
+
+  @override
+  String get adopt_req_exp_first => 'مربٍّ لأول مرة';
+
+  @override
+  String get adopt_req_exp_some => 'بعض الخبرة';
+
+  @override
+  String get adopt_req_exp_experienced => 'مربٍّ ذو خبرة';
+
+  @override
+  String get adopt_req_message_label => 'رسالة إلى الملجأ';
+
+  @override
+  String adopt_req_message_hint(String name) {
+    return 'أخبرهم لماذا سيكون $name سعيداً معك...';
+  }
+
+  @override
+  String get adopt_req_note_title => 'الرسالة الصادقة تساعد كثيراً.';
+
+  @override
+  String get adopt_req_note_body =>
+      'شارك روتينك اليومي وأفراد أسرتك ونوع المنزل الذي يمكنك توفيره.';
+
+  @override
+  String get adopt_req_submit => 'إرسال الطلب';
 }

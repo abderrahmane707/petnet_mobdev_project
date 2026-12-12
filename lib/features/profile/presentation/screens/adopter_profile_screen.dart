@@ -9,6 +9,7 @@ import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/status_badge.dart';
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 
 import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
 import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
@@ -48,6 +49,7 @@ class _AdopterProfileScreenState extends State<AdopterProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
       backgroundColor: _bg,
@@ -57,7 +59,7 @@ class _AdopterProfileScreenState extends State<AdopterProfileScreen> {
         elevation: 0,
         scrolledUnderElevation: 0,
         title: Text(
-          'My profile',
+          l10n.profile_title,
           style: theme.textTheme.titleLarge?.copyWith(color: _brown),
         ),
         centerTitle: true,
@@ -101,7 +103,7 @@ class _AdopterProfileScreenState extends State<AdopterProfileScreen> {
                       children: [
                         Text(
                           profile.message.isEmpty
-                              ? 'Could not load profile'
+                              ? l10n.profile_load_error
                               : profile.message,
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodyMedium,
@@ -109,7 +111,7 @@ class _AdopterProfileScreenState extends State<AdopterProfileScreen> {
                         const SizedBox(height: 8),
                         TextButton(
                           onPressed: () => context.read<ProfileCubit>().load(),
-                          child: const Text('Retry'),
+                          child: Text(l10n.profile_retry),
                         ),
                       ],
                     ),
@@ -157,7 +159,7 @@ class _AdopterProfileScreenState extends State<AdopterProfileScreen> {
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
-                        'Animal lover',
+                        l10n.profile_role_adopter,
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: _brown,
                           fontWeight: FontWeight.w600,
@@ -184,7 +186,7 @@ class _AdopterProfileScreenState extends State<AdopterProfileScreen> {
                     const SizedBox(height: 14),
 
                     CustomButton(
-                      label: 'Edit profile',
+                      label: l10n.profile_edit_button,
                       kind: ButtonKind.secondary,
                       onPressed: () {
                         Navigator.push(
@@ -211,8 +213,9 @@ class _AdopterProfileScreenState extends State<AdopterProfileScreen> {
               ),
               child: Row(
                 children: [
-                  Expanded(child: _segment(theme, 'Saved animals', 0)),
-                  Expanded(child: _segment(theme, 'My requests', 1)),
+                  Expanded(child: _segment(theme, l10n.profile_tab_saved, 0)),
+                  Expanded(
+                      child: _segment(theme, l10n.profile_tab_requests, 1)),
                 ],
               ),
             ),
@@ -220,12 +223,12 @@ class _AdopterProfileScreenState extends State<AdopterProfileScreen> {
             const SizedBox(height: 18),
 
             if (selectedTab == 0) ...[
-              _buildSavedAnimalsTab(context, theme),
+              _buildSavedAnimalsTab(context, theme, l10n),
             ] else ...[
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  'Recent requests',
+                  l10n.profile_recent_requests,
                   style: theme.textTheme.titleMedium,
                 ),
               ),
@@ -285,7 +288,8 @@ class _AdopterProfileScreenState extends State<AdopterProfileScreen> {
     );
   }
 
-  Widget _buildSavedAnimalsTab(BuildContext context, ThemeData theme) {
+  Widget _buildSavedAnimalsTab(
+      BuildContext context, ThemeData theme, AppLocalizations l10n) {
     final savedState = context.watch<SavedCubit>().state;
     final animalsState = context.watch<AnimalsCubit>().state;
 
@@ -309,7 +313,7 @@ class _AdopterProfileScreenState extends State<AdopterProfileScreen> {
             const SizedBox(height: 8),
             TextButton(
               onPressed: () => context.read<SavedCubit>().load(),
-              child: const Text('Try again'),
+              child: Text(l10n.profile_try_again),
             ),
           ],
         ),
@@ -327,10 +331,11 @@ class _AdopterProfileScreenState extends State<AdopterProfileScreen> {
           children: [
             const Icon(Icons.favorite_border, size: 36, color: AppColors.brown),
             const SizedBox(height: 8),
-            Text('No saved animals yet', style: theme.textTheme.titleMedium),
+            Text(l10n.profile_saved_empty_title,
+                style: theme.textTheme.titleMedium),
             const SizedBox(height: 4),
             Text(
-              'Tap the heart on an animal to save it here.',
+              l10n.profile_saved_empty_subtitle,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall,
             ),

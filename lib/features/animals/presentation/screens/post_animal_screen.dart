@@ -11,6 +11,7 @@ import 'package:petnet_mobdev_project/core/widgets/coming_soon.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_progress_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
 import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
 import 'package:petnet_mobdev_project/features/profile/data/repositories/my_animals_repository.dart';
@@ -85,22 +86,24 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
     if (_photos.length >= _maxPhotos) return;
 
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context)!;
     try {
       final path = await ImageStorageService.pickFromGallery();
       if (path != null && mounted) setState(() => _photos.add(path));
     } catch (_) {
-      MySnackBar.showOn(messenger, 'Could not open the gallery', isError: true);
+      MySnackBar.showOn(messenger, l10n.post_gallery_error, isError: true);
     }
   }
 
   /// Called by MyProgressButton: spinner, no double tap, snackbar from result.
   Future<ReturnResult> _submit() async {
+    final l10n = AppLocalizations.of(context)!;
     if (!_submitted) setState(() => _submitted = true);
     if (!(_formKey.currentState?.validate() ?? false)) {
-      return const ReturnResult.fail('Please fix the highlighted fields');
+      return ReturnResult.fail(l10n.post_fix_fields);
     }
     if (_photos.isEmpty) {
-      return const ReturnResult.fail('Add at least one photo');
+      return ReturnResult.fail(l10n.post_photo_required);
     }
 
     final myAnimals = context.read<MyAnimalsCubit>();
@@ -149,20 +152,20 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
   }
 
   Widget _chipGroup(
-    List<String> options,
+    Map<String, String> options,
     String selected,
     ValueChanged<String> onSelect,
   ) {
     return Wrap(
       spacing: 8,
       runSpacing: 8,
-      children: options.map((o) {
+      children: options.entries.map((entry) {
         return AppChip(
-          label: o,
-          selected: selected == o,
+          label: entry.value,
+          selected: selected == entry.key,
           onTap: () {
             setState(() {
-              onSelect(o);
+              onSelect(entry.key);
             });
           },
         );
@@ -173,6 +176,7 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final used = context.watch<MyAnimalsCubit>().state.items.length;
 
     return Scaffold(
@@ -192,14 +196,14 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
           ),
         ),
         title: Text(
-          'Post an animal',
+          l10n.post_title,
           style: theme.textTheme.titleLarge?.copyWith(color: _brown),
         ),
         centerTitle: true,
         actions: [
           TextButton(
-            onPressed: () => comingSoon(context, 'Save draft'),
-            child: const Text('Save draft'),
+            onPressed: () => comingSoon(context, l10n.post_save_draft),
+            child: Text(l10n.post_save_draft),
           ),
           const SizedBox(width: 8),
         ],
@@ -218,7 +222,7 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
                 children: [
                   Expanded(
                     child: Text(
-                      'Help the right family get to know them.',
+                      l10n.post_subtitle,
                       style: theme.textTheme.bodySmall,
                     ),
                   ),
@@ -236,7 +240,8 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
                             size: 12, color: AppColors.primary),
                         const SizedBox(width: 4),
                         Text(
-                          '$used of ${MyAnimalsRepository.ownerLimit} used',
+                          l10n.post_quota_used(
+                              used, MyAnimalsRepository.ownerLimit),
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: AppColors.primary,
                             fontWeight: FontWeight.w700,
@@ -256,16 +261,16 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
                   children: [
                     Expanded(
                       flex: 3,
-                      child: _photoBox(context, 0, main: true),
+                      child: _photoBox(context, l10n, 0, main: true),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       flex: 2,
                       child: Column(
                         children: [
-                          Expanded(child: _photoBox(context, 1)),
+                          Expanded(child: _photoBox(context, l10n, 1)),
                           const SizedBox(height: 10),
-                          Expanded(child: _photoBox(context, 2)),
+                          Expanded(child: _photoBox(context, l10n, 2)),
                         ],
                       ),
                     ),
@@ -276,19 +281,25 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
               const SizedBox(height: 18),
 
               CustomTextField(
-                label: "Animal's name",
-                hint: 'e.g. Rami',
+                label: l10n.post_name_label,
+                hint: l10n.post_name_hint,
                 controller: nameController,
                 validator: (v) => (v == null || v.trim().isEmpty)
-                    ? "Enter the animal's name"
+                    ? l10n.post_name_required
                     : null,
               ),
 
               const SizedBox(height: 14),
 
-              _label(theme, 'Species'),
+              _label(theme, l10n.post_species_label),
               _chipGroup(
-                ['Cat', 'Dog', 'Bird', 'Rabbit', 'Other'],
+                {
+                  'Cat': l10n.post_species_cat,
+                  'Dog': l10n.post_species_dog,
+                  'Bird': l10n.post_species_bird,
+                  'Rabbit': l10n.post_species_rabbit,
+                  'Other': l10n.post_species_other,
+                },
                 selectedSpecies,
                 (v) => selectedSpecies = v,
               ),
@@ -296,58 +307,68 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
               const SizedBox(height: 14),
 
               CustomTextField(
-                label: 'Age',
-                hint: 'Example: 2 years',
+                label: l10n.post_age_label,
+                hint: l10n.post_age_hint,
                 controller: ageController,
                 validator: (v) {
                   final text = (v ?? '').trim();
-                  if (text.isEmpty) return 'Enter the age';
+                  if (text.isEmpty) return l10n.post_age_required;
                   final valid = RegExp(
                     r'^\d{1,2}(\.\d)?\s*(month|months|year|years)$',
                     caseSensitive: false,
                   ).hasMatch(text);
-                  return valid
-                      ? null
-                      : 'Use a format like "2 years" or "8 months"';
+                  return valid ? null : l10n.post_age_invalid;
                 },
               ),
 
               const SizedBox(height: 14),
 
-              _label(theme, 'Sex'),
+              _label(theme, l10n.post_sex_label),
               _chipGroup(
-                ['Male', 'Female', 'Unknown'],
+                {
+                  'Male': l10n.post_sex_male,
+                  'Female': l10n.post_sex_female,
+                  'Unknown': l10n.post_sex_unknown,
+                },
                 selectedSex,
                 (v) => selectedSex = v,
               ),
 
               const SizedBox(height: 14),
 
-              _label(theme, 'Size'),
+              _label(theme, l10n.post_size_label),
               _chipGroup(
-                ['Small', 'Medium', 'Large'],
+                {
+                  'Small': l10n.post_size_small,
+                  'Medium': l10n.post_size_medium,
+                  'Large': l10n.post_size_large,
+                },
                 selectedSize,
                 (v) => selectedSize = v,
               ),
 
               const SizedBox(height: 14),
 
-              _label(theme, 'Vaccination'),
+              _label(theme, l10n.post_vaccination_label),
               _chipGroup(
-                ['Vaccinated', 'Not vaccinated', 'Unknown'],
+                {
+                  'Vaccinated': l10n.post_vaccination_yes,
+                  'Not vaccinated': l10n.post_vaccination_no,
+                  'Unknown': l10n.post_vaccination_unknown,
+                },
                 selectedVaccination,
                 (v) => selectedVaccination = v,
               ),
 
               const SizedBox(height: 14),
 
-              _label(theme, 'Additional information'),
+              _label(theme, l10n.post_notes_label),
 
               TextField(
                 controller: notesController,
                 maxLines: 4,
                 decoration: InputDecoration(
-                  hintText: 'Describe the animal and its personality...',
+                  hintText: l10n.post_notes_hint,
                   hintStyle: theme.textTheme.bodyMedium
                       ?.copyWith(color: AppColors.textHint),
                   filled: true,
@@ -370,12 +391,15 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
 
               const SizedBox(height: 26),
 
-              MyProgressButton(label: 'Post animal', onPressed: _submit),
+              MyProgressButton(
+                label: l10n.post_submit_button,
+                onPressed: _submit,
+              ),
 
               const SizedBox(height: 12),
 
               CustomButton(
-                label: 'Cancel',
+                label: l10n.post_cancel_button,
                 kind: ButtonKind.secondary,
                 onPressed: () => Navigator.pop(context),
               ),
@@ -388,6 +412,7 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
 
   Widget _photoBox(
     BuildContext context,
+    AppLocalizations l10n,
     int index, {
     bool main = false,
   }) {
@@ -436,11 +461,14 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
                   if (main) ...[
                     const SizedBox(height: 6),
                     Text(
-                      'Add photos',
+                      l10n.post_add_photos,
                       style: theme.textTheme.labelMedium
                           ?.copyWith(color: AppColors.primary),
                     ),
-                    Text('Up to $_maxPhotos', style: theme.textTheme.labelSmall),
+                    Text(
+                      l10n.post_up_to_photos(_maxPhotos),
+                      style: theme.textTheme.labelSmall,
+                    ),
                   ],
                 ],
               ),

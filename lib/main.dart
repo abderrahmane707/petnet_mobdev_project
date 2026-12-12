@@ -4,6 +4,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 
+import 'package:petnet_mobdev_project/features/messages/logic/messages_cubit.dart';
 import 'package:petnet_mobdev_project/core/config/service_locator.dart';
 import 'package:petnet_mobdev_project/core/services/notification_service.dart';
 import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
@@ -19,6 +20,8 @@ import 'package:petnet_mobdev_project/features/profile/logic/profile_cubit.dart'
 import 'package:petnet_mobdev_project/features/saved/logic/saved_cubit.dart';
 import 'package:petnet_mobdev_project/features/requests/logic/requests_cubit.dart';
 import 'package:petnet_mobdev_project/features/settings/logic/settings_cubit.dart';
+import 'package:petnet_mobdev_project/features/settings/logic/settings_state.dart';
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -36,17 +39,6 @@ Future<void> main() async {
   // setCurrent): makes sure a current user exists so Profile and
   // "My animals" work before real sign in is wired.
   final profileRepo = GetIt.I<ProfileRepository>();
-  // if (await profileRepo.current() == null) {
-  // await profileRepo.create(const UserModel(
-  // id: 'demo_owner',
-  //name: 'Rami',
-  //email: 'rami@email.com',
-  //phone: '0550000000',
-  //wilaya: 'Algiers',
-  //role: 'owner',
-  // orgName: 'Refuge El Rifq',
-  //));
-  // }
   await profileRepo.create(
     const UserModel(
       id: 'demo_shelter',
@@ -74,6 +66,7 @@ class PetNetApp extends StatelessWidget {
       BlocProvider<AnimalsCubit>(create: (_) => AnimalsCubit()..load()),
       BlocProvider<SavedCubit>(create: (_) => SavedCubit()..load()),
       BlocProvider<AuthCubit>(create: (_) => AuthCubit()),
+      BlocProvider<MessagesCubit>(create: (_) => MessagesCubit()),
 
       // Member B Cubits:
       BlocProvider<ProfileCubit>(create: (_) => ProfileCubit()),
@@ -83,13 +76,21 @@ class PetNetApp extends StatelessWidget {
       BlocProvider<NotificationsCubit>(create: (_) => NotificationsCubit()),
     ];
 
-    final app = MaterialApp(
-      title: 'PetNet',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      home: const SplashScreen(),
+    return MultiBlocProvider(
+      providers: providers,
+      child: BlocBuilder<SettingsCubit, SettingsState>(
+        builder: (context, settings) {
+          return MaterialApp(
+            title: 'PetNet',
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.light,
+            locale: Locale(settings.language),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const SplashScreen(),
+          );
+        },
+      ),
     );
-
-    return MultiBlocProvider(providers: providers, child: app);
   }
 }

@@ -957,6 +957,1254 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Verified'**
   String get directory_verified;
+
+  /// No description provided for @profile_title.
+  ///
+  /// In en, this message translates to:
+  /// **'My profile'**
+  String get profile_title;
+
+  /// No description provided for @profile_load_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load profile'**
+  String get profile_load_error;
+
+  /// No description provided for @profile_retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get profile_retry;
+
+  /// No description provided for @profile_try_again.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get profile_try_again;
+
+  /// No description provided for @profile_edit_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get profile_edit_button;
+
+  /// No description provided for @profile_edit_my_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit my profile'**
+  String get profile_edit_my_button;
+
+  /// No description provided for @profile_role_adopter.
+  ///
+  /// In en, this message translates to:
+  /// **'Animal lover'**
+  String get profile_role_adopter;
+
+  /// No description provided for @profile_role_owner.
+  ///
+  /// In en, this message translates to:
+  /// **'Animal owner'**
+  String get profile_role_owner;
+
+  /// No description provided for @profile_role_shelter.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified shelter'**
+  String get profile_role_shelter;
+
+  /// No description provided for @profile_tab_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved animals'**
+  String get profile_tab_saved;
+
+  /// No description provided for @profile_tab_requests.
+  ///
+  /// In en, this message translates to:
+  /// **'My requests'**
+  String get profile_tab_requests;
+
+  /// No description provided for @profile_recent_requests.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent requests'**
+  String get profile_recent_requests;
+
+  /// No description provided for @profile_saved_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved animals yet'**
+  String get profile_saved_empty_title;
+
+  /// No description provided for @profile_saved_empty_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the heart on an animal to save it here.'**
+  String get profile_saved_empty_subtitle;
+
+  /// No description provided for @profile_my_animals_title.
+  ///
+  /// In en, this message translates to:
+  /// **'My animals'**
+  String get profile_my_animals_title;
+
+  /// No description provided for @profile_animals_posted.
+  ///
+  /// In en, this message translates to:
+  /// **'Animals posted'**
+  String get profile_animals_posted;
+
+  /// No description provided for @profile_limit_reached.
+  ///
+  /// In en, this message translates to:
+  /// **'You reached the limit of {limit} animals'**
+  String profile_limit_reached(int limit);
+
+  /// No description provided for @profile_remaining_one.
+  ///
+  /// In en, this message translates to:
+  /// **'You can post 1 more animal'**
+  String get profile_remaining_one;
+
+  /// No description provided for @profile_remaining_many.
+  ///
+  /// In en, this message translates to:
+  /// **'You can post {count} more animals'**
+  String profile_remaining_many(int count);
+
+  /// No description provided for @profile_my_animals_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your animals'**
+  String get profile_my_animals_error;
+
+  /// No description provided for @profile_my_animals_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not posted any animal yet.'**
+  String get profile_my_animals_empty;
+
+  /// No description provided for @profile_post_animal.
+  ///
+  /// In en, this message translates to:
+  /// **'Post an animal'**
+  String get profile_post_animal;
+
+  /// No description provided for @profile_delete_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String profile_delete_title(String name);
+
+  /// No description provided for @profile_delete_message.
+  ///
+  /// In en, this message translates to:
+  /// **'This listing will be removed for everyone. This cannot be undone.'**
+  String get profile_delete_message;
+
+  /// No description provided for @profile_delete_confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get profile_delete_confirm;
+
+  /// No description provided for @profile_animal_details_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load animal details.'**
+  String get profile_animal_details_error;
+
+  /// No description provided for @profile_no_description.
+  ///
+  /// In en, this message translates to:
+  /// **'No description added yet.'**
+  String get profile_no_description;
+
+  /// No description provided for @profile_contact_shelter.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact shelter'**
+  String get profile_contact_shelter;
+
+  /// No description provided for @profile_stat_animals.
+  ///
+  /// In en, this message translates to:
+  /// **'Animals'**
+  String get profile_stat_animals;
+
+  /// No description provided for @profile_stat_adopted.
+  ///
+  /// In en, this message translates to:
+  /// **'Adopted'**
+  String get profile_stat_adopted;
+
+  /// No description provided for @profile_stat_available.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get profile_stat_available;
+
+  /// No description provided for @profile_shelter_dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Shelter dashboard'**
+  String get profile_shelter_dashboard;
+
+  /// No description provided for @profile_about_us.
+  ///
+  /// In en, this message translates to:
+  /// **'About us'**
+  String get profile_about_us;
+
+  /// No description provided for @edit_profile_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get edit_profile_title;
+
+  /// No description provided for @edit_profile_no_user.
+  ///
+  /// In en, this message translates to:
+  /// **'No user found'**
+  String get edit_profile_no_user;
+
+  /// No description provided for @edit_profile_change_photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get edit_profile_change_photo;
+
+  /// No description provided for @edit_profile_name_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get edit_profile_name_label;
+
+  /// No description provided for @edit_profile_name_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name'**
+  String get edit_profile_name_hint;
+
+  /// No description provided for @edit_profile_email_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get edit_profile_email_label;
+
+  /// No description provided for @edit_profile_email_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email'**
+  String get edit_profile_email_hint;
+
+  /// No description provided for @edit_profile_phone_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get edit_profile_phone_label;
+
+  /// No description provided for @edit_profile_phone_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your phone'**
+  String get edit_profile_phone_hint;
+
+  /// No description provided for @edit_profile_location_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get edit_profile_location_label;
+
+  /// No description provided for @edit_profile_location_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your location'**
+  String get edit_profile_location_hint;
+
+  /// No description provided for @edit_profile_org_section.
+  ///
+  /// In en, this message translates to:
+  /// **'Organisation details'**
+  String get edit_profile_org_section;
+
+  /// No description provided for @edit_profile_org_name_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Organisation name'**
+  String get edit_profile_org_name_label;
+
+  /// No description provided for @edit_profile_org_name_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter organisation name'**
+  String get edit_profile_org_name_hint;
+
+  /// No description provided for @edit_profile_desc_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get edit_profile_desc_label;
+
+  /// No description provided for @edit_profile_desc_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us about your organisation'**
+  String get edit_profile_desc_hint;
+
+  /// No description provided for @edit_profile_save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get edit_profile_save;
+
+  /// No description provided for @edit_profile_cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get edit_profile_cancel;
+
+  /// No description provided for @settings_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings_title;
+
+  /// No description provided for @settings_choose_language.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your language'**
+  String get settings_choose_language;
+
+  /// No description provided for @settings_language_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change the language'**
+  String get settings_language_error;
+
+  /// No description provided for @settings_section_preferences.
+  ///
+  /// In en, this message translates to:
+  /// **'PREFERENCES'**
+  String get settings_section_preferences;
+
+  /// No description provided for @settings_language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settings_language;
+
+  /// No description provided for @settings_notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get settings_notifications;
+
+  /// No description provided for @settings_push.
+  ///
+  /// In en, this message translates to:
+  /// **'Push notifications'**
+  String get settings_push;
+
+  /// No description provided for @settings_previews.
+  ///
+  /// In en, this message translates to:
+  /// **'Message previews'**
+  String get settings_previews;
+
+  /// No description provided for @settings_section_support.
+  ///
+  /// In en, this message translates to:
+  /// **'SUPPORT & LEGAL'**
+  String get settings_section_support;
+
+  /// No description provided for @settings_privacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get settings_privacy;
+
+  /// No description provided for @settings_help.
+  ///
+  /// In en, this message translates to:
+  /// **'Help center'**
+  String get settings_help;
+
+  /// No description provided for @settings_about.
+  ///
+  /// In en, this message translates to:
+  /// **'About PetNet'**
+  String get settings_about;
+
+  /// No description provided for @settings_section_account.
+  ///
+  /// In en, this message translates to:
+  /// **'ACCOUNT'**
+  String get settings_section_account;
+
+  /// No description provided for @settings_logout.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get settings_logout;
+
+  /// No description provided for @settings_logout_confirm_msg.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to log out?'**
+  String get settings_logout_confirm_msg;
+
+  /// No description provided for @settings_delete_account.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get settings_delete_account;
+
+  /// No description provided for @help_title_help.
+  ///
+  /// In en, this message translates to:
+  /// **'Help center'**
+  String get help_title_help;
+
+  /// No description provided for @help_title_privacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get help_title_privacy;
+
+  /// No description provided for @help_title_about.
+  ///
+  /// In en, this message translates to:
+  /// **'About PetNet'**
+  String get help_title_about;
+
+  /// No description provided for @help_faq_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequently asked questions'**
+  String get help_faq_heading;
+
+  /// No description provided for @help_faq1_q.
+  ///
+  /// In en, this message translates to:
+  /// **'How does adoption work?'**
+  String get help_faq1_q;
+
+  /// No description provided for @help_faq1_a.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a thoughtful request from an animal\'s profile. The poster will contact you to arrange a safe meeting and next steps.'**
+  String get help_faq1_a;
+
+  /// No description provided for @help_faq2_q.
+  ///
+  /// In en, this message translates to:
+  /// **'Are organizations verified?'**
+  String get help_faq2_q;
+
+  /// No description provided for @help_faq2_a.
+  ///
+  /// In en, this message translates to:
+  /// **'Shelters and vets are reviewed by PetNet before they get the Verified badge.'**
+  String get help_faq2_a;
+
+  /// No description provided for @help_faq3_q.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I report a listing?'**
+  String get help_faq3_q;
+
+  /// No description provided for @help_privacy_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy, simply explained'**
+  String get help_privacy_heading;
+
+  /// No description provided for @help_privacy_card_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your trust matters.'**
+  String get help_privacy_card_title;
+
+  /// No description provided for @help_privacy_card_body.
+  ///
+  /// In en, this message translates to:
+  /// **'We only collect what PetNet needs to connect animals with safe homes. Your contact details are never sold, and precise addresses stay private until you choose to share them.'**
+  String get help_privacy_card_body;
+
+  /// No description provided for @help_legal_terms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of use'**
+  String get help_legal_terms;
+
+  /// No description provided for @help_legal_policy.
+  ///
+  /// In en, this message translates to:
+  /// **'Full privacy policy'**
+  String get help_legal_policy;
+
+  /// No description provided for @help_legal_contact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact PetNet'**
+  String get help_legal_contact;
+
+  /// No description provided for @help_about_tagline.
+  ///
+  /// In en, this message translates to:
+  /// **'A kinder network for Algeria\'s animals and the people who care for them.'**
+  String get help_about_tagline;
+
+  /// No description provided for @help_about_mission_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Our mission'**
+  String get help_about_mission_title;
+
+  /// No description provided for @help_about_mission_body.
+  ///
+  /// In en, this message translates to:
+  /// **'PetNet connects shelters, owners and adopters across Algeria, so every animal can find a safe and loving home.'**
+  String get help_about_mission_body;
+
+  /// No description provided for @help_about_version.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get help_about_version;
+
+  /// No description provided for @post_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Post an animal'**
+  String get post_title;
+
+  /// No description provided for @post_save_draft.
+  ///
+  /// In en, this message translates to:
+  /// **'Save draft'**
+  String get post_save_draft;
+
+  /// No description provided for @post_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help the right family get to know them.'**
+  String get post_subtitle;
+
+  /// No description provided for @post_quota_used.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {limit} used'**
+  String post_quota_used(int used, int limit);
+
+  /// No description provided for @post_gallery_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the gallery'**
+  String get post_gallery_error;
+
+  /// No description provided for @post_fix_fields.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fix the highlighted fields'**
+  String get post_fix_fields;
+
+  /// No description provided for @post_photo_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one photo'**
+  String get post_photo_required;
+
+  /// No description provided for @post_add_photos.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photos'**
+  String get post_add_photos;
+
+  /// No description provided for @post_up_to_photos.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {max}'**
+  String post_up_to_photos(int max);
+
+  /// No description provided for @post_name_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Animal\'s name'**
+  String get post_name_label;
+
+  /// No description provided for @post_name_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Rami'**
+  String get post_name_hint;
+
+  /// No description provided for @post_name_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the animal\'s name'**
+  String get post_name_required;
+
+  /// No description provided for @post_species_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Species'**
+  String get post_species_label;
+
+  /// No description provided for @post_species_cat.
+  ///
+  /// In en, this message translates to:
+  /// **'Cat'**
+  String get post_species_cat;
+
+  /// No description provided for @post_species_dog.
+  ///
+  /// In en, this message translates to:
+  /// **'Dog'**
+  String get post_species_dog;
+
+  /// No description provided for @post_species_bird.
+  ///
+  /// In en, this message translates to:
+  /// **'Bird'**
+  String get post_species_bird;
+
+  /// No description provided for @post_species_rabbit.
+  ///
+  /// In en, this message translates to:
+  /// **'Rabbit'**
+  String get post_species_rabbit;
+
+  /// No description provided for @post_species_other.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get post_species_other;
+
+  /// No description provided for @post_age_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Age'**
+  String get post_age_label;
+
+  /// No description provided for @post_age_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Example: 2 years'**
+  String get post_age_hint;
+
+  /// No description provided for @post_age_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the age'**
+  String get post_age_required;
+
+  /// No description provided for @post_age_invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a format like \"2 years\" or \"8 months\"'**
+  String get post_age_invalid;
+
+  /// No description provided for @post_sex_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Sex'**
+  String get post_sex_label;
+
+  /// No description provided for @post_sex_male.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get post_sex_male;
+
+  /// No description provided for @post_sex_female.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get post_sex_female;
+
+  /// No description provided for @post_sex_unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get post_sex_unknown;
+
+  /// No description provided for @post_size_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get post_size_label;
+
+  /// No description provided for @post_size_small.
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get post_size_small;
+
+  /// No description provided for @post_size_medium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get post_size_medium;
+
+  /// No description provided for @post_size_large.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get post_size_large;
+
+  /// No description provided for @post_vaccination_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Vaccination'**
+  String get post_vaccination_label;
+
+  /// No description provided for @post_vaccination_yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Vaccinated'**
+  String get post_vaccination_yes;
+
+  /// No description provided for @post_vaccination_no.
+  ///
+  /// In en, this message translates to:
+  /// **'Not vaccinated'**
+  String get post_vaccination_no;
+
+  /// No description provided for @post_vaccination_unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get post_vaccination_unknown;
+
+  /// No description provided for @post_notes_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional information'**
+  String get post_notes_label;
+
+  /// No description provided for @post_notes_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe the animal and its personality...'**
+  String get post_notes_hint;
+
+  /// No description provided for @post_submit_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Post animal'**
+  String get post_submit_button;
+
+  /// No description provided for @post_cancel_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get post_cancel_button;
+
+  /// No description provided for @dashboard_welcome_back.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back,'**
+  String get dashboard_welcome_back;
+
+  /// No description provided for @dashboard_active_listings.
+  ///
+  /// In en, this message translates to:
+  /// **'Active listings'**
+  String get dashboard_active_listings;
+
+  /// No description provided for @dashboard_placed_month.
+  ///
+  /// In en, this message translates to:
+  /// **'Placed this month'**
+  String get dashboard_placed_month;
+
+  /// No description provided for @dashboard_incoming_requests.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming requests'**
+  String get dashboard_incoming_requests;
+
+  /// No description provided for @dashboard_see_all.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get dashboard_see_all;
+
+  /// No description provided for @dashboard_caught_up.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re all caught up'**
+  String get dashboard_caught_up;
+
+  /// No description provided for @dashboard_post_animal.
+  ///
+  /// In en, this message translates to:
+  /// **'Post an animal'**
+  String get dashboard_post_animal;
+
+  /// No description provided for @dashboard_free_plan_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'FREE PLAN'**
+  String get dashboard_free_plan_badge;
+
+  /// No description provided for @dashboard_free_plan_usage.
+  ///
+  /// In en, this message translates to:
+  /// **'2 of 2 free animals used'**
+  String get dashboard_free_plan_usage;
+
+  /// No description provided for @dashboard_subscribe_cta.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe for 3 or more animals'**
+  String get dashboard_subscribe_cta;
+
+  /// No description provided for @dashboard_plus_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'COMMUNITY PLUS'**
+  String get dashboard_plus_badge;
+
+  /// No description provided for @dashboard_active_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get dashboard_active_badge;
+
+  /// No description provided for @dashboard_plus_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Community Plus — Active'**
+  String get dashboard_plus_title;
+
+  /// No description provided for @dashboard_plus_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited animals · Renews 12 June 2025'**
+  String get dashboard_plus_subtitle;
+
+  /// No description provided for @dashboard_manage_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage subscription ›'**
+  String get dashboard_manage_sub;
+
+  /// No description provided for @plans_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your plan'**
+  String get plans_title;
+
+  /// No description provided for @plans_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Simple support for people doing big-hearted work.'**
+  String get plans_subtitle;
+
+  /// No description provided for @plans_free_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'FREE'**
+  String get plans_free_badge;
+
+  /// No description provided for @plans_free_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Community Basics'**
+  String get plans_free_title;
+
+  /// No description provided for @plans_per_month.
+  ///
+  /// In en, this message translates to:
+  /// **'/ month'**
+  String get plans_per_month;
+
+  /// No description provided for @plans_free_feat1.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 5 active listings'**
+  String get plans_free_feat1;
+
+  /// No description provided for @plans_free_feat2.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive adoption requests'**
+  String get plans_free_feat2;
+
+  /// No description provided for @plans_free_feat3.
+  ///
+  /// In en, this message translates to:
+  /// **'Community profile'**
+  String get plans_free_feat3;
+
+  /// No description provided for @plans_current_plan.
+  ///
+  /// In en, this message translates to:
+  /// **'Current plan'**
+  String get plans_current_plan;
+
+  /// No description provided for @plans_plus_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'COMMUNITY PLUS'**
+  String get plans_plus_badge;
+
+  /// No description provided for @plans_plus_title.
+  ///
+  /// In en, this message translates to:
+  /// **'More reach, more rescues'**
+  String get plans_plus_title;
+
+  /// No description provided for @plans_plus_feat1.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited active listings'**
+  String get plans_plus_feat1;
+
+  /// No description provided for @plans_plus_feat2.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority search placement'**
+  String get plans_plus_feat2;
+
+  /// No description provided for @plans_plus_feat3.
+  ///
+  /// In en, this message translates to:
+  /// **'Shelter dashboard & insights'**
+  String get plans_plus_feat3;
+
+  /// No description provided for @plans_plus_feat4.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified partner highlight'**
+  String get plans_plus_feat4;
+
+  /// No description provided for @plans_choose_plus.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Community Plus'**
+  String get plans_choose_plus;
+
+  /// No description provided for @plans_most_loved.
+  ///
+  /// In en, this message translates to:
+  /// **'MOST LOVED'**
+  String get plans_most_loved;
+
+  /// No description provided for @limit_sheet_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Free plan limit reached'**
+  String get limit_sheet_title;
+
+  /// No description provided for @limit_sheet_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe to post 3 or more animals and manage all requests.'**
+  String get limit_sheet_body;
+
+  /// No description provided for @limit_sheet_per_month.
+  ///
+  /// In en, this message translates to:
+  /// **'per month'**
+  String get limit_sheet_per_month;
+
+  /// No description provided for @limit_sheet_see_plans.
+  ///
+  /// In en, this message translates to:
+  /// **'See plans'**
+  String get limit_sheet_see_plans;
+
+  /// No description provided for @limit_sheet_not_now.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get limit_sheet_not_now;
+
+  /// No description provided for @sub_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription request'**
+  String get sub_title;
+
+  /// No description provided for @sub_sent_snackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription request sent (demo only)'**
+  String get sub_sent_snackbar;
+
+  /// No description provided for @sub_plan_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Community Plus'**
+  String get sub_plan_name;
+
+  /// No description provided for @sub_plan_price.
+  ///
+  /// In en, this message translates to:
+  /// **'1,200 DA / month'**
+  String get sub_plan_price;
+
+  /// No description provided for @sub_change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get sub_change;
+
+  /// No description provided for @sub_choose_method.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose payment method'**
+  String get sub_choose_method;
+
+  /// No description provided for @sub_method_baridimob.
+  ///
+  /// In en, this message translates to:
+  /// **'BaridiMob'**
+  String get sub_method_baridimob;
+
+  /// No description provided for @sub_method_ccp.
+  ///
+  /// In en, this message translates to:
+  /// **'CCP transfer'**
+  String get sub_method_ccp;
+
+  /// No description provided for @sub_method_transfer_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer details shown next'**
+  String get sub_method_transfer_desc;
+
+  /// No description provided for @sub_method_cash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash at partner'**
+  String get sub_method_cash;
+
+  /// No description provided for @sub_method_cash_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected partner locations'**
+  String get sub_method_cash_desc;
+
+  /// No description provided for @sub_payment_ref_label.
+  ///
+  /// In en, this message translates to:
+  /// **'PAYMENT REFERENCE'**
+  String get sub_payment_ref_label;
+
+  /// No description provided for @sub_payment_ref_help.
+  ///
+  /// In en, this message translates to:
+  /// **'Please include this reference with your transfer so we can confirm it quickly.'**
+  String get sub_payment_ref_help;
+
+  /// No description provided for @sub_upload_receipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload receipt'**
+  String get sub_upload_receipt;
+
+  /// No description provided for @sub_upload_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload payment receipt'**
+  String get sub_upload_title;
+
+  /// No description provided for @sub_upload_formats.
+  ///
+  /// In en, this message translates to:
+  /// **'JPG, PNG or PDF'**
+  String get sub_upload_formats;
+
+  /// No description provided for @sub_waiting_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for confirmation'**
+  String get sub_waiting_title;
+
+  /// No description provided for @sub_waiting_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Most payments are reviewed within one business day.'**
+  String get sub_waiting_body;
+
+  /// No description provided for @sub_submit_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit request'**
+  String get sub_submit_button;
+
+  /// No description provided for @requests_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests'**
+  String get requests_title;
+
+  /// No description provided for @requests_tab_received.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get requests_tab_received;
+
+  /// No description provided for @requests_tab_sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get requests_tab_sent;
+
+  /// No description provided for @requests_caught_up.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re all caught up'**
+  String get requests_caught_up;
+
+  /// No description provided for @requests_item_title.
+  ///
+  /// In en, this message translates to:
+  /// **'{type} request - {animalName}'**
+  String requests_item_title(String type, String animalName);
+
+  /// No description provided for @adopt_req_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a request'**
+  String get adopt_req_title;
+
+  /// No description provided for @adopt_req_sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent'**
+  String get adopt_req_sent;
+
+  /// No description provided for @adopt_req_adopt.
+  ///
+  /// In en, this message translates to:
+  /// **'Adopt'**
+  String get adopt_req_adopt;
+
+  /// No description provided for @adopt_req_foster.
+  ///
+  /// In en, this message translates to:
+  /// **'Foster'**
+  String get adopt_req_foster;
+
+  /// No description provided for @adopt_req_housing_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Your housing'**
+  String get adopt_req_housing_label;
+
+  /// No description provided for @adopt_req_housing_apartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Apartment'**
+  String get adopt_req_housing_apartment;
+
+  /// No description provided for @adopt_req_housing_house.
+  ///
+  /// In en, this message translates to:
+  /// **'House with garden'**
+  String get adopt_req_housing_house;
+
+  /// No description provided for @adopt_req_housing_shared.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared home'**
+  String get adopt_req_housing_shared;
+
+  /// No description provided for @adopt_req_housing_other.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get adopt_req_housing_other;
+
+  /// No description provided for @adopt_req_pets_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you have other pets?'**
+  String get adopt_req_pets_label;
+
+  /// No description provided for @adopt_req_pets_none.
+  ///
+  /// In en, this message translates to:
+  /// **'No other pets'**
+  String get adopt_req_pets_none;
+
+  /// No description provided for @adopt_req_pets_cats.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, cats'**
+  String get adopt_req_pets_cats;
+
+  /// No description provided for @adopt_req_pets_dogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, dogs'**
+  String get adopt_req_pets_dogs;
+
+  /// No description provided for @adopt_req_pets_other.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, other pets'**
+  String get adopt_req_pets_other;
+
+  /// No description provided for @adopt_req_exp_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Animal care experience'**
+  String get adopt_req_exp_label;
+
+  /// No description provided for @adopt_req_exp_first.
+  ///
+  /// In en, this message translates to:
+  /// **'First-time pet parent'**
+  String get adopt_req_exp_first;
+
+  /// No description provided for @adopt_req_exp_some.
+  ///
+  /// In en, this message translates to:
+  /// **'Some experience'**
+  String get adopt_req_exp_some;
+
+  /// No description provided for @adopt_req_exp_experienced.
+  ///
+  /// In en, this message translates to:
+  /// **'Experienced owner'**
+  String get adopt_req_exp_experienced;
+
+  /// No description provided for @adopt_req_message_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Message to the shelter'**
+  String get adopt_req_message_label;
+
+  /// No description provided for @adopt_req_message_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell them why {name} would be happy with you...'**
+  String adopt_req_message_hint(String name);
+
+  /// No description provided for @adopt_req_note_title.
+  ///
+  /// In en, this message translates to:
+  /// **'A thoughtful note helps.'**
+  String get adopt_req_note_title;
+
+  /// No description provided for @adopt_req_note_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your routine, household and what kind of home you can offer.'**
+  String get adopt_req_note_body;
+
+  /// No description provided for @adopt_req_submit.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get adopt_req_submit;
 }
 
 class _AppLocalizationsDelegate

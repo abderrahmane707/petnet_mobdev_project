@@ -1,6 +1,6 @@
 import 'package:petnet_mobdev_project/core/database/db_helper.dart';
 import 'package:petnet_mobdev_project/core/utils/return_result.dart';
-import 'package:petnet_mobdev_project/features/messages/data/message_data.dart';
+import 'package:petnet_mobdev_project/features/messages/data/models/message_models.dart';
 import 'package:sqflite/sqflite.dart';
 
 /// Reads and writes the `notifications` table. Knows nothing about Firebase:

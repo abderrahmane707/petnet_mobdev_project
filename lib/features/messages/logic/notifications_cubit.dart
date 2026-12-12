@@ -5,7 +5,7 @@ import 'package:get_it/get_it.dart';
 import 'package:petnet_mobdev_project/core/services/notification_service.dart';
 import 'package:petnet_mobdev_project/core/utils/return_result.dart';
 import 'package:petnet_mobdev_project/features/messages/data/notifications_repository.dart';
-
+import 'package:petnet_mobdev_project/features/messages/data/models/message_models.dart';
 import 'notifications_state.dart';
 
 class NotificationsCubit extends Cubit<NotificationsState> {

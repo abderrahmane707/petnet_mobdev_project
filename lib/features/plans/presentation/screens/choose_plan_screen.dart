@@ -4,6 +4,7 @@ import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_button.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'subscription_request_screen.dart';
 
 /// Page 27 - Choose your plan
@@ -35,6 +36,7 @@ class ChoosePlanScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
       bottomNavigationBar: PetNetBottomNavBar(
@@ -54,7 +56,7 @@ class ChoosePlanScreen extends StatelessWidget {
                   onTap: () => Navigator.maybePop(context),
                 ),
                 Expanded(
-                  child: Text('Choose your plan',
+                  child: Text(l10n.plans_title,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.titleLarge),
                 ),
@@ -62,7 +64,7 @@ class ChoosePlanScreen extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 10),
-            Text('Simple support for people doing big-hearted work.',
+            Text(l10n.plans_subtitle,
                 textAlign: TextAlign.center, style: theme.textTheme.bodySmall),
             const SizedBox(height: 16),
 
@@ -77,14 +79,14 @@ class ChoosePlanScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('FREE',
+                  Text(l10n.plans_free_badge,
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: AppColors.green,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1,
                       )),
                   const SizedBox(height: 4),
-                  Text('Community Basics', style: theme.textTheme.titleLarge),
+                  Text(l10n.plans_free_title, style: theme.textTheme.titleLarge),
                   const SizedBox(height: 6),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
@@ -93,17 +95,18 @@ class ChoosePlanScreen extends StatelessWidget {
                           style: theme.textTheme.headlineSmall
                               ?.copyWith(color: AppColors.primary)),
                       const SizedBox(width: 4),
-                      Text('/ month', style: theme.textTheme.bodySmall),
+                      Text(l10n.plans_per_month,
+                          style: theme.textTheme.bodySmall),
                     ],
                   ),
                   const SizedBox(height: 12),
-                  _feature(theme, 'Up to 5 active listings'),
-                  _feature(theme, 'Receive adoption requests'),
-                  _feature(theme, 'Community profile'),
+                  _feature(theme, l10n.plans_free_feat1),
+                  _feature(theme, l10n.plans_free_feat2),
+                  _feature(theme, l10n.plans_free_feat3),
                   const SizedBox(height: 6),
                   // "Current plan": no action
                   CustomButton(
-                    label: 'Current plan',
+                    label: l10n.plans_current_plan,
                     kind: ButtonKind.secondary,
                     onPressed: () {},
                   ),
@@ -124,14 +127,14 @@ class ChoosePlanScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('COMMUNITY PLUS',
+                        Text(l10n.plans_plus_badge,
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: AppColors.green,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 1,
                             )),
                         const SizedBox(height: 4),
-                        Text('More reach, more rescues',
+                        Text(l10n.plans_plus_title,
                             style: theme.textTheme.titleLarge
                                 ?.copyWith(color: Colors.white)),
                         const SizedBox(height: 6),
@@ -142,20 +145,19 @@ class ChoosePlanScreen extends StatelessWidget {
                                 style: theme.textTheme.headlineSmall
                                     ?.copyWith(color: _orange)),
                             const SizedBox(width: 4),
-                            Text('/ month',
+                            Text(l10n.plans_per_month,
                                 style: theme.textTheme.bodySmall
                                     ?.copyWith(color: Colors.white70)),
                           ],
                         ),
                         const SizedBox(height: 12),
-                        _feature(theme, 'Unlimited active listings', dark: true),
-                        _feature(theme, 'Priority search placement', dark: true),
-                        _feature(theme, 'Shelter dashboard & insights',
-                            dark: true),
-                        _feature(theme, 'Verified partner highlight', dark: true),
+                        _feature(theme, l10n.plans_plus_feat1, dark: true),
+                        _feature(theme, l10n.plans_plus_feat2, dark: true),
+                        _feature(theme, l10n.plans_plus_feat3, dark: true),
+                        _feature(theme, l10n.plans_plus_feat4, dark: true),
                         const SizedBox(height: 6),
                         CustomButton(
-                          label: 'Choose Community Plus',
+                          label: l10n.plans_choose_plus,
                           onPressed: () => Navigator.push(
                             context,
                             MaterialPageRoute(
@@ -177,7 +179,7 @@ class ChoosePlanScreen extends StatelessWidget {
                         borderRadius:
                             BorderRadius.only(bottomLeft: Radius.circular(12)),
                       ),
-                      child: Text('MOST LOVED',
+                      child: Text(l10n.plans_most_loved,
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: Colors.white,
                             fontWeight: FontWeight.w700,

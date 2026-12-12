@@ -452,4 +452,656 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get directory_verified => 'Verified';
+
+  @override
+  String get profile_title => 'My profile';
+
+  @override
+  String get profile_load_error => 'Could not load profile';
+
+  @override
+  String get profile_retry => 'Retry';
+
+  @override
+  String get profile_try_again => 'Try again';
+
+  @override
+  String get profile_edit_button => 'Edit profile';
+
+  @override
+  String get profile_edit_my_button => 'Edit my profile';
+
+  @override
+  String get profile_role_adopter => 'Animal lover';
+
+  @override
+  String get profile_role_owner => 'Animal owner';
+
+  @override
+  String get profile_role_shelter => 'Verified shelter';
+
+  @override
+  String get profile_tab_saved => 'Saved animals';
+
+  @override
+  String get profile_tab_requests => 'My requests';
+
+  @override
+  String get profile_recent_requests => 'Recent requests';
+
+  @override
+  String get profile_saved_empty_title => 'No saved animals yet';
+
+  @override
+  String get profile_saved_empty_subtitle =>
+      'Tap the heart on an animal to save it here.';
+
+  @override
+  String get profile_my_animals_title => 'My animals';
+
+  @override
+  String get profile_animals_posted => 'Animals posted';
+
+  @override
+  String profile_limit_reached(int limit) {
+    return 'You reached the limit of $limit animals';
+  }
+
+  @override
+  String get profile_remaining_one => 'You can post 1 more animal';
+
+  @override
+  String profile_remaining_many(int count) {
+    return 'You can post $count more animals';
+  }
+
+  @override
+  String get profile_my_animals_error => 'Could not load your animals';
+
+  @override
+  String get profile_my_animals_empty => 'You have not posted any animal yet.';
+
+  @override
+  String get profile_post_animal => 'Post an animal';
+
+  @override
+  String profile_delete_title(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get profile_delete_message =>
+      'This listing will be removed for everyone. This cannot be undone.';
+
+  @override
+  String get profile_delete_confirm => 'Delete';
+
+  @override
+  String get profile_animal_details_error => 'Could not load animal details.';
+
+  @override
+  String get profile_no_description => 'No description added yet.';
+
+  @override
+  String get profile_contact_shelter => 'Contact shelter';
+
+  @override
+  String get profile_stat_animals => 'Animals';
+
+  @override
+  String get profile_stat_adopted => 'Adopted';
+
+  @override
+  String get profile_stat_available => 'Available';
+
+  @override
+  String get profile_shelter_dashboard => 'Shelter dashboard';
+
+  @override
+  String get profile_about_us => 'About us';
+
+  @override
+  String get edit_profile_title => 'Edit profile';
+
+  @override
+  String get edit_profile_no_user => 'No user found';
+
+  @override
+  String get edit_profile_change_photo => 'Change photo';
+
+  @override
+  String get edit_profile_name_label => 'Full name';
+
+  @override
+  String get edit_profile_name_hint => 'Enter your name';
+
+  @override
+  String get edit_profile_email_label => 'Email';
+
+  @override
+  String get edit_profile_email_hint => 'Enter your email';
+
+  @override
+  String get edit_profile_phone_label => 'Phone number';
+
+  @override
+  String get edit_profile_phone_hint => 'Enter your phone';
+
+  @override
+  String get edit_profile_location_label => 'Location';
+
+  @override
+  String get edit_profile_location_hint => 'Enter your location';
+
+  @override
+  String get edit_profile_org_section => 'Organisation details';
+
+  @override
+  String get edit_profile_org_name_label => 'Organisation name';
+
+  @override
+  String get edit_profile_org_name_hint => 'Enter organisation name';
+
+  @override
+  String get edit_profile_desc_label => 'Description';
+
+  @override
+  String get edit_profile_desc_hint => 'Tell us about your organisation';
+
+  @override
+  String get edit_profile_save => 'Save changes';
+
+  @override
+  String get edit_profile_cancel => 'Cancel';
+
+  @override
+  String get settings_title => 'Settings';
+
+  @override
+  String get settings_choose_language => 'Choose your language';
+
+  @override
+  String get settings_language_error => 'Could not change the language';
+
+  @override
+  String get settings_section_preferences => 'PREFERENCES';
+
+  @override
+  String get settings_language => 'Language';
+
+  @override
+  String get settings_notifications => 'Notifications';
+
+  @override
+  String get settings_push => 'Push notifications';
+
+  @override
+  String get settings_previews => 'Message previews';
+
+  @override
+  String get settings_section_support => 'SUPPORT & LEGAL';
+
+  @override
+  String get settings_privacy => 'Privacy';
+
+  @override
+  String get settings_help => 'Help center';
+
+  @override
+  String get settings_about => 'About PetNet';
+
+  @override
+  String get settings_section_account => 'ACCOUNT';
+
+  @override
+  String get settings_logout => 'Log out';
+
+  @override
+  String get settings_logout_confirm_msg => 'Are you sure you want to log out?';
+
+  @override
+  String get settings_delete_account => 'Delete account';
+
+  @override
+  String get help_title_help => 'Help center';
+
+  @override
+  String get help_title_privacy => 'Privacy';
+
+  @override
+  String get help_title_about => 'About PetNet';
+
+  @override
+  String get help_faq_heading => 'Frequently asked questions';
+
+  @override
+  String get help_faq1_q => 'How does adoption work?';
+
+  @override
+  String get help_faq1_a =>
+      'Send a thoughtful request from an animal\'s profile. The poster will contact you to arrange a safe meeting and next steps.';
+
+  @override
+  String get help_faq2_q => 'Are organizations verified?';
+
+  @override
+  String get help_faq2_a =>
+      'Shelters and vets are reviewed by PetNet before they get the Verified badge.';
+
+  @override
+  String get help_faq3_q => 'How can I report a listing?';
+
+  @override
+  String get help_privacy_heading => 'Privacy, simply explained';
+
+  @override
+  String get help_privacy_card_title => 'Your trust matters.';
+
+  @override
+  String get help_privacy_card_body =>
+      'We only collect what PetNet needs to connect animals with safe homes. Your contact details are never sold, and precise addresses stay private until you choose to share them.';
+
+  @override
+  String get help_legal_terms => 'Terms of use';
+
+  @override
+  String get help_legal_policy => 'Full privacy policy';
+
+  @override
+  String get help_legal_contact => 'Contact PetNet';
+
+  @override
+  String get help_about_tagline =>
+      'A kinder network for Algeria\'s animals and the people who care for them.';
+
+  @override
+  String get help_about_mission_title => 'Our mission';
+
+  @override
+  String get help_about_mission_body =>
+      'PetNet connects shelters, owners and adopters across Algeria, so every animal can find a safe and loving home.';
+
+  @override
+  String get help_about_version => 'Version';
+
+  @override
+  String get post_title => 'Post an animal';
+
+  @override
+  String get post_save_draft => 'Save draft';
+
+  @override
+  String get post_subtitle => 'Help the right family get to know them.';
+
+  @override
+  String post_quota_used(int used, int limit) {
+    return '$used of $limit used';
+  }
+
+  @override
+  String get post_gallery_error => 'Could not open the gallery';
+
+  @override
+  String get post_fix_fields => 'Please fix the highlighted fields';
+
+  @override
+  String get post_photo_required => 'Add at least one photo';
+
+  @override
+  String get post_add_photos => 'Add photos';
+
+  @override
+  String post_up_to_photos(int max) {
+    return 'Up to $max';
+  }
+
+  @override
+  String get post_name_label => 'Animal\'s name';
+
+  @override
+  String get post_name_hint => 'e.g. Rami';
+
+  @override
+  String get post_name_required => 'Enter the animal\'s name';
+
+  @override
+  String get post_species_label => 'Species';
+
+  @override
+  String get post_species_cat => 'Cat';
+
+  @override
+  String get post_species_dog => 'Dog';
+
+  @override
+  String get post_species_bird => 'Bird';
+
+  @override
+  String get post_species_rabbit => 'Rabbit';
+
+  @override
+  String get post_species_other => 'Other';
+
+  @override
+  String get post_age_label => 'Age';
+
+  @override
+  String get post_age_hint => 'Example: 2 years';
+
+  @override
+  String get post_age_required => 'Enter the age';
+
+  @override
+  String get post_age_invalid =>
+      'Use a format like \"2 years\" or \"8 months\"';
+
+  @override
+  String get post_sex_label => 'Sex';
+
+  @override
+  String get post_sex_male => 'Male';
+
+  @override
+  String get post_sex_female => 'Female';
+
+  @override
+  String get post_sex_unknown => 'Unknown';
+
+  @override
+  String get post_size_label => 'Size';
+
+  @override
+  String get post_size_small => 'Small';
+
+  @override
+  String get post_size_medium => 'Medium';
+
+  @override
+  String get post_size_large => 'Large';
+
+  @override
+  String get post_vaccination_label => 'Vaccination';
+
+  @override
+  String get post_vaccination_yes => 'Vaccinated';
+
+  @override
+  String get post_vaccination_no => 'Not vaccinated';
+
+  @override
+  String get post_vaccination_unknown => 'Unknown';
+
+  @override
+  String get post_notes_label => 'Additional information';
+
+  @override
+  String get post_notes_hint => 'Describe the animal and its personality...';
+
+  @override
+  String get post_submit_button => 'Post animal';
+
+  @override
+  String get post_cancel_button => 'Cancel';
+
+  @override
+  String get dashboard_welcome_back => 'Welcome back,';
+
+  @override
+  String get dashboard_active_listings => 'Active listings';
+
+  @override
+  String get dashboard_placed_month => 'Placed this month';
+
+  @override
+  String get dashboard_incoming_requests => 'Incoming requests';
+
+  @override
+  String get dashboard_see_all => 'See all';
+
+  @override
+  String get dashboard_caught_up => 'You\'re all caught up';
+
+  @override
+  String get dashboard_post_animal => 'Post an animal';
+
+  @override
+  String get dashboard_free_plan_badge => 'FREE PLAN';
+
+  @override
+  String get dashboard_free_plan_usage => '2 of 2 free animals used';
+
+  @override
+  String get dashboard_subscribe_cta => 'Subscribe for 3 or more animals';
+
+  @override
+  String get dashboard_plus_badge => 'COMMUNITY PLUS';
+
+  @override
+  String get dashboard_active_badge => 'Active';
+
+  @override
+  String get dashboard_plus_title => 'Community Plus — Active';
+
+  @override
+  String get dashboard_plus_subtitle =>
+      'Unlimited animals · Renews 12 June 2025';
+
+  @override
+  String get dashboard_manage_sub => 'Manage subscription ›';
+
+  @override
+  String get plans_title => 'Choose your plan';
+
+  @override
+  String get plans_subtitle =>
+      'Simple support for people doing big-hearted work.';
+
+  @override
+  String get plans_free_badge => 'FREE';
+
+  @override
+  String get plans_free_title => 'Community Basics';
+
+  @override
+  String get plans_per_month => '/ month';
+
+  @override
+  String get plans_free_feat1 => 'Up to 5 active listings';
+
+  @override
+  String get plans_free_feat2 => 'Receive adoption requests';
+
+  @override
+  String get plans_free_feat3 => 'Community profile';
+
+  @override
+  String get plans_current_plan => 'Current plan';
+
+  @override
+  String get plans_plus_badge => 'COMMUNITY PLUS';
+
+  @override
+  String get plans_plus_title => 'More reach, more rescues';
+
+  @override
+  String get plans_plus_feat1 => 'Unlimited active listings';
+
+  @override
+  String get plans_plus_feat2 => 'Priority search placement';
+
+  @override
+  String get plans_plus_feat3 => 'Shelter dashboard & insights';
+
+  @override
+  String get plans_plus_feat4 => 'Verified partner highlight';
+
+  @override
+  String get plans_choose_plus => 'Choose Community Plus';
+
+  @override
+  String get plans_most_loved => 'MOST LOVED';
+
+  @override
+  String get limit_sheet_title => 'Free plan limit reached';
+
+  @override
+  String get limit_sheet_body =>
+      'Subscribe to post 3 or more animals and manage all requests.';
+
+  @override
+  String get limit_sheet_per_month => 'per month';
+
+  @override
+  String get limit_sheet_see_plans => 'See plans';
+
+  @override
+  String get limit_sheet_not_now => 'Not now';
+
+  @override
+  String get sub_title => 'Subscription request';
+
+  @override
+  String get sub_sent_snackbar => 'Subscription request sent (demo only)';
+
+  @override
+  String get sub_plan_name => 'Community Plus';
+
+  @override
+  String get sub_plan_price => '1,200 DA / month';
+
+  @override
+  String get sub_change => 'Change';
+
+  @override
+  String get sub_choose_method => 'Choose payment method';
+
+  @override
+  String get sub_method_baridimob => 'BaridiMob';
+
+  @override
+  String get sub_method_ccp => 'CCP transfer';
+
+  @override
+  String get sub_method_transfer_desc => 'Transfer details shown next';
+
+  @override
+  String get sub_method_cash => 'Cash at partner';
+
+  @override
+  String get sub_method_cash_desc => 'Selected partner locations';
+
+  @override
+  String get sub_payment_ref_label => 'PAYMENT REFERENCE';
+
+  @override
+  String get sub_payment_ref_help =>
+      'Please include this reference with your transfer so we can confirm it quickly.';
+
+  @override
+  String get sub_upload_receipt => 'Upload receipt';
+
+  @override
+  String get sub_upload_title => 'Upload payment receipt';
+
+  @override
+  String get sub_upload_formats => 'JPG, PNG or PDF';
+
+  @override
+  String get sub_waiting_title => 'Waiting for confirmation';
+
+  @override
+  String get sub_waiting_body =>
+      'Most payments are reviewed within one business day.';
+
+  @override
+  String get sub_submit_button => 'Submit request';
+
+  @override
+  String get requests_title => 'Requests';
+
+  @override
+  String get requests_tab_received => 'Received';
+
+  @override
+  String get requests_tab_sent => 'Sent';
+
+  @override
+  String get requests_caught_up => 'You\'re all caught up';
+
+  @override
+  String requests_item_title(String type, String animalName) {
+    return '$type request - $animalName';
+  }
+
+  @override
+  String get adopt_req_title => 'Send a request';
+
+  @override
+  String get adopt_req_sent => 'Request sent';
+
+  @override
+  String get adopt_req_adopt => 'Adopt';
+
+  @override
+  String get adopt_req_foster => 'Foster';
+
+  @override
+  String get adopt_req_housing_label => 'Your housing';
+
+  @override
+  String get adopt_req_housing_apartment => 'Apartment';
+
+  @override
+  String get adopt_req_housing_house => 'House with garden';
+
+  @override
+  String get adopt_req_housing_shared => 'Shared home';
+
+  @override
+  String get adopt_req_housing_other => 'Other';
+
+  @override
+  String get adopt_req_pets_label => 'Do you have other pets?';
+
+  @override
+  String get adopt_req_pets_none => 'No other pets';
+
+  @override
+  String get adopt_req_pets_cats => 'Yes, cats';
+
+  @override
+  String get adopt_req_pets_dogs => 'Yes, dogs';
+
+  @override
+  String get adopt_req_pets_other => 'Yes, other pets';
+
+  @override
+  String get adopt_req_exp_label => 'Animal care experience';
+
+  @override
+  String get adopt_req_exp_first => 'First-time pet parent';
+
+  @override
+  String get adopt_req_exp_some => 'Some experience';
+
+  @override
+  String get adopt_req_exp_experienced => 'Experienced owner';
+
+  @override
+  String get adopt_req_message_label => 'Message to the shelter';
+
+  @override
+  String adopt_req_message_hint(String name) {
+    return 'Tell them why $name would be happy with you...';
+  }
+
+  @override
+  String get adopt_req_note_title => 'A thoughtful note helps.';
+
+  @override
+  String get adopt_req_note_body =>
+      'Share your routine, household and what kind of home you can offer.';
+
+  @override
+  String get adopt_req_submit => 'Send request';
 }

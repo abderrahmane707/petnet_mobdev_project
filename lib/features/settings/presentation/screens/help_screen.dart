@@ -3,6 +3,7 @@ import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/widgets/coming_soon.dart';
 import 'package:petnet_mobdev_project/core/widgets/petnet_logo.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'report_listing_sheet.dart';
 
 /// Which part of "Help & about" to show (opened from Settings).
@@ -18,27 +19,12 @@ class HelpScreen extends StatefulWidget {
 }
 
 class _HelpScreenState extends State<HelpScreen> {
-  // An empty answer means the row opens another screen instead of expanding.
-  static const _faq = [
-    (
-      'How does adoption work?',
-      "Send a thoughtful request from an animal's profile. The poster will contact you to arrange a safe meeting and next steps.",
-    ),
-    (
-      'Are organizations verified?',
-      'Shelters and vets are reviewed by PetNet before they get the Verified badge.',
-    ),
-    ('How can I report a listing?', ''),
-  ];
-
-  static const _legal = ['Terms of use', 'Full privacy policy', 'Contact PetNet'];
-
   int _open = 0; // index of the expanded question (-1 = none)
 
-  String get _title => switch (widget.topic) {
-        HelpTopic.help => 'Help center',
-        HelpTopic.privacy => 'Privacy',
-        HelpTopic.about => 'About PetNet',
+  String _title(AppLocalizations l10n) => switch (widget.topic) {
+        HelpTopic.help => l10n.help_title_help,
+        HelpTopic.privacy => l10n.help_title_privacy,
+        HelpTopic.about => l10n.help_title_about,
       };
 
   Widget _card(List<Widget> rows) {
@@ -54,15 +40,21 @@ class _HelpScreenState extends State<HelpScreen> {
 
   // ---------- Help center ----------
 
-  List<Widget> _helpContent(ThemeData theme) {
+  List<Widget> _helpContent(ThemeData theme, AppLocalizations l10n) {
+    final faq = [
+      (l10n.help_faq1_q, l10n.help_faq1_a),
+      (l10n.help_faq2_q, l10n.help_faq2_a),
+      (l10n.help_faq3_q, ''),
+    ];
+
     return [
-      Text('Frequently asked questions', style: theme.textTheme.titleLarge),
+      Text(l10n.help_faq_heading, style: theme.textTheme.titleLarge),
       const SizedBox(height: 10),
       _card([
-        for (var i = 0; i < _faq.length; i++) ...[
+        for (var i = 0; i < faq.length; i++) ...[
           InkWell(
             onTap: () {
-              if (_faq[i].$2.isEmpty) {
+              if (faq[i].$2.isEmpty) {
                 showReportListingSheet(context); // page 31
               } else {
                 setState(() => _open = _open == i ? -1 : i);
@@ -77,7 +69,7 @@ class _HelpScreenState extends State<HelpScreen> {
                     children: [
                       Expanded(
                         child:
-                            Text(_faq[i].$1, style: theme.textTheme.titleSmall),
+                            Text(faq[i].$1, style: theme.textTheme.titleSmall),
                       ),
                       Icon(
                         _open == i
@@ -90,13 +82,13 @@ class _HelpScreenState extends State<HelpScreen> {
                   ),
                   if (_open == i) ...[
                     const SizedBox(height: 6),
-                    Text(_faq[i].$2, style: theme.textTheme.bodySmall),
+                    Text(faq[i].$2, style: theme.textTheme.bodySmall),
                   ],
                 ],
               ),
             ),
           ),
-          if (i < _faq.length - 1) const Divider(height: 1),
+          if (i < faq.length - 1) const Divider(height: 1),
         ],
       ]),
     ];
@@ -104,9 +96,15 @@ class _HelpScreenState extends State<HelpScreen> {
 
   // ---------- Privacy ----------
 
-  List<Widget> _privacyContent(ThemeData theme) {
+  List<Widget> _privacyContent(ThemeData theme, AppLocalizations l10n) {
+    final legal = [
+      l10n.help_legal_terms,
+      l10n.help_legal_policy,
+      l10n.help_legal_contact,
+    ];
+
     return [
-      Text('Privacy, simply explained', style: theme.textTheme.titleLarge),
+      Text(l10n.help_privacy_heading, style: theme.textTheme.titleLarge),
       const SizedBox(height: 10),
       Container(
         padding: const EdgeInsets.all(14),
@@ -118,14 +116,16 @@ class _HelpScreenState extends State<HelpScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Your trust matters.',
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: AppColors.green,
-                  fontWeight: FontWeight.w700,
-                )),
+            Text(
+              l10n.help_privacy_card_title,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: AppColors.green,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             const SizedBox(height: 2),
             Text(
-              'We only collect what PetNet needs to connect animals with safe homes. Your contact details are never sold, and precise addresses stay private until you choose to share them.',
+              l10n.help_privacy_card_body,
               style: theme.textTheme.bodySmall?.copyWith(color: AppColors.green),
             ),
           ],
@@ -133,22 +133,22 @@ class _HelpScreenState extends State<HelpScreen> {
       ),
       const SizedBox(height: 10),
       _card([
-        for (var i = 0; i < _legal.length; i++) ...[
+        for (var i = 0; i < legal.length; i++) ...[
           InkWell(
-            onTap: () => comingSoon(context, _legal[i]),
+            onTap: () => comingSoon(context, legal[i]),
             child: Padding(
               padding: const EdgeInsets.all(14),
               child: Row(
                 children: [
                   Expanded(
-                      child: Text(_legal[i], style: theme.textTheme.titleSmall)),
+                      child: Text(legal[i], style: theme.textTheme.titleSmall)),
                   const Icon(Icons.chevron_right,
                       size: 20, color: AppColors.brown),
                 ],
               ),
             ),
           ),
-          if (i < _legal.length - 1) const Divider(height: 1),
+          if (i < legal.length - 1) const Divider(height: 1),
         ],
       ]),
     ];
@@ -156,20 +156,20 @@ class _HelpScreenState extends State<HelpScreen> {
 
   // ---------- About ----------
 
-  List<Widget> _aboutContent(ThemeData theme) {
+  List<Widget> _aboutContent(ThemeData theme, AppLocalizations l10n) {
     return [
       const Center(child: PetNetLogo(size: 28)),
       const SizedBox(height: 8),
       Text(
-        "A kinder network for Algeria's animals and the people who care for them.",
+        l10n.help_about_tagline,
         textAlign: TextAlign.center,
         style: theme.textTheme.bodySmall,
       ),
       const SizedBox(height: 22),
-      Text('Our mission', style: theme.textTheme.titleLarge),
+      Text(l10n.help_about_mission_title, style: theme.textTheme.titleLarge),
       const SizedBox(height: 8),
       Text(
-        'PetNet connects shelters, owners and adopters across Algeria, so every animal can find a safe and loving home.',
+        l10n.help_about_mission_body,
         style: theme.textTheme.bodyMedium,
       ),
       const SizedBox(height: 18),
@@ -179,7 +179,9 @@ class _HelpScreenState extends State<HelpScreen> {
           child: Row(
             children: [
               Expanded(
-                  child: Text('Version', style: theme.textTheme.titleSmall)),
+                child: Text(l10n.help_about_version,
+                    style: theme.textTheme.titleSmall),
+              ),
               Text('1.0 (MVP)', style: theme.textTheme.bodySmall),
             ],
           ),
@@ -191,6 +193,7 @@ class _HelpScreenState extends State<HelpScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
       body: SafeArea(
@@ -204,7 +207,7 @@ class _HelpScreenState extends State<HelpScreen> {
                   onTap: () => Navigator.maybePop(context),
                 ),
                 Expanded(
-                  child: Text(_title,
+                  child: Text(_title(l10n),
                       textAlign: TextAlign.center,
                       style: theme.textTheme.titleLarge),
                 ),
@@ -213,9 +216,9 @@ class _HelpScreenState extends State<HelpScreen> {
             ),
             const SizedBox(height: 20),
             ...switch (widget.topic) {
-              HelpTopic.help => _helpContent(theme),
-              HelpTopic.privacy => _privacyContent(theme),
-              HelpTopic.about => _aboutContent(theme),
+              HelpTopic.help => _helpContent(theme, l10n),
+              HelpTopic.privacy => _privacyContent(theme, l10n),
+              HelpTopic.about => _aboutContent(theme, l10n),
             },
           ],
         ),
