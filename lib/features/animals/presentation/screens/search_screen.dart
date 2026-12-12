@@ -12,6 +12,7 @@ import 'package:petnet_mobdev_project/core/widgets/custom_text_field.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/widgets/removable_chip.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'animal_details_screen.dart';
 import 'filters_screen.dart';
 
@@ -32,11 +33,48 @@ class _SearchScreenState extends State<SearchScreen> {
   late final TextEditingController _searchCtrl;
   bool _suppressSearchListener = false;
 
-  String _sortLabel(AnimalSort sort) => switch (sort) {
-        AnimalSort.nearest => 'Nearest',
-        AnimalSort.farthest => 'Farthest',
-        AnimalSort.name => 'Name (A-Z)',
+  String _sortLabel(AppLocalizations l10n, AnimalSort sort) => switch (sort) {
+        AnimalSort.nearest => l10n.search_sort_nearest,
+        AnimalSort.farthest => l10n.search_sort_farthest,
+        AnimalSort.name => l10n.search_sort_name,
       };
+
+  String _chipLabel(AppLocalizations l10n, ActiveFilterChip chip) {
+    switch (chip.key) {
+      case 'species':
+        return switch (chip.label) {
+          'Dogs' => l10n.filters_species_dogs,
+          'Cats' => l10n.filters_species_cats,
+          'Birds' => l10n.filters_species_birds,
+          'Rabbits' => l10n.filters_species_rabbits,
+          'Other' => l10n.filters_species_other,
+          _ => chip.label,
+        };
+      case 'size':
+        return switch (chip.label) {
+          'Small' => l10n.filters_size_small,
+          'Medium' => l10n.filters_size_medium,
+          'Large' => l10n.filters_size_large,
+          _ => chip.label,
+        };
+      case 'sex':
+        return switch (chip.label) {
+          'Male' => l10n.filters_sex_male,
+          'Female' => l10n.filters_sex_female,
+          _ => chip.label,
+        };
+      case 'ageGroup':
+        return switch (chip.label) {
+          'Baby · under 6 months' => l10n.filters_age_baby,
+          'Young' => l10n.filters_age_young,
+          'Adult' => l10n.filters_age_adult,
+          'Senior' => l10n.filters_age_senior,
+          _ => chip.label,
+        };
+      default:
+        return chip.label;
+    }
+  }
 
   @override
   void initState() {
@@ -90,6 +128,7 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
       bottomNavigationBar: PetNetBottomNavBar(
@@ -110,7 +149,7 @@ class _SearchScreenState extends State<SearchScreen> {
               children: [
                 // Header
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                  padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 20, 0),
                   child: Row(
                     children: [
                       RoundIconButton(
@@ -119,7 +158,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       ),
                       Expanded(
                         child: Text(
-                          'Search',
+                          l10n.search_title,
                           textAlign: TextAlign.center,
                           style: theme.textTheme.titleLarge,
                         ),
@@ -132,12 +171,12 @@ class _SearchScreenState extends State<SearchScreen> {
 
                 // Search bar + filter button with badge
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: const EdgeInsetsDirectional.symmetric(horizontal: 20),
                   child: Row(
                     children: [
                       Expanded(
                         child: CustomTextField(
-                          hint: 'Search by name or breed',
+                          hint: l10n.search_hint,
                           prefixIcon: Icons.search,
                           controller: _searchCtrl,
                           suffix: state.searchQuery.isEmpty
@@ -164,9 +203,9 @@ class _SearchScreenState extends State<SearchScreen> {
                             onTap: () => _openFilters(filters),
                           ),
                           if (filters.activeCount > 0)
-                            Positioned(
+                            PositionedDirectional(
                               top: -5,
-                              right: -5,
+                              end: -5,
                               child: IgnorePointer(
                                 child: Container(
                                   width: 20,
@@ -200,11 +239,12 @@ class _SearchScreenState extends State<SearchScreen> {
                     height: 36,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      padding:
+                          const EdgeInsetsDirectional.symmetric(horizontal: 20),
                       itemCount: chips.length,
                       separatorBuilder: (_, _) => const SizedBox(width: 8),
                       itemBuilder: (_, i) => RemovableChip(
-                        label: chips[i].label,
+                        label: _chipLabel(l10n, chips[i]),
                         onRemove: () => context
                             .read<AnimalsCubit>()
                             .searchAnimals(
@@ -219,7 +259,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
                 // Result count + sort link
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: const EdgeInsetsDirectional.symmetric(horizontal: 20),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
@@ -228,14 +268,16 @@ class _SearchScreenState extends State<SearchScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'A FRIEND IS WAITING',
+                              l10n.search_eyebrow,
                               style: theme.textTheme.labelSmall?.copyWith(
                                 letterSpacing: 0.8,
                               ),
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '${results.length} ${results.length == 1 ? 'animal' : 'animals'} found',
+                              results.length == 1
+                                  ? l10n.search_result_one
+                                  : l10n.search_results_many(results.length),
                               style: theme.textTheme.titleLarge,
                             ),
                           ],
@@ -247,18 +289,18 @@ class _SearchScreenState extends State<SearchScreen> {
                         onSelected: (value) => context
                             .read<AnimalsCubit>()
                             .searchAnimals(sort: value),
-                        itemBuilder: (_) => const [
+                        itemBuilder: (_) => [
                           PopupMenuItem(
                             value: AnimalSort.nearest,
-                            child: Text('Nearest'),
+                            child: Text(l10n.search_sort_nearest),
                           ),
                           PopupMenuItem(
                             value: AnimalSort.farthest,
-                            child: Text('Farthest'),
+                            child: Text(l10n.search_sort_farthest),
                           ),
                           PopupMenuItem(
                             value: AnimalSort.name,
-                            child: Text('Name (A-Z)'),
+                            child: Text(l10n.search_sort_name),
                           ),
                         ],
                         child: Padding(
@@ -267,7 +309,7 @@ class _SearchScreenState extends State<SearchScreen> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                _sortLabel(state.activeSort),
+                                _sortLabel(l10n, state.activeSort),
                                 style: theme.textTheme.labelMedium?.copyWith(
                                   color: AppColors.primary,
                                 ),
@@ -314,7 +356,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                     ElevatedButton(
                                       onPressed: () =>
                                           context.read<AnimalsCubit>().load(),
-                                      child: const Text('Try again'),
+                                      child: Text(l10n.search_retry),
                                     ),
                                   ],
                                 ),
@@ -329,8 +371,8 @@ class _SearchScreenState extends State<SearchScreen> {
                               : results.isEmpty
                                   ? Center(
                                       child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 32),
+                                        padding: const EdgeInsetsDirectional
+                                            .symmetric(horizontal: 32),
                                         child: Column(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
@@ -341,14 +383,14 @@ class _SearchScreenState extends State<SearchScreen> {
                                             ),
                                             const SizedBox(height: 10),
                                             Text(
-                                              'No animals match your search',
+                                              l10n.search_empty_title,
                                               style:
                                                   theme.textTheme.titleMedium,
                                               textAlign: TextAlign.center,
                                             ),
                                             const SizedBox(height: 4),
                                             Text(
-                                              'Try adjusting your filters or search term.',
+                                              l10n.search_empty_subtitle,
                                               style: theme.textTheme.bodySmall,
                                               textAlign: TextAlign.center,
                                             ),
@@ -367,8 +409,9 @@ class _SearchScreenState extends State<SearchScreen> {
                                                       .read<AnimalsCubit>()
                                                       .resetSearch();
                                                 },
-                                                child: const Text(
-                                                    'Clear all filters'),
+                                                child: Text(
+                                                  l10n.search_clear_filters,
+                                                ),
                                               ),
                                             ],
                                           ],
@@ -376,8 +419,9 @@ class _SearchScreenState extends State<SearchScreen> {
                                       ),
                                     )
                                   : ListView.separated(
-                                      padding: const EdgeInsets.fromLTRB(
-                                          20, 0, 20, 20),
+                                      padding:
+                                          const EdgeInsetsDirectional.fromSTEB(
+                                              20, 0, 20, 20),
                                       itemCount: results.length,
                                       separatorBuilder: (_, _) =>
                                           const SizedBox(height: 12),

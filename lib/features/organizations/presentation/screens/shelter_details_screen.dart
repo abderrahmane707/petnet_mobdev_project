@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:petnet_mobdev_project/features/animals/data/dummy_animals.dart';
-import 'package:petnet_mobdev_project/features/messages/data/message_data.dart';
+import 'package:petnet_mobdev_project/core/services/external_launcher.dart';
+import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
+import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
+import 'package:petnet_mobdev_project/features/messages/logic/messages_cubit.dart';
 import 'package:petnet_mobdev_project/features/organizations/data/organization_data.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
@@ -39,7 +42,8 @@ class ShelterDetailsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final topInset = MediaQuery.paddingOf(context).top;
-    final careAnimals = kAnimals
+    final allAnimals = context.watch<AnimalsCubit>().state.animals;
+    final careAnimals = allAnimals
         .where(
           (a) =>
               a.shelterName.toLowerCase() == organization.name.toLowerCase(),
@@ -175,6 +179,13 @@ class ShelterDetailsScreen extends StatelessWidget {
                         child: _InfoCard(
                           label: 'Phone',
                           value: organization.phone,
+                          onTap: () async {
+                            final result =
+                                await callNumber(organization.phone);
+                            if (!result.state && context.mounted) {
+                              MySnackBar.error(context, result.message);
+                            }
+                          },
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -188,23 +199,65 @@ class ShelterDetailsScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
 
-                  // Message shelter CTA
-                  CustomButton(
-                    label: _messageLabel,
-                    icon: Icons.chat_bubble_outline,
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => ChatScreen(
-                          thread: threadForRecipient(
-                            organization.name,
-                            animal: careAnimals.isNotEmpty
+                  // Message shelter CTA + WhatsApp icon button
+                  Row(
+                    children: [
+                      Expanded(
+                        child: CustomButton(
+                          label: _messageLabel,
+                          icon: Icons.chat_bubble_outline,
+                          onPressed: () async {
+                            final navigator = Navigator.of(context);
+                            final linkedAnimal = careAnimals.isNotEmpty
                                 ? careAnimals.first
-                                : null,
+                                : null;
+                            final thread = await context
+                                .read<MessagesCubit>()
+                                .resolveThreadForRecipient(
+                                  organization.name,
+                                  avatar: linkedAnimal?.image ??
+                                      'assets/images/profile.png',
+                                );
+                            if (!context.mounted) return;
+                            navigator.push(
+                              MaterialPageRoute(
+                                builder: (_) => ChatScreen(
+                                  thread: thread,
+                                  animal: linkedAnimal,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Material(
+                        color: AppColors.surface,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.md),
+                          side: const BorderSide(color: AppColors.border),
+                        ),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(AppRadius.md),
+                          onTap: () async {
+                            final result =
+                                await openWhatsApp(organization.phone);
+                            if (!result.state && context.mounted) {
+                              MySnackBar.error(context, result.message);
+                            }
+                          },
+                          child: const SizedBox(
+                            width: 52,
+                            height: 52,
+                            child: Icon(
+                              Icons.chat_outlined,
+                              color: AppColors.green,
+                              size: 22,
+                            ),
                           ),
                         ),
                       ),
-                    ),
+                    ],
                   ),
                   const SizedBox(height: 22),
 
@@ -281,13 +334,18 @@ class ShelterDetailsScreen extends StatelessWidget {
 class _InfoCard extends StatelessWidget {
   final String label;
   final String value;
+  final VoidCallback? onTap;
 
-  const _InfoCard({required this.label, required this.value});
+  const _InfoCard({
+    required this.label,
+    required this.value,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Container(
+    final card = Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: AppColors.surface,
@@ -307,6 +365,12 @@ class _InfoCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+    if (onTap == null) return card;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: card,
     );
   }
 }

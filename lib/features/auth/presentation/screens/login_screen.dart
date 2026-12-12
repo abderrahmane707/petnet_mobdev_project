@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:petnet_mobdev_project/core/database/mock_data.dart';
-import 'package:petnet_mobdev_project/features/auth/data/app_session.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
+import 'package:petnet_mobdev_project/core/utils/return_result.dart';
 import 'package:petnet_mobdev_project/core/widgets/coming_soon.dart';
-import 'package:petnet_mobdev_project/core/widgets/custom_button.dart';
+import 'package:petnet_mobdev_project/core/widgets/my_progress_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_text_field.dart';
 import 'package:petnet_mobdev_project/core/widgets/petnet_logo.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/screens/home_screen.dart';
+import 'package:petnet_mobdev_project/features/auth/logic/auth_cubit.dart';
+import 'package:petnet_mobdev_project/features/profile/logic/profile_cubit.dart';
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'signup_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -29,28 +32,42 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _signIn() {
+  Future<ReturnResult> _signIn() async {
+    final l10n = AppLocalizations.of(context)!;
     if (!_submitted) setState(() => _submitted = true);
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      return ReturnResult.fail(l10n.login_fix_fields);
+    }
 
-    // MVP: no backend, clear signup session so Home falls back to defaults.
-    appSession.clear();
-    selectedUserRole = roleForEmail(_emailCtrl.text);
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (_) => const HomeScreen()),
-      (route) => false,
+    final authCubit = context.read<AuthCubit>();
+    final profileCubit = context.read<ProfileCubit>();
+    final navigator = Navigator.of(context);
+
+    final result = await authCubit.signIn(
+      email: _emailCtrl.text,
+      password: _passwordCtrl.text,
     );
+
+    if (result.state && mounted) {
+      await profileCubit.load();
+      if (!mounted) return result;
+      navigator.pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const HomeScreen()),
+        (route) => false,
+      );
+    }
+    return result;
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+          padding: const EdgeInsetsDirectional.fromSTEB(24, 24, 24, 24),
           child: Form(
             key: _formKey,
             autovalidateMode: _submitted
@@ -60,51 +77,69 @@ class _LoginScreenState extends State<LoginScreen> {
               children: [
                 const PetNetLogo(size: 24),
                 const SizedBox(height: 56),
-                Text('Welcome back', style: theme.textTheme.headlineMedium),
+                Text(l10n.login_title, style: theme.textTheme.headlineMedium),
                 const SizedBox(height: 6),
-                Text('Your new friend might be waiting.',
-                    style: theme.textTheme.bodyMedium
-                        ?.copyWith(color: AppColors.textSecondary)),
+                Text(
+                  l10n.login_subtitle,
+                  style: theme.textTheme.bodyMedium
+                      ?.copyWith(color: AppColors.textSecondary),
+                ),
                 const SizedBox(height: 32),
                 CustomTextField(
-                  label: 'Email',
-                  hint: 'hello@example.com',
+                  label: l10n.login_email_label,
+                  hint: l10n.login_email_hint,
                   prefixIcon: Icons.mail_outline,
                   controller: _emailCtrl,
                   keyboardType: TextInputType.emailAddress,
-                  validator: validateEmailField,
+                  validator: (v) {
+                    final text = v?.trim() ?? '';
+                    if (text.isEmpty) return l10n.login_email_required;
+                    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                        .hasMatch(text)) {
+                      return l10n.login_email_invalid;
+                    }
+                    return null;
+                  },
                 ),
                 const SizedBox(height: 16),
                 CustomTextField(
-                  label: 'Password',
-                  hint: 'Your password',
+                  label: l10n.login_password_label,
+                  hint: l10n.login_password_hint,
                   prefixIcon: Icons.lock_outline,
                   controller: _passwordCtrl,
                   isPassword: true,
-                  validator: (v) =>
-                      (v == null || v.isEmpty) ? 'Enter your password' : null,
+                  validator: (v) => (v == null || v.isEmpty)
+                      ? l10n.login_password_required
+                      : null,
                 ),
                 Align(
-                  alignment: Alignment.centerRight,
+                  alignment: AlignmentDirectional.centerEnd,
                   child: TextButton(
-                    onPressed: () => comingSoon(context, 'Password reset'),
-                    child: const Text('Forgot password?'),
+                    onPressed: () =>
+                        comingSoon(context, l10n.login_password_reset_feature),
+                    child: Text(l10n.login_forgot_password),
                   ),
                 ),
                 const SizedBox(height: 8),
-                CustomButton(label: 'Sign in', onPressed: _signIn),
+                MyProgressButton(
+                  label: l10n.login_sign_in_button,
+                  onPressed: _signIn,
+                ),
                 const SizedBox(height: 20),
                 Wrap(
                   alignment: WrapAlignment.center,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Text('New to PetNet?', style: theme.textTheme.bodyMedium),
+                    Text(
+                      l10n.login_new_to_petnet,
+                      style: theme.textTheme.bodyMedium,
+                    ),
                     TextButton(
                       onPressed: () => Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(builder: (_) => const SignupScreen()),
                       ),
-                      child: const Text('Create account'),
+                      child: Text(l10n.login_create_account_link),
                     ),
                   ],
                 ),
