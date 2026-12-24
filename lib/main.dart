@@ -1,8 +1,11 @@
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:petnet_mobdev_project/core/services/sync/sync_controller.dart';
 import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'package:petnet_mobdev_project/features/settings/logic/settings_state.dart';
 import 'package:get_it/get_it.dart';
@@ -90,10 +93,48 @@ class PetNetApp extends StatelessWidget {
             locale: Locale(settings.language),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
+            builder: (context, child) => _SessionReloader(
+              child: child ?? const SizedBox.shrink(),
+            ),
             home: const SplashScreen(),
           );
         },
       ),
     );
   }
+}
+
+class _SessionReloader extends StatefulWidget {
+  final Widget child;
+
+  const _SessionReloader({required this.child});
+
+  @override
+  State<_SessionReloader> createState() => _SessionReloaderState();
+}
+
+class _SessionReloaderState extends State<_SessionReloader> {
+  StreamSubscription<void>? _sub;
+
+  @override
+  void initState() {
+    super.initState();
+    _sub = SyncController.instance.sessionReset.listen((_) {
+      if (!mounted) return;
+      context.read<SavedCubit>().load();
+      context.read<RequestsCubit>().load();
+      context.read<MessagesCubit>().loadThreads();
+      context.read<NotificationsCubit>().load();
+      context.read<MyAnimalsCubit>().load();
+    });
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

@@ -84,6 +84,7 @@ class _ShelterProfileScreenState extends State<ShelterProfileScreen> {
       case AnimalStatus.pending:
         return BadgeKind.pending;
       case AnimalStatus.adopted:
+      case AnimalStatus.deleted:
         return BadgeKind.adopted;
       case AnimalStatus.available:
         return BadgeKind.available;
