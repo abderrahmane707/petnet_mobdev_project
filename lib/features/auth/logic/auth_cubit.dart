@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:petnet_mobdev_project/core/services/sync/sync_controller.dart';
 import 'package:petnet_mobdev_project/core/utils/return_result.dart';
 import 'package:petnet_mobdev_project/features/auth/data/auth_repository.dart';
 import 'auth_state.dart';
@@ -22,6 +24,10 @@ class AuthCubit extends Cubit<AuthState> {
           isSignedIn: false,
         ));
       } else {
+        if (user.id.isNotEmpty) {
+          await _startSync(user.id);
+          if (isClosed) return;
+        }
         emit(AuthState(
           status: AuthStatus.done,
           isSignedIn: true,
@@ -64,10 +70,15 @@ class AuthCubit extends Cubit<AuthState> {
 
     if (!isClosed) {
       if (result.state) {
+        final uid = _repository.currentUid;
+        if (uid != null && uid.isNotEmpty) {
+          await _startSync(uid);
+          if (isClosed) return result;
+        }
         emit(AuthState(
           status: AuthStatus.done,
           isSignedIn: true,
-          userId: _repository.currentUid,
+          userId: uid,
           name: name.trim(),
           email: email.trim(),
           role: role.trim().toLowerCase(),
@@ -97,6 +108,10 @@ class AuthCubit extends Cubit<AuthState> {
     if (!isClosed) {
       if (result.state) {
         final uid = _repository.currentUid ?? '';
+        if (uid.isNotEmpty) {
+          await _startSync(uid);
+          if (isClosed) return result;
+        }
         final localUser = await _repository.loadLocalUser(uid);
         if (isClosed) return result;
         emit(AuthState(
@@ -121,6 +136,11 @@ class AuthCubit extends Cubit<AuthState> {
 
   Future<ReturnResult> signOut() async {
     emit(state.copyWith(status: AuthStatus.loading, message: ''));
+    try {
+      await SyncController.instance.stop();
+    } catch (e) {
+      debugPrint('[sync] AuthCubit: stop failed during signOut: $e');
+    }
     final result = await _repository.signOut();
 
     if (!isClosed) {
@@ -138,5 +158,13 @@ class AuthCubit extends Cubit<AuthState> {
       }
     }
     return result;
+  }
+
+  Future<void> _startSync(String uid) async {
+    try {
+      await SyncController.instance.start(uid);
+    } catch (e) {
+      debugPrint('[sync] AuthCubit: start failed for $uid: $e');
+    }
   }
 }
