@@ -1,0 +1,125 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // ---- Users (public) ----
+    match /users/{uid} {
+      allow read: if isSignedIn();
+
+      // Create own doc with valid role, and NO 'verified' field allowed.
+      allow create: if isOwner(uid)
+        && request.resource.data.role in ['adopter', 'owner', 'shelter']
+        && !('verified' in request.resource.data);
+
+      // Update ONLY allow-listed public profile fields (no role, no verified).
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['name', 'wilaya', 'orgName', 'about', 'avatar', 'contactPhone']);
+
+      // ---- Private user data ----
+      match /private/{doc} {
+        allow read, write: if isOwner(uid);
+      }
+
+      // ---- Saved animals ----
+      match /saved/{animalId} {
+        allow read, write: if isOwner(uid);
+      }
+
+      // ---- Notifications ----
+      match /notifications/{nid} {
+        allow read: if isOwner(uid);
+        allow create: if isSignedIn();
+        allow update: if isOwner(uid);
+      }
+    }
+
+    // ---- Animals (soft delete only) ----
+    match /animals/{id} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.status in ['available', 'pending', 'adopted', 'deleted'];
+      allow update: if isSignedIn()
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.status in ['available', 'pending', 'adopted', 'deleted'];
+      allow delete: if false; // Never hard-delete from client
+    }
+
+    // ---- Animal Photos ----
+    match /animal_photos/{photoId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && request.resource.data.ownerId == request.auth.uid;
+      allow delete: if isSignedIn()
+        && resource.data.ownerId == request.auth.uid;
+      allow update: if false;
+    }
+
+    // ---- Requests ----
+    match /requests/{id} {
+      allow read: if isSignedIn()
+        && (resource.data.requesterId == request.auth.uid
+            || resource.data.ownerId == request.auth.uid);
+
+      allow create: if isSignedIn()
+        && request.resource.data.requesterId == request.auth.uid
+        && request.resource.data.status == 'pending';
+
+      allow update: if isSignedIn()
+        && (resource.data.ownerId == request.auth.uid
+            || resource.data.requesterId == request.auth.uid)
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['status', 'updatedAt']);
+
+      allow delete: if false; // Soft delete via status = 'cancelled'
+    }
+
+    // ---- Conversations & Messages ----
+    match /conversations/{id} {
+      allow read, create, update: if isSignedIn()
+        && request.auth.uid in (resource == null
+            ? request.resource.data.participants
+            : resource.data.participants);
+
+      match /messages/{mid} {
+        allow read: if isSignedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/conversations/$(id)).data.participants;
+        allow create: if isSignedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/conversations/$(id)).data.participants
+          && request.resource.data.senderId == request.auth.uid;
+      }
+    }
+
+    // ---- Subscriptions ----
+    match /subscriptions/{id} {
+      allow read: if isSignedIn() && resource.data.uid == request.auth.uid;
+      allow create: if isSignedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending';
+      allow update, delete: if false; // Admin approves in Console
+    }
+
+    // ---- Reports ----
+    match /reports/{id} {
+      allow create: if isSignedIn()
+        && request.resource.data.reporterId == request.auth.uid;
+      allow read, update, delete: if false; // Admin only in Console
+    }
+
+    // ---- Organizations (vets & pet stores) ----
+    match /organizations/{id} {
+      allow read: if isSignedIn();
+      allow write: if false; // Admin / seed tool only
+    }
+  }
+}
