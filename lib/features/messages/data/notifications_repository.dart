@@ -4,6 +4,9 @@ import 'package:petnet_mobdev_project/core/utils/return_result.dart';
 import 'package:petnet_mobdev_project/features/messages/data/models/message_models.dart';
 import 'package:sqflite/sqflite.dart';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:petnet_mobdev_project/core/constants/cloud_paths.dart';
+
 class NotificationsRepository {
   static const String _table = 'notifications';
 
@@ -101,4 +104,28 @@ class NotificationsRepository {
       );
     }
   }
+
+/// Day 1 stub (Section 4.1 contract).
+  /// Full implementation with local notification & unread badge is done on Day 5 (B8).
+  Future<void> notify({
+    required String toUid,
+    required String kind,
+    required String title,
+    required String body,
+    String? animalId,
+  }) async {
+    await FirebaseFirestore.instance
+        .collection(CloudPaths.users)
+        .doc(toUid)
+        .collection(CloudPaths.notificationsSub)
+        .add({
+      CloudPaths.kind: kind,
+      CloudPaths.title: title,
+      CloudPaths.body: body,
+      CloudPaths.animalId: animalId,
+      CloudPaths.read: false,
+      CloudPaths.createdAt: FieldValue.serverTimestamp(),
+    });
+  }
+
 }
