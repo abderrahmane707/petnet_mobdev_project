@@ -1,10 +1,12 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:petnet_mobdev_project/core/services/image_storage_service.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
 import 'package:petnet_mobdev_project/features/animals/logic/animals_state.dart';
+import 'package:petnet_mobdev_project/features/animals/presentation/widgets/animal_image.dart';
 import 'package:petnet_mobdev_project/features/organizations/data/organization_data.dart';
 import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
 import 'package:petnet_mobdev_project/features/saved/logic/saved_cubit.dart';
@@ -32,19 +34,50 @@ class AnimalDetailsScreen extends StatefulWidget {
 }
 
 class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
+  final PageController _pageController = PageController();
   Animal? _fetchedAnimal;
+  List<String> _photoPaths = const [];
+  int _currentPage = 0;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
-      final fresh =
-          await context.read<AnimalsCubit>().getAnimalById(widget.animal.id);
+      final cubit = context.read<AnimalsCubit>();
+      final fresh = await cubit.getAnimalById(widget.animal.id);
       if (fresh != null && mounted) {
         setState(() => _fetchedAnimal = fresh);
       }
+      final loaded = await cubit.loadPhotos(fresh ?? widget.animal);
+      if (!mounted) return;
+      if (loaded.paths.isNotEmpty) {
+        setState(() {
+          _photoPaths = loaded.paths;
+          if (_currentPage >= loaded.paths.length) {
+            _currentPage = 0;
+          }
+        });
+      }
     });
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  Widget _photoPlaceholder() {
+    return Container(
+      color: AppColors.surfaceDim,
+      alignment: Alignment.center,
+      child: const Icon(
+        Icons.pets,
+        size: 64,
+        color: AppColors.brown,
+      ),
+    );
   }
 
   Animal _resolveAnimal(AnimalsState animalsState) {
@@ -112,6 +145,8 @@ class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
     final animalsState = context.watch<AnimalsCubit>().state;
     final a = _resolveAnimal(animalsState);
     final isSaved = context.watch<SavedCubit>().state.isSaved(a.id);
+    final photoCount = _photoPaths.isEmpty ? 1 : _photoPaths.length;
+    final displayPage = (_currentPage + 1).clamp(1, photoCount);
 
     return Scaffold(
       bottomNavigationBar: PetNetBottomNavBar(
@@ -135,27 +170,27 @@ class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      a.image.isEmpty
-                          ? Container(
-                              color: AppColors.surfaceDim,
-                              child: const Icon(
-                                Icons.pets,
-                                size: 64,
-                                color: AppColors.brown,
-                              ),
-                            )
-                          : Image(
-                              image: ImageStorageService.provider(a.image),
+                      PageView.builder(
+                        controller: _pageController,
+                        itemCount: photoCount,
+                        onPageChanged: (index) {
+                          setState(() => _currentPage = index);
+                        },
+                        itemBuilder: (_, index) {
+                          if (_photoPaths.isEmpty) {
+                            return AnimalImage(
+                              animal: a,
                               fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) => Container(
-                                color: AppColors.surfaceDim,
-                                child: const Icon(
-                                  Icons.pets,
-                                  size: 64,
-                                  color: AppColors.brown,
-                                ),
-                              ),
-                            ),
+                              iconSize: 64,
+                            );
+                          }
+                          return Image.file(
+                            File(_photoPaths[index]),
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => _photoPlaceholder(),
+                          );
+                        },
+                      ),
                       PositionedDirectional(
                         top: 12,
                         start: 12,
@@ -214,7 +249,7 @@ class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
                               ),
                               const SizedBox(width: 5),
                               Text(
-                                '1/4',
+                                '$displayPage / $photoCount',
                                 style: theme.textTheme.labelSmall?.copyWith(
                                   color: AppColors.white,
                                 ),

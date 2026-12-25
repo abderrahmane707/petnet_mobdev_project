@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:petnet_mobdev_project/core/services/image_storage_service.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
+import 'package:petnet_mobdev_project/features/animals/presentation/widgets/animal_image.dart';
 import 'package:petnet_mobdev_project/features/saved/logic/saved_cubit.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
@@ -86,24 +86,7 @@ class _AnimalCardState extends State<AnimalCard> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            a.image.isEmpty
-                ? Container(
-                    color: AppColors.surfaceDim,
-                    child:
-                        const Icon(Icons.pets, size: 40, color: AppColors.brown),
-                  )
-                : Image(
-                    image: ImageStorageService.provider(a.image),
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => Container(
-                      color: AppColors.surfaceDim,
-                      child: const Icon(
-                        Icons.pets,
-                        size: 40,
-                        color: AppColors.brown,
-                      ),
-                    ),
-                  ),
+            AnimalImage(animal: a, fit: BoxFit.cover, iconSize: 40),
             if (a.isUrgent && v != AnimalCardVariant.compact)
               const Positioned(
                 top: 10,
@@ -237,30 +220,12 @@ class _AnimalCardState extends State<AnimalCard> {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(AppRadius.md),
-            child: SizedBox(
+            child: AnimalImage(
+              animal: a,
+              fit: BoxFit.cover,
               width: 96,
               height: 96,
-              child: a.image.isEmpty
-                  ? Container(
-                      color: AppColors.surfaceDim,
-                      child: const Icon(
-                        Icons.pets,
-                        size: 36,
-                        color: AppColors.brown,
-                      ),
-                    )
-                  : Image(
-                      image: ImageStorageService.provider(a.image),
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => Container(
-                        color: AppColors.surfaceDim,
-                        child: const Icon(
-                          Icons.pets,
-                          size: 36,
-                          color: AppColors.brown,
-                        ),
-                      ),
-                    ),
+              iconSize: 36,
             ),
           ),
           const SizedBox(width: 12),

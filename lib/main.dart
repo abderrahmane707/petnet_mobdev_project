@@ -51,7 +51,7 @@ Future<void> main() async {
       name: 'Refuge El Rifq',
       email: 'shelter@petnet.dz',
       phone: '0550000000',
-      wilaya: 'Algiers',
+      wilaya: 'Alger',
       role: 'shelter',
       orgName: 'Refuge El Rifq',
     ),
