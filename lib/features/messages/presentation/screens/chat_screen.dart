@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:petnet_mobdev_project/core/services/image_storage_service.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
 import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
+import 'package:petnet_mobdev_project/features/animals/presentation/widgets/animal_image.dart';
 import 'package:petnet_mobdev_project/features/messages/data/models/message_models.dart';
 import 'package:petnet_mobdev_project/features/messages/logic/messages_cubit.dart';
 import 'package:petnet_mobdev_project/features/messages/logic/messages_state.dart';
@@ -174,31 +174,12 @@ class _ChatScreenState extends State<ChatScreen> {
                       children: [
                         ClipRRect(
                           borderRadius: BorderRadius.circular(AppRadius.sm),
-                          child: SizedBox(
+                          child: AnimalImage(
+                            animal: animal,
+                            fit: BoxFit.cover,
                             width: 44,
                             height: 44,
-                            child: animal.image.isEmpty
-                                ? Container(
-                                    color: AppColors.surfaceDim,
-                                    child: const Icon(
-                                      Icons.pets,
-                                      size: 22,
-                                      color: AppColors.brown,
-                                    ),
-                                  )
-                                : Image(
-                                    image: ImageStorageService.provider(
-                                        animal.image),
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (_, _, _) => Container(
-                                      color: AppColors.surfaceDim,
-                                      child: const Icon(
-                                        Icons.pets,
-                                        size: 22,
-                                        color: AppColors.brown,
-                                      ),
-                                    ),
-                                  ),
+                            iconSize: 22,
                           ),
                         ),
                         const SizedBox(width: 12),

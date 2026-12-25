@@ -3,9 +3,6 @@ import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:petnet_mobdev_project/core/constants/cloud_paths.dart';
 
-// TODO(CloudPaths): add `static const String location = 'location';` to CloudPaths.
-const String _locationField = 'location';
-
 enum AnimalStatus { available, pending, adopted, deleted }
 
 class Animal {
@@ -86,9 +83,10 @@ class Animal {
       ownerId: map['owner_id'] as String?,
       ownerName: map['owner_name'] as String?,
       wilaya: map['wilaya'] as String?,
+      photoCount: _asInt(map['photo_count']),
       thumb: _asThumbBytes(map['thumb']),
-      createdAt: (map['created_at'] as num?)?.toInt(),
-      updatedAt: (map['updated_at'] as num?)?.toInt(),
+      createdAt: _asTimestampMillis(map['created_at']),
+      updatedAt: _asTimestampMillis(map['updated_at']),
     );
   }
 
@@ -112,7 +110,7 @@ class Animal {
       CloudPaths.ownerName: ownerName,
       CloudPaths.ownerId: ownerId,
       CloudPaths.wilaya: wilaya,
-      _locationField: location,
+      CloudPaths.location: location,
       CloudPaths.health: health,
       CloudPaths.temperament: temperament,
       CloudPaths.story: story,
@@ -155,7 +153,7 @@ class Animal {
       condition: _asNullableString(data[CloudPaths.condition]),
       image: '',
       shelterName: _asString(data[CloudPaths.shelterName]),
-      location: _asString(data[_locationField]),
+      location: _asString(data[CloudPaths.location]),
       waitingDays: waitingDays,
       health: _asString(data[CloudPaths.health]),
       temperament: _asString(data[CloudPaths.temperament]),
@@ -195,6 +193,36 @@ class Animal {
     };
   }
 
+  /// Cloud-owned SQLite columns used by `AnimalsSync` during incremental
+  /// upserts. Intentionally omits local-only columns (`id`, `image`,
+  /// `cover_state`, `distance_km`, `waiting_days`) and includes `wilaya` only
+  /// when [includeWilaya] is true.
+  Map<String, Object?> toSyncRow({bool includeWilaya = false}) {
+    return {
+      'name': name,
+      'species': species,
+      'breed': breed,
+      'sex': sex,
+      'size': size,
+      'age_label': ageLabel,
+      'status': status.name,
+      'is_urgent': isUrgent ? 1 : 0,
+      'condition': condition,
+      'shelter_name': shelterName,
+      'owner_name': ownerName,
+      'owner_id': ownerId,
+      'location': location,
+      'health': health,
+      'temperament': temperament,
+      'story': story,
+      'photo_count': photoCount,
+      'thumb': thumb,
+      'created_at': createdAt,
+      'updated_at': updatedAt,
+      if (includeWilaya) 'wilaya': wilaya,
+    };
+  }
+
   static AnimalStatus _statusFromString(String? value) {
     switch (value?.trim().toLowerCase()) {
       case 'pending':
@@ -214,7 +242,11 @@ class Animal {
   static String? _asNullableString(Object? value) =>
       value is String ? value : null;
 
-  static int _asInt(Object? value) => value is num ? value.toInt() : 0;
+  static int _asInt(Object? value) {
+    if (value is num) return value.toInt();
+    if (value is String) return int.tryParse(value) ?? 0;
+    return 0;
+  }
 
   static bool _asBool(Object? value) => value is bool ? value : false;
 
@@ -222,6 +254,7 @@ class Animal {
     if (value is Timestamp) return value.millisecondsSinceEpoch;
     if (value is int) return value;
     if (value is num) return value.toInt();
+    if (value is String) return int.tryParse(value);
     return null;
   }
 

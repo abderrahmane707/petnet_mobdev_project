@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
+import 'package:petnet_mobdev_project/features/animals/presentation/widgets/animal_image.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
@@ -208,20 +209,12 @@ class _AdoptionRequestScreenState extends State<AdoptionRequestScreen> {
                           children: [
                             ClipRRect(
                               borderRadius: BorderRadius.circular(AppRadius.sm),
-                              child: SizedBox(
+                              child: AnimalImage(
+                                animal: animal,
+                                fit: BoxFit.cover,
                                 width: 52,
                                 height: 52,
-                                child: Image.asset(
-                                  animal.image,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, _, _) => Container(
-                                    color: AppColors.surfaceDim,
-                                    child: const Icon(
-                                      Icons.pets,
-                                      color: AppColors.brown,
-                                    ),
-                                  ),
-                                ),
+                                iconSize: 24,
                               ),
                             ),
                             const SizedBox(width: 12),

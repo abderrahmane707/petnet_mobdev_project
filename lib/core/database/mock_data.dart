@@ -82,7 +82,7 @@ const kMockUsers = [
     name: 'Rami',
     email: 'rami@example.com',
     phone: '0550000001',
-    wilaya: 'Algiers',
+    wilaya: 'Alger',
     role: 'Adopter',
     avatar: 'assets/images/rami.png',
   ),
@@ -103,7 +103,7 @@ const kMockShelters = [
   MockShelter(
     id: 's1',
     name: 'Refuge El Rifq',
-    location: 'Algiers',
+    location: 'Alger',
     phone: '0551000001',
     description: 'A shelter dedicated to helping animals find loving homes.',
     animalsCount: 12,

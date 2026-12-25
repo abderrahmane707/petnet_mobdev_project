@@ -19,7 +19,12 @@ class AnimalsRepository {
 
   Future<List<Animal>> getAll({AnimalSort sort = AnimalSort.nearest}) async {
     final db = await DbHelper.instance.database;
-    final rows = await db.query(_table, orderBy: _orderBy(sort));
+    final rows = await db.query(
+      _table,
+      where: '(status IS NULL OR status != ?)',
+      whereArgs: [AnimalStatus.deleted.name],
+      orderBy: _orderBy(sort),
+    );
     return rows.map(Animal.fromMap).toList();
   }
 
@@ -29,8 +34,8 @@ class AnimalsRepository {
     AnimalSort sort = AnimalSort.nearest,
   }) async {
     final db = await DbHelper.instance.database;
-    final where = <String>[];
-    final args = <Object?>[];
+    final where = <String>['(status IS NULL OR status != ?)'];
+    final args = <Object?>[AnimalStatus.deleted.name];
 
     final q1 = query.trim();
     final q2 = filters?.query.trim() ?? '';
@@ -84,8 +89,8 @@ class AnimalsRepository {
     final db = await DbHelper.instance.database;
     final rows = await db.query(
       _table,
-      where: 'id = ?',
-      whereArgs: [id],
+      where: 'id = ? AND (status IS NULL OR status != ?)',
+      whereArgs: [id, AnimalStatus.deleted.name],
       limit: 1,
     );
     if (rows.isEmpty) return null;
