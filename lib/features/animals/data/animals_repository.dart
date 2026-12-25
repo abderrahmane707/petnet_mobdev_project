@@ -1,4 +1,9 @@
+import 'dart:io';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:petnet_mobdev_project/core/constants/cloud_paths.dart';
 import 'package:petnet_mobdev_project/core/database/db_helper.dart';
+import 'package:petnet_mobdev_project/core/services/photo_upload_service.dart';
 import 'package:petnet_mobdev_project/core/utils/return_result.dart';
 import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
 import 'package:petnet_mobdev_project/features/animals/data/models/search_filters.dart';
@@ -8,6 +13,7 @@ enum AnimalSort { nearest, farthest, name }
 
 class AnimalsRepository {
   static const _table = 'animals';
+  final _photoUploadService = PhotoUploadService();
 
   static String newId() => 'a_${DateTime.now().microsecondsSinceEpoch}';
 
@@ -112,6 +118,71 @@ class AnimalsRepository {
       return const ReturnResult.ok('Animal posted');
     } catch (_) {
       return const ReturnResult.fail('Could not post animal.');
+    }
+  }
+
+  /// Day 2 (Task B3): Uploads photos + animal document to Firestore,
+  /// using Member A's Animal.toCloudMap(serverTimestamps: true).
+  Future<ReturnResult> postToCloud({
+    required Animal animal,
+    required List<String> localPhotoPaths,
+    String? ownerName,
+  }) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) {
+      return const ReturnResult.fail('Please sign in to post an animal.');
+    }
+    if (localPhotoPaths.isEmpty) {
+      return const ReturnResult.fail('Please add at least one photo.');
+    }
+
+    try {
+      // 1. Upload up to 3 full photos to animal_photos/{animalId}_{n}
+      final uploadedCount = await _photoUploadService.uploadAnimalPhotos(
+        animalId: animal.id,
+        ownerId: uid,
+        localPaths: localPhotoPaths,
+      );
+
+      // 2. Read the first photo bytes as thumbnail
+      final thumbBytes = await File(localPhotoPaths.first).readAsBytes();
+
+      // 3. Build Firestore payload using Member A's helper
+      final cloudMap = animal.toCloudMap(serverTimestamps: true);
+      cloudMap[CloudPaths.ownerId] = uid;
+      if (ownerName != null && ownerName.trim().isNotEmpty) {
+        cloudMap[CloudPaths.ownerName] = ownerName.trim();
+      }
+      cloudMap[CloudPaths.location] = animal.location;
+      cloudMap[CloudPaths.photoCount] = uploadedCount;
+      cloudMap[CloudPaths.thumb] = Blob(thumbBytes);
+
+      // 4. Write animals/{id} document
+      await FirebaseFirestore.instance
+          .collection(CloudPaths.animals)
+          .doc(animal.id)
+          .set(cloudMap);
+
+      // 5. Update local SQLite row with cloud metadata if it already exists
+      final db = await DbHelper.instance.database;
+      await db.update(
+        _table,
+        {
+          'owner_id': uid,
+          if (ownerName != null && ownerName.trim().isNotEmpty)
+            'owner_name': ownerName.trim(),
+          'photo_count': uploadedCount,
+          'thumb': thumbBytes,
+          'cover_state': 'synced',
+          'updated_at': DateTime.now().millisecondsSinceEpoch.toString(),
+        },
+        where: 'id = ?',
+        whereArgs: [animal.id],
+      );
+
+      return const ReturnResult.ok('Animal published to cloud');
+    } catch (e) {
+      return ReturnResult.fail('Cloud upload failed: $e');
     }
   }
 

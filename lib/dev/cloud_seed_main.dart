@@ -20,7 +20,8 @@ class CloudSeedScreen extends StatefulWidget {
 }
 
 class _CloudSeedScreenState extends State<CloudSeedScreen> {
-  String _log = 'Ready to seed Firestore.\nSign in first so security rules allow writes.';
+  String _log =
+      'Ready to seed Firestore.\nSign in first so security rules allow writes.';
   bool _busy = false;
 
   void _append(String msg) => setState(() => _log = '$_log\n$msg');
@@ -36,7 +37,7 @@ class _CloudSeedScreenState extends State<CloudSeedScreen> {
     final db = FirebaseFirestore.instance;
     final batch = db.batch();
 
-    // Minimal placeholder 1x1 PNG bytes for Day 1 seed (replace with real compressed photos on Day 2 B3)
+    // Minimal placeholder 1x1 PNG bytes for seed
     final placeholderThumb = Uint8List.fromList([
       0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D,
       0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
@@ -68,6 +69,7 @@ class _CloudSeedScreenState extends State<CloudSeedScreen> {
           CloudPaths.size: size,
           CloudPaths.ageLabel: age,
           CloudPaths.wilaya: wilaya,
+          CloudPaths.location: '$wilaya, Algeria',
           CloudPaths.status: 'available',
           CloudPaths.isUrgent: urgent,
           CloudPaths.ownerId: user.uid,
@@ -89,9 +91,63 @@ class _CloudSeedScreenState extends State<CloudSeedScreen> {
       }
 
       await batch.commit();
-      _append('OK: Seeded 7 animals + 7 animal_photos docs.');
+      _append('OK: Seeded 7 animals (with location) + 7 animal_photos docs.');
     } catch (e) {
       _append('ERROR seeding animals: $e');
+    } finally {
+      setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _seedDemoShelters() async {
+    setState(() => _busy = true);
+    final auth = FirebaseAuth.instance;
+    final db = FirebaseFirestore.instance;
+
+    final shelters = [
+      ('shelter1@petnet.dz', 'PetNet123!', 'Refuge El Rifq', 'Alger', '0550000001'),
+      ('shelter2@petnet.dz', 'PetNet123!', 'Paws of Oran', 'Oran', '0550000002'),
+      ('shelter3@petnet.dz', 'PetNet123!', 'Blida Rescue', 'Blida', '0550000003'),
+    ];
+
+    try {
+      for (final (email, password, name, wilaya, phone) in shelters) {
+        try {
+          final cred = await auth.createUserWithEmailAndPassword(
+            email: email,
+            password: password,
+          );
+          final uid = cred.user!.uid;
+
+          // Public profile (no 'verified' field so security rules allow create)
+          await db.collection(CloudPaths.users).doc(uid).set({
+            CloudPaths.name: name,
+            CloudPaths.role: 'shelter',
+            CloudPaths.wilaya: wilaya,
+            CloudPaths.orgName: name,
+            CloudPaths.about: 'Verified rescue shelter on PetNet.',
+            CloudPaths.contactPhone: phone,
+            CloudPaths.createdAt: FieldValue.serverTimestamp(),
+          });
+
+          // Private account doc
+          await db
+              .collection(CloudPaths.users)
+              .doc(uid)
+              .collection(CloudPaths.privateSub)
+              .doc(CloudPaths.privateAccountDoc)
+              .set({
+            CloudPaths.email: email,
+            CloudPaths.phone: phone,
+          });
+
+          _append('OK: Created shelter $email');
+        } on FirebaseAuthException catch (e) {
+          _append('SKIP ($email): ${e.code}');
+        }
+      }
+    } catch (e) {
+      _append('ERROR seeding shelters: $e');
     } finally {
       setState(() => _busy = false);
     }
@@ -101,17 +157,26 @@ class _CloudSeedScreenState extends State<CloudSeedScreen> {
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
     return Scaffold(
-      appBar: AppBar(title: const Text('Cloud Seed Tool (Day 1)')),
+      appBar: AppBar(title: const Text('Cloud Seed Tool (Day 2)')),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(user == null ? 'Not signed in' : 'Signed in as: ${user.email} (${user.uid})'),
+            Text(
+              user == null
+                  ? 'Not signed in'
+                  : 'Signed in as: ${user.email} (${user.uid})',
+            ),
             const SizedBox(height: 12),
             ElevatedButton(
               onPressed: _busy ? null : _seedAnimals,
-              child: const Text('Seed 7 Animals & Photos'),
+              child: const Text('Seed 7 Animals & Photos (with location)'),
+            ),
+            const SizedBox(height: 8),
+            ElevatedButton(
+              onPressed: _busy ? null : _seedDemoShelters,
+              child: const Text('Seed 3 Demo Shelter Accounts'),
             ),
             const SizedBox(height: 16),
             Expanded(child: SingleChildScrollView(child: Text(_log))),

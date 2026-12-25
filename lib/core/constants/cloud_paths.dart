@@ -53,6 +53,7 @@ class CloudPaths {
   static const String shelterName = 'shelterName';
   static const String photoCount = 'photoCount';
   static const String thumb = 'thumb'; // Blob (~25 KB)
+  static const String location = 'location';//i added this after your request
 
   // ---- Animal Photos (animal_photos/{animalId}_{n}) ----
   static const String animalId = 'animalId';
