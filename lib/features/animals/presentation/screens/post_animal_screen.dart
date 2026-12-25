@@ -12,6 +12,7 @@ import 'package:petnet_mobdev_project/core/widgets/my_progress_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
 import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
+import 'package:petnet_mobdev_project/features/animals/data/animals_repository.dart';
 import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
 import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
 import 'package:petnet_mobdev_project/features/profile/data/repositories/my_animals_repository.dart';
@@ -111,6 +112,11 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
     final user = context.read<ProfileCubit>().state.user;
     final navigator = Navigator.of(context);
 
+    final ownerDisplayName =
+        (user.role == 'shelter' && user.orgName.isNotEmpty)
+            ? user.orgName
+            : user.name;
+
     final animal = Animal(
       id: 'posted_${DateTime.now().millisecondsSinceEpoch}',
       name: nameController.text.trim(),
@@ -130,9 +136,19 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
       story: notesController.text.trim(),
     );
 
-    final result = await myAnimals.add(animal);
+    // 1. Upload to Firestore FIRST so a failed photo never leaves a local orphan.
+    final cloudResult = await AnimalsRepository().postToCloud(
+      animal: animal,
+      localPhotoPaths: _photos,
+      ownerName: ownerDisplayName,
+    );
+    if (!cloudResult.state) return cloudResult;
 
-    if (result.state && mounted) {
+    // 2. Save locally only after cloud upload succeeds.
+    final result = await myAnimals.add(animal);
+    if (!result.state) return result;
+
+    if (mounted) {
       _posted = true;
       animalsCubit.load(); // Home and Search show it without a restart
       navigator.pushReplacement(
@@ -141,6 +157,7 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
         ),
       );
     }
+
     return result;
   }
 
@@ -252,9 +269,7 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
                   ),
                 ],
               ),
-
               const SizedBox(height: 14),
-
               SizedBox(
                 height: 110,
                 child: Row(
@@ -277,9 +292,7 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
                   ],
                 ),
               ),
-
               const SizedBox(height: 18),
-
               CustomTextField(
                 label: l10n.post_name_label,
                 hint: l10n.post_name_hint,
@@ -288,9 +301,7 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
                     ? l10n.post_name_required
                     : null,
               ),
-
               const SizedBox(height: 14),
-
               _label(theme, l10n.post_species_label),
               _chipGroup(
                 {
@@ -303,9 +314,7 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
                 selectedSpecies,
                 (v) => selectedSpecies = v,
               ),
-
               const SizedBox(height: 14),
-
               CustomTextField(
                 label: l10n.post_age_label,
                 hint: l10n.post_age_hint,
@@ -320,9 +329,7 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
                   return valid ? null : l10n.post_age_invalid;
                 },
               ),
-
               const SizedBox(height: 14),
-
               _label(theme, l10n.post_sex_label),
               _chipGroup(
                 {
@@ -333,9 +340,7 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
                 selectedSex,
                 (v) => selectedSex = v,
               ),
-
               const SizedBox(height: 14),
-
               _label(theme, l10n.post_size_label),
               _chipGroup(
                 {
@@ -346,9 +351,7 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
                 selectedSize,
                 (v) => selectedSize = v,
               ),
-
               const SizedBox(height: 14),
-
               _label(theme, l10n.post_vaccination_label),
               _chipGroup(
                 {
@@ -359,11 +362,8 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
                 selectedVaccination,
                 (v) => selectedVaccination = v,
               ),
-
               const SizedBox(height: 14),
-
               _label(theme, l10n.post_notes_label),
-
               TextField(
                 controller: notesController,
                 maxLines: 4,
@@ -388,16 +388,12 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
                   ),
                 ),
               ),
-
               const SizedBox(height: 26),
-
               MyProgressButton(
                 label: l10n.post_submit_button,
                 onPressed: _submit,
               ),
-
               const SizedBox(height: 12),
-
               CustomButton(
                 label: l10n.post_cancel_button,
                 kind: ButtonKind.secondary,
