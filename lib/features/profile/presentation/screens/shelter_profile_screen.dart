@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:petnet_mobdev_project/core/services/image_storage_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
@@ -369,11 +370,22 @@ class _ShelterProfileScreenState extends State<ShelterProfileScreen> {
                             ),
                           ],
                         ),
-                        child: const Icon(
-                          Icons.home,
-                          size: 36,
-                          color: AppColors.brown,
-                        ),
+                        // Home icon until the shelter picks its own picture.
+                        child: user.avatar.startsWith('assets/')
+                            ? const Icon(
+                                Icons.home,
+                                size: 36,
+                                color: AppColors.brown,
+                              )
+                            : ClipOval(
+                                child: Image(
+                                  image: ImageStorageService.provider(
+                                      user.avatar),
+                                  width: 80,
+                                  height: 80,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
                       ),
 
                       const SizedBox(height: 12),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:petnet_mobdev_project/core/services/image_storage_service.dart';
 import 'package:petnet_mobdev_project/features/profile/data/models/my_animal_item.dart';
+import 'my_animal_photo.dart';
 
 /// One row of the owner's "My animals" list.
 /// Pass onDelete (Day 4, with MyConfirmationDialog) to show a delete button.
@@ -10,7 +10,10 @@ class MyAnimalTile extends StatelessWidget {
     required this.item,
     this.onTap,
     this.onDelete,
+    this.onEdit,
   });
+
+  final VoidCallback? onEdit;
 
   final MyAnimalItem item;
   final VoidCallback? onTap;
@@ -30,7 +33,7 @@ class MyAnimalTile extends StatelessWidget {
         onTap: onTap,
         leading: ClipRRect(
           borderRadius: BorderRadius.circular(10),
-          child: SizedBox(width: 56, height: 56, child: _photo()),
+          child: SizedBox(width: 56, height: 56, child: MyAnimalPhoto(id: item.id)),
         ),
         title: Text(
           item.name,
@@ -39,27 +42,18 @@ class MyAnimalTile extends StatelessWidget {
         ),
         subtitle: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
         trailing: onDelete != null
-            ? IconButton(
-                icon: const Icon(Icons.delete_outline),
-                onPressed: onDelete,
-              )
+            ? Row(mainAxisSize: MainAxisSize.min, children: [
+                if (onEdit != null)
+                  IconButton(
+                    icon: const Icon(Icons.edit_outlined),
+                    onPressed: onEdit,
+                  ),
+                IconButton(
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: onDelete,
+                ),
+              ])
             : Text(item.status),
-      ),
-    );
-  }
-
-  Widget _photo() {
-    const placeholder = ColoredBox(
-      color: Color(0xFFEFEFEF),
-      child: Icon(Icons.pets, color: Colors.grey),
-    );
-    if (item.image.isEmpty) return placeholder;
-    return Image(
-      image: ImageStorageService.provider(item.image),
-      fit: BoxFit.cover,
-      errorBuilder: (_, __, ___) => const ColoredBox(
-        color: Color(0xFFEFEFEF),
-        child: Icon(Icons.broken_image_outlined, color: Colors.grey),
       ),
     );
   }

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_confirmation_dialog.dart';
@@ -8,6 +7,7 @@ import 'package:petnet_mobdev_project/features/profile/data/repositories/my_anim
 import 'package:petnet_mobdev_project/features/profile/logic/my_animals_cubit.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/my_animals_state.dart';
 
+import 'listing_options.dart';
 import 'my_animal_tile.dart';
 
 /// Drop this inside the Owner profile (it does not scroll by itself, so put it
@@ -88,6 +88,7 @@ class _MyAnimalsSectionState extends State<MyAnimalsSection> {
               for (final item in state.items)
                 MyAnimalTile(
                   item: item,
+                  onEdit: () => showListingOptions(context, item.id),
                   onTap: widget.onAnimalTap == null
                       ? null
                       : () => widget.onAnimalTap!(item),

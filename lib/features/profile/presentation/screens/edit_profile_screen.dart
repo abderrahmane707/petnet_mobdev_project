@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:petnet_mobdev_project/core/services/image_storage_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/utils/return_result.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_text_field.dart';
-import 'package:petnet_mobdev_project/core/widgets/coming_soon.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_progress_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
 import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
@@ -61,6 +61,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     organisationController.dispose();
     aboutController.dispose();
     super.dispose();
+  }
+
+  Future<void> _changePhoto() async {
+    final cubit = context.read<ProfileCubit>();
+    final messenger = ScaffoldMessenger.of(context);
+    final path = await ImageStorageService.pickFromGallery();
+    if (path == null || cubit.state.user.id.isEmpty) return;
+    final result = await cubit.save(cubit.state.user.copyWith(avatar: path));
+    messenger.showSnackBar(SnackBar(content: Text(result.message)));
+    if (mounted) setState(() {});
   }
 
   /// Called by MyProgressButton (spinner, no double tap, snackbar from result).
@@ -161,19 +171,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           ),
                         ],
                       ),
-                      child: const CircleAvatar(
+                      child: CircleAvatar(
                         radius: 40,
-                        backgroundColor: Color(0xFFE9D4BD),
-                        backgroundImage:
-                            AssetImage('assets/images/profile.png'),
+                        backgroundColor: const Color(0xFFE9D4BD),
+                        backgroundImage: ImageStorageService.provider(
+                            context.watch<ProfileCubit>().state.user.avatar),
                       ),
                     ),
                     Positioned(
                       bottom: 0,
                       right: 0,
                       child: GestureDetector(
-                        onTap: () =>
-                            comingSoon(context, l10n.edit_profile_change_photo),
+                        onTap: _changePhoto,
                         child: Container(
                           width: 28,
                           height: 28,

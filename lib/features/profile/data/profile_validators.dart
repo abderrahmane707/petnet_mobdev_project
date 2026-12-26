@@ -14,7 +14,7 @@ String? validateProfileEmail(String? value) {
 
 String? validateProfilePhone(String? value) {
   final text = (value ?? '').trim();
-  if (text.isEmpty) return 'Enter your phone number';
+  if (text.isEmpty) return null; // the phone is optional
   final valid = RegExp(r'^0[567]\d{8}$').hasMatch(text);
   return valid ? null : 'Use 10 digits, like 0550123456';
 }
