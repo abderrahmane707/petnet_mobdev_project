@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:petnet_mobdev_project/core/services/image_storage_service.dart';
+import 'package:petnet_mobdev_project/features/profile/presentation/widgets/my_animal_photo.dart';
+import 'package:petnet_mobdev_project/features/profile/presentation/widgets/listing_options.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
-import 'package:petnet_mobdev_project/core/services/image_storage_service.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_confirmation_dialog.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/status_badge.dart';
@@ -114,11 +116,11 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
                             ),
                           ],
                         ),
-                        child: const CircleAvatar(
+                        child: CircleAvatar(
                           radius: 40,
-                          backgroundColor: Color(0xFFE9D4BD),
+                          backgroundColor: const Color(0xFFE9D4BD),
                           backgroundImage:
-                              AssetImage('assets/images/profile.png'),
+                              ImageStorageService.provider(user.avatar),
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -357,11 +359,6 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
       BuildContext context, AppLocalizations l10n, MyAnimalItem item) {
     final theme = Theme.of(context);
 
-    final fallback = Container(
-      color: theme.colorScheme.primary.withValues(alpha: 0.1),
-      child: const Icon(Icons.pets, size: 28),
-    );
-
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
@@ -376,13 +373,7 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
             child: SizedBox(
               width: 60,
               height: 60,
-              child: item.image.isEmpty
-                  ? fallback
-                  : Image(
-                      image: ImageStorageService.provider(item.image),
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => fallback,
-                    ),
+              child: MyAnimalPhoto(id: item.id),
             ),
           ),
           const SizedBox(width: 12),
@@ -399,6 +390,10 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
                 StatusBadge(_badgeFor(item.status)),
               ],
             ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.edit_outlined, size: 20),
+            onPressed: () => showListingOptions(context, item.id),
           ),
           GestureDetector(
             onTap: () => _confirmDelete(context, l10n, item),

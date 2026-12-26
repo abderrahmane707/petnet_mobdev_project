@@ -7,6 +7,7 @@ import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
 import 'package:petnet_mobdev_project/features/animals/logic/animals_state.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/widgets/animal_image.dart';
+import 'package:petnet_mobdev_project/features/animals/presentation/widgets/owner_avatar.dart';
 import 'package:petnet_mobdev_project/features/organizations/data/organization_data.dart';
 import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
 import 'package:petnet_mobdev_project/features/saved/logic/saved_cubit.dart';
@@ -133,7 +134,10 @@ class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => ShelterDetailsScreen(organization: org),
+        builder: (_) => ShelterDetailsScreen(
+          organization: org,
+          ownerId: animal.ownerId,
+        ),
       ),
     );
   }
@@ -362,9 +366,12 @@ class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
                           color: AppColors.background,
                           borderRadius: BorderRadius.circular(AppRadius.sm),
                         ),
-                        child: Text(
-                          organizationForShelterName(a.shelterName).initials,
-                          style: theme.textTheme.titleMedium,
+                        child: OwnerAvatar(
+                          ownerId: a.ownerId,
+                          fallback: Text(
+                            organizationForShelterName(a.shelterName).initials,
+                            style: theme.textTheme.titleMedium,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),

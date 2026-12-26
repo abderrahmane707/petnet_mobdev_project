@@ -9,6 +9,7 @@ import 'package:petnet_mobdev_project/core/database/db_helper.dart';
 import 'package:petnet_mobdev_project/features/animals/data/animals_sync.dart';
 import 'package:sqflite/sqflite.dart';
 
+import 'profile_sync.dart';
 import 'sync_listener.dart';
 
 List<SyncListener> _buildDefaultListeners() => [
@@ -21,7 +22,7 @@ List<SyncListener> _buildDefaultListeners() => [
       // Member B:
       // RequestsSync(),
       // NotificationsSync(),
-      // ProfileSync(),
+      ProfileSync.instance,
       // SubscriptionSync(),
     ];
 

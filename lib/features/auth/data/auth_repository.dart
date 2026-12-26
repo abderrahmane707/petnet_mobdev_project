@@ -127,14 +127,25 @@ class AuthRepository {
 
       await _firestore.collection('users').doc(uid).set({
         'name': trimmedName,
-        'email': trimmedEmail,
         'role': normalizedRole,
         'wilaya': trimmedWilaya,
-        if (trimmedPhone != null && trimmedPhone.isNotEmpty)
-          'phone': trimmedPhone,
+        if (normalizedRole != 'adopter' &&
+            trimmedPhone != null &&
+            trimmedPhone.isNotEmpty)
+          'contactPhone': trimmedPhone,
         if (trimmedOrgName != null && trimmedOrgName.isNotEmpty)
           'orgName': trimmedOrgName,
-        'created_at': FieldValue.serverTimestamp(),
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+      await _firestore
+          .collection('users')
+          .doc(uid)
+          .collection('private')
+          .doc('account')
+          .set({
+        'email': trimmedEmail,
+        if (trimmedPhone != null && trimmedPhone.isNotEmpty)
+          'phone': trimmedPhone,
       });
 
       final localUser = UserModel(
@@ -193,6 +204,11 @@ class AuthRepository {
         if (snapshot.exists) {
           remote = snapshot.data();
         }
+        final private = await snapshot.reference
+            .collection('private')
+            .doc('account')
+            .get();
+        remote = {...?remote, ...?private.data()};
       } catch (_) {}
 
       final remoteRole = (remote?['role'] as String?)?.trim().toLowerCase();

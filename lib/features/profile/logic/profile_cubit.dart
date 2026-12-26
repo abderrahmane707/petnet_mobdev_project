@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:petnet_mobdev_project/core/services/sync/profile_sync.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:petnet_mobdev_project/core/utils/return_result.dart';
@@ -13,7 +16,16 @@ class ProfileCubit extends Cubit<ProfileState> {
     _repo = GetIt.I.isRegistered<ProfileRepository>()
         ? GetIt.I<ProfileRepository>()
         : ProfileRepository();
+    _sync = ProfileSync.instance.changes.listen((_) => load());
     load();
+  }
+
+  StreamSubscription<void>? _sync;
+
+  @override
+  Future<void> close() {
+    _sync?.cancel();
+    return super.close();
   }
 
   Future<void> load() async {

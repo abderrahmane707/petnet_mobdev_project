@@ -1,6 +1,8 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:petnet_mobdev_project/core/constants/cloud_paths.dart';
 import 'package:petnet_mobdev_project/core/services/external_launcher.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
@@ -21,9 +23,13 @@ import 'package:petnet_mobdev_project/features/messages/presentation/screens/cha
 class ShelterDetailsScreen extends StatelessWidget {
   final Organization organization;
 
+  /// Set when the page is opened from an animal: loads the poster's profile.
+  final String? ownerId;
+
   const ShelterDetailsScreen({
     super.key,
     required this.organization,
+    this.ownerId,
   });
 
   String get _verifiedLabel => switch (organization.kind) {
@@ -40,16 +46,41 @@ class ShelterDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return _OwnerDoc(ownerId: ownerId, builder: _page);
+  }
+
+  Widget _page(BuildContext context, Map<String, dynamic>? data) {
+    // Use the account only if it is the one named on the page (demo animals
+    // belong to the account that seeded them, not to the shelter shown).
+    final orgName = (data?[CloudPaths.orgName] as String?) ?? '';
+    final shown = data?[CloudPaths.role] == 'shelter' && orgName.isNotEmpty
+        ? orgName
+        : (data?[CloudPaths.name] as String?) ?? '';
+    final user = shown.toLowerCase() == organization.name.toLowerCase()
+        ? data
+        : null;
+    final avatar = user?[CloudPaths.avatar];
+    final about = user == null
+        ? organization.description
+        : (user[CloudPaths.about] as String?)?.trim() ?? '';
+    final phone = user == null
+        ? organization.phone
+        : (user[CloudPaths.contactPhone] as String?)?.trim() ?? '';
+    final location = (user?[CloudPaths.wilaya] as String?) ?? organization.location;
+    final verified = user == null
+        ? organization.isVerified
+        : user[CloudPaths.verified] == true;
     final theme = Theme.of(context);
     final topInset = MediaQuery.paddingOf(context).top;
     final allAnimals = context.watch<AnimalsCubit>().state.animals;
     final careAnimals = allAnimals
         .where(
-          (a) =>
-              a.shelterName.toLowerCase() == organization.name.toLowerCase(),
+          (a) => user != null
+              ? a.ownerId == ownerId
+              : a.shelterName.toLowerCase() == organization.name.toLowerCase(),
         )
         .toList();
-    final listingCount = organization.animalsCount > 0
+    final listingCount = user == null && organization.animalsCount > 0
         ? organization.animalsCount
         : careAnimals.length;
 
@@ -117,10 +148,21 @@ class ShelterDetailsScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: Text(
-                      organization.initials,
-                      style: theme.textTheme.headlineSmall,
-                    ),
+                    child: avatar is Blob
+                        ? ClipRRect(
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
+                            child: Image.memory(
+                              avatar.bytes,
+                              width: 68,
+                              height: 68,
+                              fit: BoxFit.cover,
+                              gaplessPlayback: true,
+                            ),
+                          )
+                        : Text(
+                            organization.initials,
+                            style: theme.textTheme.headlineSmall,
+                          ),
                   ),
                 ),
               ],
@@ -142,7 +184,7 @@ class ShelterDetailsScreen extends StatelessWidget {
                           style: theme.textTheme.headlineSmall,
                         ),
                       ),
-                      if (organization.isVerified) ...[
+                      if (verified) ...[
                         const SizedBox(width: 8),
                         StatusBadge(
                           BadgeKind.available,
@@ -164,7 +206,7 @@ class ShelterDetailsScreen extends StatelessWidget {
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
-                          organization.location,
+                          location,
                           style: theme.textTheme.bodySmall,
                         ),
                       ),
@@ -178,10 +220,11 @@ class ShelterDetailsScreen extends StatelessWidget {
                       Expanded(
                         child: _InfoCard(
                           label: 'Phone',
-                          value: organization.phone,
+                          value: phone.isEmpty ? 'Not shared' : phone,
                           onTap: () async {
+                            if (phone.isEmpty) return;
                             final result =
-                                await callNumber(organization.phone);
+                                await callNumber(phone);
                             if (!result.state && context.mounted) {
                               MySnackBar.error(context, result.message);
                             }
@@ -192,7 +235,7 @@ class ShelterDetailsScreen extends StatelessWidget {
                       Expanded(
                         child: _InfoCard(
                           label: 'Hours',
-                          value: organization.hours,
+                          value: user == null ? organization.hours : 'Not set',
                         ),
                       ),
                     ],
@@ -240,8 +283,8 @@ class ShelterDetailsScreen extends StatelessWidget {
                         child: InkWell(
                           borderRadius: BorderRadius.circular(AppRadius.md),
                           onTap: () async {
-                            final result =
-                                await openWhatsApp(organization.phone);
+                            if (phone.isEmpty) return;
+                            final result = await openWhatsApp(phone);
                             if (!result.state && context.mounted) {
                               MySnackBar.error(context, result.message);
                             }
@@ -265,7 +308,7 @@ class ShelterDetailsScreen extends StatelessWidget {
                   Text('About us', style: theme.textTheme.titleLarge),
                   const SizedBox(height: 6),
                   Text(
-                    organization.description,
+                    about.isEmpty ? 'No description yet.' : about,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: AppColors.textSecondary,
                     ),
@@ -327,6 +370,43 @@ class ShelterDetailsScreen extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Reads `users/{ownerId}` once; passes null while loading or offline.
+class _OwnerDoc extends StatefulWidget {
+  const _OwnerDoc({required this.ownerId, required this.builder});
+
+  final String? ownerId;
+  final Widget Function(BuildContext, Map<String, dynamic>?) builder;
+
+  @override
+  State<_OwnerDoc> createState() => _OwnerDocState();
+}
+
+class _OwnerDocState extends State<_OwnerDoc> {
+  late final Future<Map<String, dynamic>?> _data = _load();
+
+  Future<Map<String, dynamic>?> _load() async {
+    final id = widget.ownerId;
+    if (id == null || id.isEmpty) return null;
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection(CloudPaths.users)
+          .doc(id)
+          .get();
+      return doc.data();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<Map<String, dynamic>?>(
+      future: _data,
+      builder: (context, snapshot) => widget.builder(context, snapshot.data),
     );
   }
 }

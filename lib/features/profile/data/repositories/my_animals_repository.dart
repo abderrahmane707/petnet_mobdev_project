@@ -5,6 +5,7 @@ import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../models/my_animal_item.dart';
+import 'listing_cloud.dart';
 
 class MyAnimalsRepository {
   static const ownerLimit = 5;
@@ -18,7 +19,7 @@ class MyAnimalsRepository {
     final db = await DbHelper.instance.database;
     final rows = await db.query(
       'animals',
-      where: 'owner_id = ?',
+      where: "owner_id = ? AND IFNULL(status, '') != 'deleted'",
       whereArgs: [ownerId],
       orderBy: 'created_at DESC',
     );
@@ -29,7 +30,8 @@ class MyAnimalsRepository {
     final db = await DbHelper.instance.database;
     return Sqflite.firstIntValue(
           await db.rawQuery(
-            'SELECT COUNT(*) FROM animals WHERE owner_id = ?',
+            "SELECT COUNT(*) FROM animals WHERE owner_id = ? "
+            "AND IFNULL(status, '') NOT IN ('adopted', 'deleted')",
             [ownerId],
           ),
         ) ??
@@ -97,6 +99,9 @@ class MyAnimalsRepository {
       );
       if (rows.isEmpty) return const ReturnResult.fail('Animal not found');
       final image = (rows.first['image'] as String?) ?? '';
+
+      final cloud = await ListingCloud().softDelete(animalId);
+      if (!cloud.state) return cloud;
 
       await db.delete(
         'animals',

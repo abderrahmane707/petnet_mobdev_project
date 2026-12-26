@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:petnet_mobdev_project/core/database/db_helper.dart';
+import 'package:petnet_mobdev_project/core/services/sync/profile_sync.dart';
 import 'package:petnet_mobdev_project/core/utils/return_result.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -36,6 +38,7 @@ class ProfileRepository {
     if (error != null) return ReturnResult.fail(error);
 
     try {
+      await ProfileSync.instance.push(user);
       final db = await DbHelper.instance.database;
       final count = await db.update(
         'users',
@@ -45,8 +48,9 @@ class ProfileRepository {
       );
       if (count == 0) return const ReturnResult.fail('Profile not found');
       return const ReturnResult.ok('Profile updated');
-    } catch (_) {
-      return const ReturnResult.fail('Could not save the profile');
+    } catch (e) {
+      debugPrint('[profile] save failed: $e');
+      return ReturnResult.fail('Could not save the profile: $e');
     }
   }
 
