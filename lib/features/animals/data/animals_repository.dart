@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:petnet_mobdev_project/core/constants/cloud_paths.dart';
 import 'package:petnet_mobdev_project/core/database/db_helper.dart';
 import 'package:petnet_mobdev_project/core/services/photo_upload_service.dart';
+import 'package:petnet_mobdev_project/core/services/thumbnail_service.dart';
 import 'package:petnet_mobdev_project/core/utils/return_result.dart';
 import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
 import 'package:petnet_mobdev_project/features/animals/data/models/search_filters.dart';
@@ -14,6 +15,9 @@ enum AnimalSort { nearest, farthest, name }
 class AnimalsRepository {
   static const _table = 'animals';
   final _photoUploadService = PhotoUploadService();
+
+  /// Set by [postToCloud], written locally by [saveCloudFields].
+  Map<String, Object?>? _cloudFields;
 
   static String newId() => 'a_${DateTime.now().microsecondsSinceEpoch}';
 
@@ -149,8 +153,10 @@ class AnimalsRepository {
         localPaths: localPhotoPaths,
       );
 
-      // 2. Read the first photo bytes as thumbnail
-      final thumbBytes = await File(localPhotoPaths.first).readAsBytes();
+      // 2. Resize the first photo into a small thumbnail
+      final thumbBytes = await buildThumbnail(
+        await File(localPhotoPaths.first).readAsBytes(),
+      );
 
       // 3. Build Firestore payload using Member A's helper
       final cloudMap = animal.toCloudMap(serverTimestamps: true);
@@ -159,6 +165,9 @@ class AnimalsRepository {
         cloudMap[CloudPaths.ownerName] = ownerName.trim();
       }
       cloudMap[CloudPaths.location] = animal.location;
+      if (animal.shelterName.isEmpty && ownerName != null) {
+        cloudMap[CloudPaths.shelterName] = ownerName.trim();
+      }
       cloudMap[CloudPaths.photoCount] = uploadedCount;
       cloudMap[CloudPaths.thumb] = Blob(thumbBytes);
 
@@ -168,27 +177,29 @@ class AnimalsRepository {
           .doc(animal.id)
           .set(cloudMap);
 
-      // 5. Update local SQLite row with cloud metadata if it already exists
-      final db = await DbHelper.instance.database;
-      await db.update(
-        _table,
-        {
-          'owner_id': uid,
-          if (ownerName != null && ownerName.trim().isNotEmpty)
-            'owner_name': ownerName.trim(),
-          'photo_count': uploadedCount,
-          'thumb': thumbBytes,
-          'cover_state': 'synced',
-          'updated_at': DateTime.now().millisecondsSinceEpoch.toString(),
-        },
-        where: 'id = ?',
-        whereArgs: [animal.id],
-      );
+      // 5. Keep the cloud values until the local row exists
+      _cloudFields = {
+        'owner_id': uid,
+        if (ownerName != null && ownerName.trim().isNotEmpty)
+          'owner_name': ownerName.trim(),
+        'wilaya': animal.wilaya,
+        'photo_count': uploadedCount,
+        'thumb': thumbBytes,
+        'cover_state': 'synced',
+      };
 
       return const ReturnResult.ok('Animal published to cloud');
     } catch (e) {
       return ReturnResult.fail('Cloud upload failed: $e');
     }
+  }
+
+  /// Call after the local row has been inserted.
+  Future<void> saveCloudFields(String animalId) async {
+    final fields = _cloudFields;
+    if (fields == null) return;
+    final db = await DbHelper.instance.database;
+    await db.update(_table, fields, where: 'id = ?', whereArgs: [animalId]);
   }
 
   Future<ReturnResult> delete(String id) async {

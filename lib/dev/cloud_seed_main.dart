@@ -1,9 +1,11 @@
-import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:image/image.dart' as img;
 import 'package:petnet_mobdev_project/core/constants/cloud_paths.dart';
+import 'package:petnet_mobdev_project/core/services/thumbnail_service.dart';
 import 'package:petnet_mobdev_project/firebase_options.dart';
 
 Future<void> main() async {
@@ -20,11 +22,89 @@ class CloudSeedScreen extends StatefulWidget {
 }
 
 class _CloudSeedScreenState extends State<CloudSeedScreen> {
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
   String _log =
-      'Ready to seed Firestore.\nSign in first so security rules allow writes.';
+      'Ready to seed Firestore.\nSign in below first so security rules allow writes.';
   bool _busy = false;
 
+  static const _demoAnimals = [
+    ('seed_1', 'Rami', 'Dog', 'Crossbreed', 'Male', 'Medium', '2 years', 'Alger', false),
+    ('seed_2', 'Nougat', 'Dog', 'Terrier Mix', 'Female', 'Small', '4 years', 'Oran', true),
+    ('seed_3', 'Mina', 'Cat', 'Domestic Short Hair', 'Female', 'Small', '2 years', 'Alger', false),
+    ('seed_4', 'Louna', 'Cat', 'Tabby', 'Female', 'Small', '8 months', 'Oran', true),
+    ('seed_5', 'Felfel', 'Dog', 'Labrador Mix', 'Male', 'Large', '1 year', 'Blida', false),
+    ('seed_6', 'Coco', 'Bird', 'Budgie', 'Male', 'Small', '6 months', 'Alger', false),
+    ('seed_7', 'Peluche', 'Rabbit', 'Lionhead', 'Female', 'Small', '1 year', 'Constantine', false),
+  ];
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
   void _append(String msg) => setState(() => _log = '$_log\n$msg');
+
+  Future<void> _signIn() async {
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+    if (email.isEmpty || password.isEmpty) {
+      _append('ERROR: Enter email and password.');
+      return;
+    }
+
+    setState(() => _busy = true);
+    try {
+      final cred = await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      _append('OK: Signed in as ${cred.user?.email}');
+    } on FirebaseAuthException catch (e) {
+      _append('ERROR signing in: ${e.code} - ${e.message}');
+    } finally {
+      setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _signOut() async {
+    await FirebaseAuth.instance.signOut();
+    _append('Signed out.');
+  }
+
+  /// Deletes existing seed_1_0..seed_7_0 photos (required because
+  /// firestore.rules sets `allow update: if false` on animal_photos).
+  Future<void> _deleteOldSeedPhotos() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      _append('ERROR: Sign in first (Firebase Auth) before deleting.');
+      return;
+    }
+
+    setState(() => _busy = true);
+    final db = FirebaseFirestore.instance;
+    final batch = db.batch();
+
+    try {
+      for (final a in _demoAnimals) {
+        final (id, _, _, _, _, _, _, _, _) = a;
+        final photoRef = db.collection(CloudPaths.animalPhotos).doc('${id}_0');
+        batch.delete(photoRef);
+      }
+      await batch.commit();
+      _append('OK: Deleted old seed photo docs.');
+    } catch (e) {
+      _append(
+        'NOTE: Could not delete old photos ($e). '
+        'If they belong to another uid, delete seed_1..seed_7 & seed_1_0..seed_7_0 '
+        'in Firebase Console first.',
+      );
+    } finally {
+      setState(() => _busy = false);
+    }
+  }
 
   Future<void> _seedAnimals() async {
     final user = FirebaseAuth.instance.currentUser;
@@ -35,31 +115,37 @@ class _CloudSeedScreenState extends State<CloudSeedScreen> {
 
     setState(() => _busy = true);
     final db = FirebaseFirestore.instance;
-    final batch = db.batch();
-
-    // Minimal placeholder 1x1 PNG bytes for seed
-    final placeholderThumb = Uint8List.fromList([
-      0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D,
-      0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
-      0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4, 0x89, 0x00, 0x00, 0x00,
-      0x0A, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9C, 0x63, 0x00, 0x01, 0x00, 0x00,
-      0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4, 0x00, 0x00, 0x00, 0x00, 0x49,
-      0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
-    ]);
-
-    final demoAnimals = [
-      ('seed_1', 'Rami', 'Dog', 'Crossbreed', 'Male', 'Medium', '2 years', 'Alger', false),
-      ('seed_2', 'Nougat', 'Dog', 'Terrier Mix', 'Female', 'Small', '4 years', 'Oran', true),
-      ('seed_3', 'Mina', 'Cat', 'Domestic Short Hair', 'Female', 'Small', '2 years', 'Alger', false),
-      ('seed_4', 'Louna', 'Cat', 'Tabby', 'Female', 'Small', '8 months', 'Oran', true),
-      ('seed_5', 'Felfel', 'Dog', 'Labrador Mix', 'Male', 'Large', '1 year', 'Blida', false),
-      ('seed_6', 'Coco', 'Bird', 'Budgie', 'Male', 'Small', '6 months', 'Alger', false),
-      ('seed_7', 'Peluche', 'Rabbit', 'Lionhead', 'Female', 'Small', '1 year', 'Constantine', false),
-    ];
 
     try {
-      for (final a in demoAnimals) {
+      // Step 1: Delete old photo docs so the new writes are CREATE (not UPDATE)
+      final deleteBatch = db.batch();
+      for (final a in _demoAnimals) {
+        final (id, _, _, _, _, _, _, _, _) = a;
+        deleteBatch.delete(
+          db.collection(CloudPaths.animalPhotos).doc('${id}_0'),
+        );
+      }
+      try {
+        await deleteBatch.commit();
+      } catch (_) {
+        // Ignore if photos don't exist yet
+      }
+
+      // Step 2: Seed animals + compressed photos + thumbnails
+      final batch = db.batch();
+      for (final a in _demoAnimals) {
         final (id, name, species, breed, sex, size, age, wilaya, urgent) = a;
+        final file = id == 'seed_7' ? 'snow' : name.toLowerCase();
+        final data = await rootBundle.load('assets/images/$file.png');
+        final raw =
+            data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+        final decoded = img.decodeImage(raw)!;
+        final full = img.encodeJpg(
+          decoded.width > 800 ? img.copyResize(decoded, width: 800) : decoded,
+          quality: 60,
+        );
+        final thumb = await buildThumbnail(raw);
+
         final docRef = db.collection(CloudPaths.animals).doc(id);
         batch.set(docRef, {
           CloudPaths.name: name,
@@ -76,9 +162,9 @@ class _CloudSeedScreenState extends State<CloudSeedScreen> {
           CloudPaths.ownerName: 'PetNet Seed Shelter',
           CloudPaths.shelterName: 'Refuge El Rifq',
           CloudPaths.photoCount: 1,
-          CloudPaths.thumb: Blob(placeholderThumb),
           CloudPaths.createdAt: FieldValue.serverTimestamp(),
           CloudPaths.updatedAt: FieldValue.serverTimestamp(),
+          CloudPaths.thumb: Blob(thumb),
         });
 
         final photoRef = db.collection(CloudPaths.animalPhotos).doc('${id}_0');
@@ -86,7 +172,7 @@ class _CloudSeedScreenState extends State<CloudSeedScreen> {
           CloudPaths.animalId: id,
           CloudPaths.ownerId: user.uid,
           CloudPaths.index: 0,
-          CloudPaths.data: Blob(placeholderThumb),
+          CloudPaths.data: Blob(full),
         });
       }
 
@@ -119,7 +205,6 @@ class _CloudSeedScreenState extends State<CloudSeedScreen> {
           );
           final uid = cred.user!.uid;
 
-          // Public profile (no 'verified' field so security rules allow create)
           await db.collection(CloudPaths.users).doc(uid).set({
             CloudPaths.name: name,
             CloudPaths.role: 'shelter',
@@ -130,7 +215,6 @@ class _CloudSeedScreenState extends State<CloudSeedScreen> {
             CloudPaths.createdAt: FieldValue.serverTimestamp(),
           });
 
-          // Private account doc
           await db
               .collection(CloudPaths.users)
               .doc(uid)
@@ -155,34 +239,76 @@ class _CloudSeedScreenState extends State<CloudSeedScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = FirebaseAuth.instance.currentUser;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Cloud Seed Tool (Day 2)')),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              user == null
-                  ? 'Not signed in'
-                  : 'Signed in as: ${user.email} (${user.uid})',
+    return StreamBuilder<User?>(
+      stream: FirebaseAuth.instance.authStateChanges(),
+      builder: (context, snapshot) {
+        final user = snapshot.data;
+        return Scaffold(
+          appBar: AppBar(title: const Text('Cloud Seed Tool (Day 2)')),
+          body: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  user == null
+                      ? 'Not signed in'
+                      : 'Signed in as: ${user.email} (${user.uid})',
+                ),
+                const SizedBox(height: 8),
+                if (user == null) ...[
+                  TextField(
+                    controller: _emailController,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: const InputDecoration(
+                      labelText: 'Email',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _passwordController,
+                    obscureText: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Password',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  ElevatedButton(
+                    onPressed: _busy ? null : _signIn,
+                    child: const Text('Sign In'),
+                  ),
+                ] else ...[
+                  OutlinedButton(
+                    onPressed: _busy ? null : _signOut,
+                    child: const Text('Sign Out'),
+                  ),
+                ],
+                const SizedBox(height: 12),
+                ElevatedButton(
+                  onPressed: _busy ? null : _seedAnimals,
+                  child: const Text('Seed 7 Animals & Photos (with location)'),
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  onPressed: _busy ? null : _deleteOldSeedPhotos,
+                  child: const Text('Delete Old Seed Photos'),
+                ),
+                const SizedBox(height: 8),
+                ElevatedButton(
+                  onPressed: _busy ? null : _seedDemoShelters,
+                  child: const Text('Seed 3 Demo Shelter Accounts'),
+                ),
+                const SizedBox(height: 16),
+                Expanded(child: SingleChildScrollView(child: Text(_log))),
+              ],
             ),
-            const SizedBox(height: 12),
-            ElevatedButton(
-              onPressed: _busy ? null : _seedAnimals,
-              child: const Text('Seed 7 Animals & Photos (with location)'),
-            ),
-            const SizedBox(height: 8),
-            ElevatedButton(
-              onPressed: _busy ? null : _seedDemoShelters,
-              child: const Text('Seed 3 Demo Shelter Accounts'),
-            ),
-            const SizedBox(height: 16),
-            Expanded(child: SingleChildScrollView(child: Text(_log))),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }
