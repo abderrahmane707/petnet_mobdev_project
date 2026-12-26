@@ -14,6 +14,7 @@ import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
 import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
 import 'package:petnet_mobdev_project/features/animals/logic/animals_state.dart';
+import 'package:petnet_mobdev_project/features/animals/presentation/widgets/animal_image.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/screens/animal_details_screen.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/profile_cubit.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/profile_state.dart';
@@ -404,21 +405,7 @@ class _AdopterProfileScreenState extends State<AdopterProfileScreen> {
                   borderRadius: BorderRadius.circular(14),
                   child: AspectRatio(
                     aspectRatio: 1,
-                    child: animal.image.isEmpty
-                        ? Container(
-                            color: theme.colorScheme.primary
-                                .withValues(alpha: 0.1),
-                            child: const Icon(Icons.pets, size: 32),
-                          )
-                        : Image(
-                            image: ImageStorageService.provider(animal.image),
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => Container(
-                              color: theme.colorScheme.primary
-                                  .withValues(alpha: 0.1),
-                              child: const Icon(Icons.pets, size: 32),
-                            ),
-                          ),
+                    child: AnimalImage(animal: animal, iconSize: 32),
                   ),
                 ),
                 Positioned(

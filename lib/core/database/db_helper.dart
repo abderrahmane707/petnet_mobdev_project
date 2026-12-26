@@ -1,4 +1,5 @@
 import 'package:path/path.dart';
+import 'package:petnet_mobdev_project/core/database/seed_data.dart';
 import 'package:sqflite/sqflite.dart';
 
 class DbHelper {
@@ -7,6 +8,19 @@ class DbHelper {
 
   static const String _dbName = 'petnet.db';
   static const int _dbVersion = 2;
+
+  static const List<String> tables = [
+    'users',
+    'animals',
+    'saved_animals',
+    'requests',
+    'conversations',
+    'messages',
+    'notifications',
+    'settings',
+    'organizations',
+    'sync_state',
+  ];
 
   Database? _db;
 
@@ -27,110 +41,142 @@ class DbHelper {
     );
   }
 
+  /// A clean install builds the v1 tables, then runs the same migration as an
+  /// upgraded phone, so the two schemas cannot drift apart.
   Future<void> _onCreate(Database db, int version) async {
-    // 1. animals (v2 schema)
+    await _createV1Tables(db);
+    await _onUpgrade(db, 1, version);
+    await _seed(db);
+  }
+
+  Future<void> _createV1Tables(Database db) async {
     await db.execute('''
-      CREATE TABLE IF NOT EXISTS animals (
+      CREATE TABLE users (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        email TEXT,
+        phone TEXT,
+        wilaya TEXT,
+        role TEXT,
+        org_name TEXT,
+        about TEXT,
+        avatar TEXT
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE animals (
         id TEXT PRIMARY KEY,
         name TEXT NOT NULL,
         species TEXT NOT NULL,
         breed TEXT,
-        age TEXT,
-        gender TEXT,
-        wilaya TEXT,
+        sex TEXT,
+        size TEXT,
+        age_label TEXT,
+        distance_km REAL,
+        status TEXT,
+        is_urgent INTEGER DEFAULT 0,
+        condition TEXT,
+        image TEXT,
+        shelter_name TEXT,
         location TEXT,
-        description TEXT,
-        status TEXT NOT NULL DEFAULT 'available',
+        waiting_days INTEGER DEFAULT 0,
+        health TEXT,
+        temperament TEXT,
+        story TEXT,
         owner_id TEXT,
-        owner_name TEXT,
-        image_path TEXT,
-        thumb BLOB,
-        cover_state TEXT,
-        photo_count INTEGER DEFAULT 0,
-        created_at TEXT,
-        updated_at TEXT
+        created_at INTEGER
       )
     ''');
 
-    // 2. saved_animals
     await db.execute('''
-      CREATE TABLE IF NOT EXISTS saved_animals (
-        animal_id TEXT PRIMARY KEY,
-        saved_at TEXT
+      CREATE TABLE saved_animals (
+        animal_id TEXT PRIMARY KEY
       )
     ''');
 
-    // 3. requests (v2 schema)
     await db.execute('''
-      CREATE TABLE IF NOT EXISTS requests (
+      CREATE TABLE requests (
         id TEXT PRIMARY KEY,
-        animal_id TEXT NOT NULL,
-        owner_id TEXT,
-        requester_id TEXT,
-        message TEXT,
-        status TEXT NOT NULL DEFAULT 'pending',
-        created_at TEXT
-      )
-    ''');
-
-    // 4. conversations (v2 schema)
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS conversations (
-        id TEXT PRIMARY KEY,
-        peer_id TEXT,
-        peer_name TEXT,
-        last_message TEXT,
-        last_at TEXT,
-        unread_count INTEGER DEFAULT 0
-      )
-    ''');
-
-    // 5. messages (v2 schema)
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS messages (
-        id TEXT PRIMARY KEY,
-        remote_id TEXT,
-        conversation_id TEXT NOT NULL,
-        sender_id TEXT,
-        text TEXT,
-        created_at TEXT,
-        is_me INTEGER DEFAULT 0
-      )
-    ''');
-
-    // 6. notifications (v2 schema)
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS notifications (
-        id TEXT PRIMARY KEY,
-        remote_id TEXT,
-        title TEXT,
-        body TEXT,
+        animal_id TEXT,
+        animal_name TEXT,
+        requester_name TEXT,
         type TEXT,
-        is_read INTEGER DEFAULT 0,
-        created_at TEXT
+        status TEXT,
+        message TEXT,
+        direction TEXT,
+        date TEXT
       )
     ''');
 
-    // 7. organizations (new in v2)
     await db.execute('''
-      CREATE TABLE IF NOT EXISTS organizations (
+      CREATE TABLE conversations (
         id TEXT PRIMARY KEY,
-        name TEXT NOT NULL,
-        type TEXT NOT NULL,
-        wilaya TEXT,
-        phone TEXT,
-        verified INTEGER DEFAULT 0,
-        owner_uid TEXT
+        name TEXT,
+        avatar TEXT,
+        last_message TEXT,
+        time TEXT,
+        unread INTEGER DEFAULT 0
       )
     ''');
 
-    // 8. sync_state (new in v2)
     await db.execute('''
-      CREATE TABLE IF NOT EXISTS sync_state (
+      CREATE TABLE messages (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        conversation_id TEXT NOT NULL,
+        text TEXT,
+        is_mine INTEGER DEFAULT 0,
+        time TEXT
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE notifications (
+        id TEXT PRIMARY KEY,
+        kind TEXT,
+        title TEXT,
+        subtitle TEXT,
+        time TEXT,
+        unread INTEGER DEFAULT 0,
+        animal_id TEXT,
+        is_today INTEGER DEFAULT 1
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE settings (
         key TEXT PRIMARY KEY,
         value TEXT
       )
     ''');
+  }
+
+  Future<void> _seed(Database db) async {
+    final batch = db.batch();
+    final seeds = <String, List<Map<String, Object?>>>{
+      'users': kSeedUsers,
+      'animals': kSeedAnimals,
+      'saved_animals': kSeedSavedAnimals,
+      'requests': kSeedRequests,
+      'conversations': kSeedConversations,
+      'messages': kSeedMessages,
+      'notifications': kSeedNotifications,
+      'settings': kSeedSettings,
+    };
+    seeds.forEach((table, rows) {
+      for (final row in rows) {
+        batch.insert(table, row);
+      }
+    });
+    await batch.commit(noResult: true);
+  }
+
+  /// Used by the dev screens: deletes the database and creates it again.
+  Future<void> reset() async {
+    await _db?.close();
+    _db = null;
+    await deleteDatabase(join(await getDatabasesPath(), _dbName));
+    await database;
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
@@ -146,6 +192,7 @@ class DbHelper {
         'photo_count',
         'INTEGER DEFAULT 0',
       );
+      await _addColumnIfMissing(db, 'animals', 'wilaya', 'TEXT');
 
       // 2. requests
       await _addColumnIfMissing(db, 'requests', 'owner_id', 'TEXT');

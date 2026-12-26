@@ -52,10 +52,12 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
-      final count = context.read<MyAnimalsCubit>().state.items.length;
-      if (count >= MyAnimalsRepository.ownerLimit) {
+      final myAnimals = context.read<MyAnimalsCubit>();
+      await myAnimals.load();
+      if (!mounted) return;
+      if (myAnimals.state.items.length >= MyAnimalsRepository.ownerLimit) {
         showOwnerLimitSheet(context);
       }
     });
@@ -112,6 +114,16 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
     final user = context.read<ProfileCubit>().state.user;
     final navigator = Navigator.of(context);
 
+    // Check the limit in the database before uploading anything.
+    final myCount = await MyAnimalsRepository().countMine(user.id);
+    if (!mounted) return const ReturnResult.fail('');
+    if (myCount >= MyAnimalsRepository.ownerLimit) {
+      showOwnerLimitSheet(context);
+      return const ReturnResult.fail(
+        'You reached ${MyAnimalsRepository.ownerLimit} animals',
+      );
+    }
+
     final ownerDisplayName =
         (user.role == 'shelter' && user.orgName.isNotEmpty)
             ? user.orgName
@@ -131,13 +143,15 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
           ? user.orgName
           : '',
       location: user.wilaya,
+      wilaya: user.wilaya,
       health: selectedVaccination,
       temperament: notesController.text.trim(),
       story: notesController.text.trim(),
     );
 
     // 1. Upload to Firestore FIRST so a failed photo never leaves a local orphan.
-    final cloudResult = await AnimalsRepository().postToCloud(
+    final repository = AnimalsRepository();
+    final cloudResult = await repository.postToCloud(
       animal: animal,
       localPhotoPaths: _photos,
       ownerName: ownerDisplayName,
@@ -147,6 +161,7 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
     // 2. Save locally only after cloud upload succeeds.
     final result = await myAnimals.add(animal);
     if (!result.state) return result;
+    await repository.saveCloudFields(animal.id);
 
     if (mounted) {
       _posted = true;

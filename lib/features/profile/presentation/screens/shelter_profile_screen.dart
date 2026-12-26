@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:petnet_mobdev_project/core/services/image_storage_service.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
@@ -19,6 +18,7 @@ import 'package:petnet_mobdev_project/features/profile/data/models/my_animal_ite
 import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
 import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
 import 'package:petnet_mobdev_project/features/animals/logic/animals_state.dart';
+import 'package:petnet_mobdev_project/features/animals/presentation/widgets/animal_image.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/screens/animal_details_screen.dart';
 import 'package:petnet_mobdev_project/features/saved/logic/saved_cubit.dart';
 import 'package:petnet_mobdev_project/features/saved/logic/saved_state.dart';
@@ -199,21 +199,7 @@ class _ShelterProfileScreenState extends State<ShelterProfileScreen> {
                   borderRadius: BorderRadius.circular(14),
                   child: AspectRatio(
                     aspectRatio: 1,
-                    child: animal.image.isEmpty
-                        ? Container(
-                            color: theme.colorScheme.primary
-                                .withValues(alpha: 0.1),
-                            child: const Icon(Icons.pets, size: 32),
-                          )
-                        : Image(
-                            image: ImageStorageService.provider(animal.image),
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => Container(
-                              color: theme.colorScheme.primary
-                                  .withValues(alpha: 0.1),
-                              child: const Icon(Icons.pets, size: 32),
-                            ),
-                          ),
+                    child: AnimalImage(animal: animal, iconSize: 32),
                   ),
                 ),
                 Positioned(
