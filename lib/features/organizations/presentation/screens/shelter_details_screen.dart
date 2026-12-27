@@ -72,7 +72,7 @@ class ShelterDetailsScreen extends StatelessWidget {
         : user[CloudPaths.verified] == true;
     final theme = Theme.of(context);
     final topInset = MediaQuery.paddingOf(context).top;
-    final allAnimals = context.watch<AnimalsCubit>().state.animals;
+    final allAnimals = context.watch<AnimalsCubit>().state.listed;
     final careAnimals = allAnimals
         .where(
           (a) => user != null

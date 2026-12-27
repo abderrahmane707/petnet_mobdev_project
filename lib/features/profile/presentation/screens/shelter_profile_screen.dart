@@ -126,7 +126,7 @@ class _ShelterProfileScreenState extends State<ShelterProfileScreen> {
       );
     }
 
-    final saved = animalsState.animals
+    final saved = animalsState.listed
         .where((a) => savedState.isSaved(a.id))
         .toList();
 

@@ -76,7 +76,7 @@ class SavedScreen extends StatelessWidget {
         ),
       );
     } else {
-      final saved = animalsState.animals
+      final saved = animalsState.listed
           .where((a) => savedState.isSaved(a.id))
           .toList();
 

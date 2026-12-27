@@ -316,7 +316,7 @@ class _AdopterProfileScreenState extends State<AdopterProfileScreen> {
       );
     }
 
-    final saved = animalsState.animals
+    final saved = animalsState.listed
         .where((a) => savedState.isSaved(a.id))
         .toList();
 

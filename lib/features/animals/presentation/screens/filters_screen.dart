@@ -130,7 +130,7 @@ class _FiltersScreenState extends State<FiltersScreen> {
 
     return BlocBuilder<AnimalsCubit, AnimalsState>(
       builder: (context, state) {
-        final resultCount = _filters.apply(state.animals).length;
+        final resultCount = _filters.apply(state.listed).length;
 
         return Scaffold(
           body: SafeArea(

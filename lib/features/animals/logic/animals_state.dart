@@ -7,7 +7,7 @@ enum AnimalsStatus { loading, done, error }
 class AnimalsState {
   final AnimalsStatus status;
   final List<Animal> animals;
-  final List<Animal> searchResults;
+  final List<Animal> _searchResults;
   final String searchQuery;
   final SearchFilters activeFilters;
   final AnimalSort activeSort;
@@ -17,16 +17,23 @@ class AnimalsState {
   const AnimalsState({
     this.status = AnimalsStatus.loading,
     this.animals = const [],
-    this.searchResults = const [],
+    List<Animal> searchResults = const [],
     this.searchQuery = '',
     this.activeFilters = SearchFilters.empty,
     this.activeSort = AnimalSort.nearest,
     this.isSearching = false,
     this.message = '',
-  });
+  }) : _searchResults = searchResults;
 
-  List<Animal> get urgent => animals.where((a) => a.isUrgent).toList();
-  List<Animal> get nearby => animals.where((a) => !a.isUrgent).toList();
+  /// What people browse and save: adopted animals are hidden. [animals] keeps
+  /// them for the owner's own list and pictures.
+  List<Animal> get listed => _visible(animals);
+  List<Animal> get searchResults => _visible(_searchResults);
+  List<Animal> get urgent => listed.where((a) => a.isUrgent).toList();
+  List<Animal> get nearby => listed.where((a) => !a.isUrgent).toList();
+
+  static List<Animal> _visible(List<Animal> list) =>
+      list.where((a) => a.status != AnimalStatus.adopted).toList();
 
   AnimalsState copyWith({
     AnimalsStatus? status,
