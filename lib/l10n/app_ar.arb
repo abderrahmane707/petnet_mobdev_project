@@ -372,5 +372,8 @@
   "adopt_req_message_hint": "أخبرهم لماذا سيكون {name} سعيداً معك...",
   "adopt_req_note_title": "الرسالة الصادقة تساعد كثيراً.",
   "adopt_req_note_body": "شارك روتينك اليومي وأفراد أسرتك ونوع المنزل الذي يمكنك توفيره.",
-  "adopt_req_submit": "إرسال الطلب"
+  "adopt_req_submit": "إرسال الطلب",
+
+  "animal_in_your_wilaya": "في ولايتك",
+  "animal_distance_km": "{distance} كم"
 }

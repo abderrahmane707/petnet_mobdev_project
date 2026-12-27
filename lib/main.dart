@@ -23,6 +23,7 @@ import 'package:petnet_mobdev_project/features/profile/data/models/user_model.da
 import 'package:petnet_mobdev_project/features/profile/data/repositories/profile_repository.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/my_animals_cubit.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/profile_cubit.dart';
+import 'package:petnet_mobdev_project/features/profile/logic/profile_state.dart';
 import 'package:petnet_mobdev_project/features/saved/logic/saved_cubit.dart';
 import 'package:petnet_mobdev_project/features/requests/logic/requests_cubit.dart';
 import 'package:petnet_mobdev_project/features/settings/logic/settings_cubit.dart';
@@ -93,8 +94,15 @@ class PetNetApp extends StatelessWidget {
             locale: Locale(settings.language),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            builder: (context, child) => _SessionReloader(
-              child: child ?? const SizedBox.shrink(),
+            builder: (context, child) => BlocListener<ProfileCubit, ProfileState>(
+              listenWhen: (previous, current) =>
+                  previous.user.wilaya.trim() != current.user.wilaya.trim(),
+              listener: (context, _) {
+                context.read<AnimalsCubit>().reloadQuietly();
+              },
+              child: _SessionReloader(
+                child: child ?? const SizedBox.shrink(),
+              ),
             ),
             home: const SplashScreen(),
           );

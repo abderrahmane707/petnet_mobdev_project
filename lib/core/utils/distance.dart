@@ -1,12 +1,17 @@
 import 'dart:math' as math;
 
 import 'package:petnet_mobdev_project/core/constants/wilaya_coordinates.dart';
+import 'package:petnet_mobdev_project/core/constants/wilayas.dart';
 
 const double _earthRadiusKm = 6371.0088;
 
 final Map<String, ({double lat, double lng})> _normalizedCoordinates = {
   for (final entry in kWilayaCoordinates.entries)
     _normalizeWilaya(entry.key): entry.value,
+};
+
+final Map<String, String> _normalizedWilayaNames = {
+  for (final wilaya in kWilayas) _normalizeWilaya(wilaya): wilaya,
 };
 
 String _normalizeWilaya(String value) {
@@ -71,4 +76,22 @@ double? distanceBetweenWilayas(String? a, String? b) {
   final km = _earthRadiusKm * c;
 
   return (km * 10).roundToDouble() / 10;
+}
+
+/// Extracts the canonical wilaya name (from `kWilayas`) from a free-text
+/// [location] string such as `"El Biar, Alger"` or `"Oran"`.
+///
+/// Splits on commas, checks tokens from last to first using the same
+/// normalization as [distanceBetweenWilayas], and returns the canonical name
+/// of the first match, or `null` if none match.
+String? wilayaFromLocation(String? location) {
+  if (location == null || location.trim().isEmpty) return null;
+  final tokens = location.split(',');
+  for (var i = tokens.length - 1; i >= 0; i--) {
+    final normalized = _normalizeWilaya(tokens[i]);
+    if (normalized.isEmpty) continue;
+    final canonical = _normalizedWilayaNames[normalized];
+    if (canonical != null) return canonical;
+  }
+  return null;
 }

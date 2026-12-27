@@ -1104,4 +1104,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adopt_req_submit => 'Send request';
+
+  @override
+  String get animal_in_your_wilaya => 'In your wilaya';
+
+  @override
+  String animal_distance_km(String distance) {
+    return '$distance km';
+  }
 }

@@ -1099,4 +1099,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get adopt_req_submit => 'إرسال الطلب';
+
+  @override
+  String get animal_in_your_wilaya => 'في ولايتك';
+
+  @override
+  String animal_distance_km(String distance) {
+    return '$distance كم';
+  }
 }

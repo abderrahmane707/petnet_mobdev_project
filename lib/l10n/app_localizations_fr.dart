@@ -1113,4 +1113,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get adopt_req_submit => 'Envoyer la demande';
+
+  @override
+  String get animal_in_your_wilaya => 'Dans votre wilaya';
+
+  @override
+  String animal_distance_km(String distance) {
+    return '$distance km';
+  }
 }
