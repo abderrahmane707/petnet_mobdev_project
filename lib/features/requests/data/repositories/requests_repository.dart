@@ -1,3 +1,6 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:petnet_mobdev_project/core/constants/cloud_paths.dart';
 import 'package:petnet_mobdev_project/core/database/db_helper.dart';
 import 'package:petnet_mobdev_project/core/utils/return_result.dart';
 import 'package:sqflite/sqflite.dart';
@@ -7,6 +10,10 @@ import '../models/request_item.dart';
 class RequestsRepository {
   static const statuses = ['pending', 'accepted', 'declined'];
   static const types = ['Adoption', 'Foster'];
+  static const _wait = Duration(seconds: 15);
+
+  CollectionReference<Map<String, dynamic>> get _cloud =>
+      FirebaseFirestore.instance.collection(CloudPaths.requests);
 
   Future<List<RequestItem>> received() async {
     final db = await DbHelper.instance.database;
@@ -14,7 +21,7 @@ class RequestsRepository {
       'requests',
       where: 'direction = ? AND status = ?',
       whereArgs: ['received', 'pending'],
-      orderBy: 'rowid ASC',
+      orderBy: 'created_at ASC',
     );
     return rows.map(RequestItem.fromMap).toList();
   }
@@ -23,9 +30,9 @@ class RequestsRepository {
     final db = await DbHelper.instance.database;
     final rows = await db.query(
       'requests',
-      where: 'direction = ?',
-      whereArgs: ['sent'],
-      orderBy: 'rowid DESC',
+      where: 'direction = ? AND status != ?',
+      whereArgs: ['sent', 'cancelled'],
+      orderBy: 'created_at DESC',
     );
     return rows.map(RequestItem.fromMap).toList();
   }
@@ -36,13 +43,17 @@ class RequestsRepository {
     }
     try {
       final db = await DbHelper.instance.database;
-      final changed = await db.update(
-        'requests',
-        {'status': status},
-        where: 'id = ?',
-        whereArgs: [id],
-      );
-      if (changed == 0) return const ReturnResult.fail('Request not found');
+      final rows = await db.query('requests', where: 'id = ?', whereArgs: [id]);
+      if (rows.isEmpty) return const ReturnResult.fail('Request not found');
+      // Local demo rows have no requester_id and exist on this phone only.
+      if (rows.first['requester_id'] != null) {
+        await _cloud.doc(id).update({
+          CloudPaths.status: status,
+          CloudPaths.updatedAt: FieldValue.serverTimestamp(),
+        }).timeout(_wait);
+      }
+      await db.update('requests', {'status': status},
+          where: 'id = ?', whereArgs: [id]);
       return ReturnResult.ok(
         status == 'accepted'
             ? 'Accepted'
@@ -55,26 +66,72 @@ class RequestsRepository {
     }
   }
 
+  /// Writes requests/{id} first, then the local row.
   Future<ReturnResult> addSent(RequestItem request) async {
     if (request.animalName.trim().isEmpty) {
       return const ReturnResult.fail('Missing animal');
     }
-    if (request.requesterName.trim().isEmpty) {
-      return const ReturnResult.fail('Missing shelter');
-    }
     if (!types.contains(request.type)) {
       return const ReturnResult.fail('Choose Adopt or Foster');
     }
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) {
+      return const ReturnResult.fail('Please sign in to send a request');
+    }
     try {
       final db = await DbHelper.instance.database;
+      final animals = await db.query('animals',
+          where: 'id = ?', whereArgs: [request.animalId], limit: 1);
+      final animal = animals.isEmpty ? null : animals.first;
+      final ownerId = animal?['owner_id'] as String?;
+      if (ownerId == null || ownerId.isEmpty) {
+        return const ReturnResult.fail('This animal has no owner account');
+      }
+      if (ownerId == uid) {
+        return const ReturnResult.fail('This is your own animal');
+      }
+      final ownerName =
+          (animal?['owner_name'] as String?) ?? request.requesterName;
+
+      final users = await db.query('users',
+          where: 'id = ?', whereArgs: [uid], limit: 1);
+      if (users.isEmpty) return const ReturnResult.fail('Profile not found');
+      final me = users.first;
+      final orgName = (me['org_name'] as String?) ?? '';
+      final myName = me['role'] == 'shelter' && orgName.isNotEmpty
+          ? orgName
+          : me['name'] as String;
+
+      final doc = _cloud.doc();
+      await doc.set({
+        CloudPaths.animalId: request.animalId,
+        CloudPaths.animalName: request.animalName,
+        CloudPaths.ownerId: ownerId,
+        CloudPaths.ownerName: ownerName,
+        CloudPaths.requesterId: uid,
+        CloudPaths.requesterName: myName,
+        CloudPaths.type: request.type,
+        CloudPaths.message: request.message,
+        CloudPaths.status: 'pending',
+        CloudPaths.createdAt: FieldValue.serverTimestamp(),
+        CloudPaths.updatedAt: FieldValue.serverTimestamp(),
+      }).timeout(_wait);
+
       await db.insert(
         'requests',
-        request.toMap(),
+        {
+          ...request.toMap(),
+          'id': doc.id,
+          'requester_name': ownerName,
+          'owner_id': ownerId,
+          'requester_id': uid,
+          'created_at': '${DateTime.now().millisecondsSinceEpoch}',
+        },
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
       return const ReturnResult.ok('Request sent');
-    } catch (_) {
-      return const ReturnResult.fail('Could not send the request');
+    } catch (e) {
+      return ReturnResult.fail('Could not send the request: $e');
     }
   }
 }

@@ -156,6 +156,11 @@ class _IncomingRequestsScreenState extends State<IncomingRequestsScreen> {
                     : r.status == 'declined'
                         ? BadgeKind.urgent
                         : BadgeKind.available,
+                label: r.status == 'accepted'
+                    ? 'Accepted'
+                    : r.status == 'declined'
+                        ? 'Declined'
+                        : null,
               ),
             ],
           ),

@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:petnet_mobdev_project/core/services/sync/requests_sync.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:petnet_mobdev_project/core/utils/return_result.dart';
@@ -13,7 +16,17 @@ class RequestsCubit extends Cubit<RequestsState> {
     _repo = GetIt.I.isRegistered<RequestsRepository>()
         ? GetIt.I<RequestsRepository>()
         : RequestsRepository();
+    // Reload when the cloud changes a request.
+    _sync = RequestsSync.instance.changes.listen((_) => load());
     load();
+  }
+
+  StreamSubscription<void>? _sync;
+
+  @override
+  Future<void> close() {
+    _sync?.cancel();
+    return super.close();
   }
 
   Future<void> load() async {

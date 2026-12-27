@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:petnet_mobdev_project/features/requests/data/models/request_item.dart';
+import 'package:petnet_mobdev_project/features/requests/logic/requests_cubit.dart';
+import 'package:petnet_mobdev_project/features/profile/presentation/widgets/my_animal_photo.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:petnet_mobdev_project/core/services/image_storage_service.dart';
@@ -234,15 +237,7 @@ class _AdopterProfileScreenState extends State<AdopterProfileScreen> {
                 ),
               ),
               const SizedBox(height: 10),
-              GestureDetector(
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const IncomingRequestsScreen(),
-                  ),
-                ),
-                child: _requestCard(context),
-              ),
+              _buildRequestsTab(context, theme),
             ],
           ],
         ),
@@ -463,8 +458,38 @@ class _AdopterProfileScreenState extends State<AdopterProfileScreen> {
     );
   }
 
-  Widget _requestCard(BuildContext context) {
+  /// The requests I sent, newest first. Tapping one opens the Requests page.
+  Widget _buildRequestsTab(BuildContext context, ThemeData theme) {
+    final sent = context.watch<RequestsCubit>().state.sent;
+    if (sent.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 24),
+        child: Text('No requests yet', style: theme.textTheme.bodySmall),
+      );
+    }
+    return Column(
+      children: [
+        for (final request in sent) ...[
+          GestureDetector(
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const IncomingRequestsScreen(),
+              ),
+            ),
+            child: _requestCard(context, request),
+          ),
+          const SizedBox(height: 10),
+        ],
+      ],
+    );
+  }
+
+  Widget _requestCard(BuildContext context, RequestItem request) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final accepted = request.status == 'accepted';
+    final declined = request.status == 'declined';
 
     return Container(
       padding: const EdgeInsets.all(10),
@@ -477,17 +502,11 @@ class _AdopterProfileScreenState extends State<AdopterProfileScreen> {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(12),
-            child: Image.asset(
-              'assets/images/felfel.png',
+            child: Container(
               width: 48,
               height: 48,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => Container(
-                width: 48,
-                height: 48,
-                color: theme.colorScheme.primary.withValues(alpha: 0.1),
-                child: const Icon(Icons.pets, size: 24),
-              ),
+              color: theme.colorScheme.primary.withValues(alpha: 0.1),
+              child: MyAnimalPhoto(id: request.animalId),
             ),
           ),
           const SizedBox(width: 12),
@@ -496,15 +515,29 @@ class _AdopterProfileScreenState extends State<AdopterProfileScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Adoption request - Felfel',
+                  l10n.requests_item_title(request.type, request.animalName),
                   style: theme.textTheme.titleSmall,
                 ),
                 const SizedBox(height: 2),
-                Text('Refuge El Rifq', style: theme.textTheme.bodySmall),
+                Text(
+                  '${request.requesterName} \u00b7 ${request.date}',
+                  style: theme.textTheme.bodySmall,
+                ),
               ],
             ),
           ),
-          const StatusBadge(BadgeKind.pending),
+          StatusBadge(
+            accepted
+                ? BadgeKind.available
+                : declined
+                    ? BadgeKind.urgent
+                    : BadgeKind.pending,
+            label: accepted
+                ? 'Accepted'
+                : declined
+                    ? 'Declined'
+                    : null,
+          ),
         ],
       ),
     );

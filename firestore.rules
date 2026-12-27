@@ -24,6 +24,9 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['name', 'wilaya', 'orgName', 'about', 'avatar', 'contactPhone']);
 
+      // Needed by delete account.
+      allow delete: if isOwner(uid);
+
       // ---- Private user data ----
       match /private/{doc} {
         allow read, write: if isOwner(uid);
@@ -39,6 +42,7 @@ service cloud.firestore {
         allow read: if isOwner(uid);
         allow create: if isSignedIn();
         allow update: if isOwner(uid);
+        allow delete: if isOwner(uid);
       }
     }
 
@@ -86,16 +90,34 @@ service cloud.firestore {
 
     // ---- Conversations & Messages ----
     match /conversations/{id} {
-      allow read, create, update: if isSignedIn()
-        && request.auth.uid in (resource == null
-            ? request.resource.data.participants
-            : resource.data.participants);
+      // openWith() reads before the conversation exists. The id is uidA_uidB,
+      // so only those two users may ask.
+      allow get: if isSignedIn()
+        && (resource == null
+              ? request.auth.uid in id.split('_')
+              : request.auth.uid in resource.data.participants);
+
+      allow list: if isSignedIn()
+        && request.auth.uid in resource.data.participants;
+
+      allow create: if isSignedIn()
+        && request.auth.uid in request.resource.data.participants
+        && request.resource.data.participants.size() == 2;
+
+      // send() and markRead(): only these fields, participants never change.
+      allow update: if isSignedIn()
+        && request.auth.uid in resource.data.participants
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['unread', 'lastMessage', 'lastAt']);
 
       match /messages/{mid} {
         allow read: if isSignedIn()
           && request.auth.uid in get(/databases/$(database)/documents/conversations/$(id)).data.participants;
+
+        // getAfter: the first message is written in the same batch as the
+        // conversation.
         allow create: if isSignedIn()
-          && request.auth.uid in get(/databases/$(database)/documents/conversations/$(id)).data.participants
+          && request.auth.uid in getAfter(/databases/$(database)/documents/conversations/$(id)).data.participants
           && request.resource.data.senderId == request.auth.uid;
       }
     }
