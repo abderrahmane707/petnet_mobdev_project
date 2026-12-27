@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:petnet_mobdev_project/core/database/db_helper.dart';
 import 'package:petnet_mobdev_project/features/animals/data/animals_sync.dart';
+import 'package:petnet_mobdev_project/features/messages/data/messages_sync.dart';
 import 'package:petnet_mobdev_project/features/saved/data/saved_sync.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -17,7 +18,7 @@ List<SyncListener> _buildDefaultListeners() => [
       // Member A:
       AnimalsSync.instance,
       SavedSync.instance,
-      // MessagesSync(),
+      MessagesSync.instance,
       // DirectorySync(),
 
       // Member B:

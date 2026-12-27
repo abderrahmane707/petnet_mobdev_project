@@ -1107,4 +1107,43 @@ class AppLocalizationsAr extends AppLocalizations {
   String animal_distance_km(String distance) {
     return '$distance كم';
   }
+
+  @override
+  String get messages_title => 'الرسائل';
+
+  @override
+  String get messages_search_hint => 'ابحث في الرسائل...';
+
+  @override
+  String get messages_empty => 'لا توجد محادثات بعد.';
+
+  @override
+  String get messages_search_empty => 'لا توجد محادثات مطابقة لبحثك.';
+
+  @override
+  String get messages_load_error => 'تعذّر تحميل المحادثات.';
+
+  @override
+  String get messages_retry => 'حاول مجدداً';
+
+  @override
+  String get chat_open_failed => 'سجّل الدخول للمحادثة أو اختر مستخدماً آخر.';
+
+  @override
+  String get chat_send_failed => 'تعذّر إرسال الرسالة.';
+
+  @override
+  String get chat_empty => 'لا توجد رسائل بعد. ابدأ التحية!';
+
+  @override
+  String get chat_load_error => 'تعذّر تحميل الرسائل.';
+
+  @override
+  String get chat_input_hint => 'اكتب رسالة...';
+
+  @override
+  String get chat_today => 'اليوم';
+
+  @override
+  String get details_message_owner => 'مراسلة المالك';
 }

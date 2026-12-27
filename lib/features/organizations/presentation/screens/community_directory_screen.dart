@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:petnet_mobdev_project/core/services/external_launcher.dart';
+import 'package:petnet_mobdev_project/core/widgets/coming_soon.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
-import 'package:petnet_mobdev_project/features/messages/logic/messages_cubit.dart';
 import 'package:petnet_mobdev_project/features/organizations/data/organization_data.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
@@ -12,7 +11,6 @@ import 'package:petnet_mobdev_project/core/widgets/custom_text_field.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/status_badge.dart';
-import 'package:petnet_mobdev_project/features/messages/presentation/screens/chat_screen.dart';
 import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'shelter_details_screen.dart';
 
@@ -334,17 +332,10 @@ class _OrganizationCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 _ActionIcon(
                   icon: Icons.chat_bubble_outline,
-                  onTap: () async {
-                    final navigator = Navigator.of(context);
-                    final thread = await context
-                        .read<MessagesCubit>()
-                        .resolveThreadForRecipient(org.name);
-                    if (!context.mounted) return;
-                    navigator.push(
-                      MaterialPageRoute(
-                        builder: (_) => ChatScreen(thread: thread),
-                      ),
-                    );
+                  onTap: () {
+                    // Mock directory entries do not carry a real account uid
+                    // yet (Day 6 replaces shelters with synced user accounts).
+                    comingSoon(context, 'Chat');
                   },
                 ),
               ],

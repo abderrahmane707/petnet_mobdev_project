@@ -1,8 +1,10 @@
 import 'dart:io';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:petnet_mobdev_project/core/router/chat_launcher.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
 import 'package:petnet_mobdev_project/features/animals/logic/animals_state.dart';
@@ -427,6 +429,29 @@ class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
                   ),
                 ),
               ),
+              if (a.ownerId != null &&
+                  a.ownerId!.trim().isNotEmpty &&
+                  a.ownerId!.trim() != FirebaseAuth.instance.currentUser?.uid) ...[
+                const SizedBox(height: 10),
+                CustomButton(
+                  kind: ButtonKind.secondary,
+                  icon: Icons.chat_bubble_outline,
+                  label: l10n.details_message_owner,
+                  onPressed: () {
+                    final ownerUid = a.ownerId!.trim();
+                    final ownerName =
+                        (a.ownerName != null && a.ownerName!.trim().isNotEmpty)
+                            ? a.ownerName!.trim()
+                            : a.shelterName;
+                    openChatWith(
+                      context,
+                      peerUid: ownerUid,
+                      peerName: ownerName,
+                      animal: a,
+                    );
+                  },
+                ),
+              ],
             ],
           ),
         ),

@@ -17,6 +17,8 @@ import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
 import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'animal_details_screen.dart';
 import 'animals_in_need_screen.dart';
+import 'package:petnet_mobdev_project/features/messages/logic/messages_cubit.dart';
+import 'package:petnet_mobdev_project/features/messages/logic/messages_state.dart';
 import 'package:petnet_mobdev_project/features/messages/presentation/screens/messages_screen.dart';
 import 'package:petnet_mobdev_project/features/messages/presentation/screens/notifications_screen.dart';
 import 'search_screen.dart';
@@ -101,14 +103,58 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       const PetNetLogo(size: 20),
                       const Spacer(),
-                      RoundIconButton(
-                        icon: Icons.chat_bubble_outline,
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const MessagesScreen(),
-                          ),
-                        ),
+                      BlocSelector<MessagesCubit, MessagesState, int>(
+                        selector: (s) => s.unreadTotal,
+                        builder: (context, unreadTotal) {
+                          final badgeText =
+                              unreadTotal > 99 ? '99+' : '$unreadTotal';
+                          return Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              RoundIconButton(
+                                icon: Icons.chat_bubble_outline,
+                                onTap: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const MessagesScreen(),
+                                  ),
+                                ),
+                              ),
+                              if (unreadTotal > 0)
+                                PositionedDirectional(
+                                  top: -4,
+                                  end: -4,
+                                  child: IgnorePointer(
+                                    child: Container(
+                                      constraints:
+                                          const BoxConstraints(minWidth: 18),
+                                      height: 18,
+                                      padding:
+                                          const EdgeInsetsDirectional.symmetric(
+                                        horizontal: 4,
+                                      ),
+                                      alignment: AlignmentDirectional.center,
+                                      decoration: BoxDecoration(
+                                        color: AppColors.primary,
+                                        borderRadius: BorderRadius.circular(
+                                          AppRadius.pill,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        badgeText,
+                                        style: theme.textTheme.labelSmall
+                                            ?.copyWith(
+                                          color: AppColors.white,
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          );
+                        },
                       ),
                       const SizedBox(width: 8),
                       RoundIconButton(

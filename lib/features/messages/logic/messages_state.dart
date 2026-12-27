@@ -3,11 +3,14 @@ import 'package:petnet_mobdev_project/features/messages/data/models/message_mode
 enum MessagesStatus { loading, done, error }
 
 class MessagesState {
+  static const Object _unset = Object();
+
   final MessagesStatus status;
   final List<ConversationThread> threads;
   final List<ChatMessage> messages;
   final List<AppNotification> notifications;
   final String? activeThreadId;
+  final int unreadTotal;
   final String message;
 
   const MessagesState({
@@ -16,6 +19,7 @@ class MessagesState {
     this.messages = const [],
     this.notifications = const [],
     this.activeThreadId,
+    this.unreadTotal = 0,
     this.message = '',
   });
 
@@ -24,7 +28,8 @@ class MessagesState {
     List<ConversationThread>? threads,
     List<ChatMessage>? messages,
     List<AppNotification>? notifications,
-    String? activeThreadId,
+    Object? activeThreadId = _unset,
+    int? unreadTotal,
     String? message,
   }) {
     return MessagesState(
@@ -32,7 +37,10 @@ class MessagesState {
       threads: threads ?? this.threads,
       messages: messages ?? this.messages,
       notifications: notifications ?? this.notifications,
-      activeThreadId: activeThreadId ?? this.activeThreadId,
+      activeThreadId: activeThreadId == _unset
+          ? this.activeThreadId
+          : activeThreadId as String?,
+      unreadTotal: unreadTotal ?? this.unreadTotal,
       message: message ?? this.message,
     );
   }
