@@ -3,10 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:petnet_mobdev_project/core/constants/cloud_paths.dart';
+import 'package:petnet_mobdev_project/core/router/chat_launcher.dart';
 import 'package:petnet_mobdev_project/core/services/external_launcher.dart';
+import 'package:petnet_mobdev_project/core/widgets/coming_soon.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
-import 'package:petnet_mobdev_project/features/messages/logic/messages_cubit.dart';
 import 'package:petnet_mobdev_project/features/organizations/data/organization_data.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
@@ -17,7 +18,6 @@ import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/status_badge.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/screens/animal_details_screen.dart';
-import 'package:petnet_mobdev_project/features/messages/presentation/screens/chat_screen.dart';
 
 /// Page 11 - Shelter profile (public view from Animal details & Community directory)
 class ShelterDetailsScreen extends StatelessWidget {
@@ -249,27 +249,24 @@ class ShelterDetailsScreen extends StatelessWidget {
                         child: CustomButton(
                           label: _messageLabel,
                           icon: Icons.chat_bubble_outline,
-                          onPressed: () async {
-                            final navigator = Navigator.of(context);
-                            final linkedAnimal = careAnimals.isNotEmpty
-                                ? careAnimals.first
-                                : null;
-                            final thread = await context
-                                .read<MessagesCubit>()
-                                .resolveThreadForRecipient(
-                                  organization.name,
-                                  avatar: linkedAnimal?.image ??
-                                      'assets/images/profile.png',
-                                );
-                            if (!context.mounted) return;
-                            navigator.push(
-                              MaterialPageRoute(
-                                builder: (_) => ChatScreen(
-                                  thread: thread,
-                                  animal: linkedAnimal,
-                                ),
-                              ),
-                            );
+                          onPressed: () {
+                            final uid = ownerId?.trim() ?? '';
+                            if (user != null && uid.isNotEmpty) {
+                              final linkedAnimal = careAnimals.isNotEmpty
+                                  ? careAnimals.first
+                                  : null;
+                              openChatWith(
+                                context,
+                                peerUid: uid,
+                                peerName: organization.name,
+                                animal: linkedAnimal,
+                              );
+                            } else {
+                              // Directory organizations without a matched user
+                              // account uid cannot open a Firestore chat yet
+                              // (Day 6 builds the directory from accounts).
+                              comingSoon(context, _messageLabel);
+                            }
                           },
                         ),
                       ),

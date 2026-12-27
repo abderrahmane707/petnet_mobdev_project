@@ -373,5 +373,19 @@
   "adopt_req_submit": "Envoyer la demande",
 
   "animal_in_your_wilaya": "Dans votre wilaya",
-  "animal_distance_km": "{distance} km"
+  "animal_distance_km": "{distance} km",
+
+  "messages_title": "Messages",
+  "messages_search_hint": "Rechercher des messages...",
+  "messages_empty": "Aucune conversation pour le moment.",
+  "messages_search_empty": "Aucune conversation ne correspond à votre recherche.",
+  "messages_load_error": "Impossible de charger les conversations.",
+  "messages_retry": "Réessayer",
+  "chat_open_failed": "Connectez-vous pour discuter ou choisissez un autre utilisateur.",
+  "chat_send_failed": "Impossible d'envoyer le message.",
+  "chat_empty": "Aucun message pour le moment. Dites bonjour !",
+  "chat_load_error": "Impossible de charger les messages.",
+  "chat_input_hint": "Écrire un message...",
+  "chat_today": "Aujourd'hui",
+  "details_message_owner": "Contacter le propriétaire"
 }

@@ -1,29 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
+import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
+import 'package:petnet_mobdev_project/core/widgets/coming_soon.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
+import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
 import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
-import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
+import 'package:petnet_mobdev_project/features/animals/presentation/screens/animal_details_screen.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/widgets/animal_image.dart';
 import 'package:petnet_mobdev_project/features/messages/data/models/message_models.dart';
 import 'package:petnet_mobdev_project/features/messages/logic/messages_cubit.dart';
 import 'package:petnet_mobdev_project/features/messages/logic/messages_state.dart';
-import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
-import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
-import 'package:petnet_mobdev_project/core/widgets/coming_soon.dart';
-import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
-import 'package:petnet_mobdev_project/features/animals/presentation/screens/animal_details_screen.dart';
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'messages_screen.dart';
 
 /// Page 14 - Chat
 class ChatScreen extends StatefulWidget {
-  final ConversationThread? thread;
+  final String conversationId;
+  final String peerUid;
+  final String peerName;
   final Animal? animal;
   final bool fromMessages;
 
   const ChatScreen({
     super.key,
-    this.thread,
+    this.conversationId = '',
+    this.peerUid = '',
+    this.peerName = '',
     this.animal,
     this.fromMessages = false,
   });
@@ -35,32 +39,48 @@ class ChatScreen extends StatefulWidget {
 class _ChatScreenState extends State<ChatScreen> {
   final _inputCtrl = TextEditingController();
   final _scrollCtrl = ScrollController();
-  late ConversationThread _thread;
+  late final MessagesCubit _cubit;
+  late String _conversationId;
+  late String _peerName;
+  String _threadTime = '';
 
   @override
   void initState() {
     super.initState();
-    final existingThreads = context.read<MessagesCubit>().state.threads;
-    _thread = widget.thread ??
-        (existingThreads.isNotEmpty
-            ? existingThreads.first
-            : const ConversationThread(
-                id: 'c1',
-                name: 'Refuge El Rifq',
-                avatar: 'assets/images/rami.png',
-                lastMessage: '',
-                time: 'Today',
-                unread: false,
-              ));
+    _cubit = context.read<MessagesCubit>();
+    _conversationId = widget.conversationId;
+    _peerName = widget.peerName;
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      context.read<MessagesCubit>().openThread(_thread.id);
-    });
+    // Fallback when opened without arguments (for example from the legacy
+    // NotificationsScreen shortcut that we do not modify in Day 4).
+    if (_conversationId.isEmpty && _cubit.state.threads.isNotEmpty) {
+      final first = _cubit.state.threads.first;
+      _conversationId = first.id;
+      if (_peerName.isEmpty) _peerName = first.name;
+      _threadTime = first.time;
+    } else if (_conversationId.isNotEmpty) {
+      for (final thread in _cubit.state.threads) {
+        if (thread.id == _conversationId) {
+          if (_peerName.isEmpty) _peerName = thread.name;
+          _threadTime = thread.time;
+          break;
+        }
+      }
+    }
+
+    if (_conversationId.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _cubit.openThread(_conversationId);
+      });
+    }
   }
 
   @override
   void dispose() {
+    if (_conversationId.isNotEmpty) {
+      _cubit.closeThread(_conversationId);
+    }
     _inputCtrl.dispose();
     _scrollCtrl.dispose();
     super.dispose();
@@ -89,37 +109,30 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   Future<void> _sendDraft() async {
-    final result = await context.read<MessagesCubit>().send(
-          _thread.id,
-          _inputCtrl.text,
-          recipientName: _thread.name,
-          avatar: _thread.avatar,
-        );
+    final l10n = AppLocalizations.of(context)!;
+    if (_conversationId.isEmpty) {
+      MySnackBar.error(context, l10n.chat_send_failed);
+      return;
+    }
+
+    final result = await _cubit.send(_conversationId, _inputCtrl.text);
     if (!mounted) return;
     if (result.state) {
       _inputCtrl.clear();
       _scrollToBottom();
     } else {
-      MySnackBar.error(context, result.message);
+      MySnackBar.error(
+        context,
+        result.message.isNotEmpty ? result.message : l10n.chat_send_failed,
+      );
     }
-  }
-
-  Animal? _resolveAnimal(List<Animal> animals) {
-    if (widget.animal != null) return widget.animal;
-    for (final a in animals) {
-      if (a.image == _thread.avatar) return a;
-    }
-    for (final a in animals) {
-      if (a.shelterName.toLowerCase() == _thread.name.toLowerCase()) return a;
-    }
-    return null;
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final animals = context.watch<AnimalsCubit>().state.animals;
-    final animal = _resolveAnimal(animals);
+    final l10n = AppLocalizations.of(context)!;
+    final animal = widget.animal;
 
     return Scaffold(
       body: SafeArea(
@@ -127,7 +140,7 @@ class _ChatScreenState extends State<ChatScreen> {
           children: [
             // Header
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 10),
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 20, 10),
               child: Row(
                 children: [
                   RoundIconButton(
@@ -136,7 +149,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   ),
                   Expanded(
                     child: Text(
-                      _thread.name,
+                      _peerName,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.titleLarge,
                       maxLines: 1,
@@ -151,10 +164,10 @@ class _ChatScreenState extends State<ChatScreen> {
               ),
             ),
 
-            // Animal context header card (when linked)
+            // Animal context header card (shown only when an animal is provided)
             if (animal != null)
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+                padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 10),
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () => Navigator.push(
@@ -164,7 +177,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     ),
                   ),
                   child: Container(
-                    padding: const EdgeInsets.all(10),
+                    padding: const EdgeInsetsDirectional.all(10),
                     decoration: BoxDecoration(
                       color: AppColors.surface,
                       borderRadius: BorderRadius.circular(AppRadius.md),
@@ -215,91 +228,117 @@ class _ChatScreenState extends State<ChatScreen> {
 
             // Chat bubbles
             Expanded(
-              child: BlocConsumer<MessagesCubit, MessagesState>(
-                listenWhen: (prev, curr) =>
-                    prev.messages.length != curr.messages.length ||
-                    prev.activeThreadId != curr.activeThreadId,
-                listener: (_, _) => _scrollToBottom(),
-                builder: (context, state) {
-                  if (state.status == MessagesStatus.loading &&
-                      state.messages.isEmpty) {
-                    return const Center(
-                      child:
-                          CircularProgressIndicator(color: AppColors.primary),
-                    );
-                  }
-
-                  if (state.status == MessagesStatus.error &&
-                      state.messages.isEmpty) {
-                    return Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              state.message.isEmpty
-                                  ? 'Could not load messages.'
-                                  : state.message,
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.bodyMedium,
-                            ),
-                            const SizedBox(height: 12),
-                            ElevatedButton(
-                              onPressed: () => context
-                                  .read<MessagesCubit>()
-                                  .openThread(_thread.id),
-                              child: const Text('Try again'),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  }
-
-                  if (state.messages.isEmpty) {
-                    return Center(
+              child: _conversationId.isEmpty
+                  ? Center(
                       child: Text(
-                        'No messages yet. Say hello!',
+                        l10n.chat_empty,
                         style: theme.textTheme.bodySmall,
                       ),
-                    );
-                  }
+                    )
+                  : BlocConsumer<MessagesCubit, MessagesState>(
+                      listenWhen: (prev, curr) =>
+                          prev.messages.length != curr.messages.length ||
+                          prev.activeThreadId != curr.activeThreadId,
+                      listener: (_, state) {
+                        _scrollToBottom();
+                        if (_conversationId.isNotEmpty) {
+                          for (final thread in state.threads) {
+                            if (thread.id == _conversationId &&
+                                thread.unread > 0) {
+                              _cubit.markRead(_conversationId);
+                              break;
+                            }
+                          }
+                        }
+                      },
+                      builder: (context, state) {
+                        if (state.status == MessagesStatus.loading &&
+                            state.messages.isEmpty) {
+                          return const Center(
+                            child: CircularProgressIndicator(
+                              color: AppColors.primary,
+                            ),
+                          );
+                        }
 
-                  return ListView(
-                    controller: _scrollCtrl,
-                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-                    children: [
-                      Center(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 4,
+                        if (state.status == MessagesStatus.error &&
+                            state.messages.isEmpty) {
+                          return Center(
+                            child: Padding(
+                              padding: const EdgeInsetsDirectional.all(24),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    state.message.isEmpty
+                                        ? l10n.chat_load_error
+                                        : state.message,
+                                    textAlign: TextAlign.center,
+                                    style: theme.textTheme.bodyMedium,
+                                  ),
+                                  const SizedBox(height: 12),
+                                  ElevatedButton(
+                                    onPressed: () =>
+                                        _cubit.openThread(_conversationId),
+                                    child: Text(l10n.messages_retry),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }
+
+                        if (state.messages.isEmpty) {
+                          return Center(
+                            child: Text(
+                              l10n.chat_empty,
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          );
+                        }
+
+                        return ListView(
+                          controller: _scrollCtrl,
+                          padding: const EdgeInsetsDirectional.fromSTEB(
+                            20,
+                            16,
+                            20,
+                            16,
                           ),
-                          decoration: BoxDecoration(
-                            color: AppColors.surfaceDim,
-                            borderRadius: BorderRadius.circular(AppRadius.pill),
-                          ),
-                          child: Text(
-                            _thread.time.isEmpty ? 'Today' : _thread.time,
-                            style: theme.textTheme.labelSmall,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      for (final msg in state.messages) ...[
-                        _Bubble(message: msg),
-                        const SizedBox(height: 10),
-                      ],
-                    ],
-                  );
-                },
-              ),
+                          children: [
+                            Center(
+                              child: Container(
+                                padding: const EdgeInsetsDirectional.symmetric(
+                                  horizontal: 12,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.surfaceDim,
+                                  borderRadius:
+                                      BorderRadius.circular(AppRadius.pill),
+                                ),
+                                child: Text(
+                                  _threadTime.isEmpty
+                                      ? l10n.chat_today
+                                      : _threadTime,
+                                  style: theme.textTheme.labelSmall,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            for (final msg in state.messages) ...[
+                              _Bubble(message: msg),
+                              const SizedBox(height: 10),
+                            ],
+                          ],
+                        );
+                      },
+                    ),
             ),
 
             // Input bar
             Container(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 16, 12),
               decoration: const BoxDecoration(
                 color: AppColors.background,
                 border: Border(top: BorderSide(color: AppColors.border)),
@@ -317,9 +356,9 @@ class _ChatScreenState extends State<ChatScreen> {
                       textInputAction: TextInputAction.send,
                       onSubmitted: (_) => _sendDraft(),
                       style: theme.textTheme.bodyMedium,
-                      decoration: const InputDecoration(
-                        hintText: 'Write a message...',
-                        contentPadding: EdgeInsets.symmetric(
+                      decoration: InputDecoration(
+                        hintText: l10n.chat_input_hint,
+                        contentPadding: const EdgeInsetsDirectional.symmetric(
                           horizontal: 14,
                           vertical: 11,
                         ),
@@ -364,42 +403,49 @@ class _Bubble extends StatelessWidget {
     final theme = Theme.of(context);
     final isMe = message.isMine;
 
-    return Column(
-      crossAxisAlignment:
-          isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-      children: [
-        ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: MediaQuery.sizeOf(context).width * 0.74,
-          ),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-            decoration: BoxDecoration(
-              color: isMe ? AppColors.primary : AppColors.surface,
-              borderRadius: BorderRadius.only(
-                topLeft: const Radius.circular(AppRadius.lg),
-                topRight: const Radius.circular(AppRadius.lg),
-                bottomLeft: Radius.circular(isMe ? AppRadius.lg : 4),
-                bottomRight: Radius.circular(isMe ? 4 : AppRadius.lg),
-              ),
-              border: isMe ? null : Border.all(color: AppColors.border),
+    return Align(
+      alignment:
+          isMe ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+      child: Column(
+        crossAxisAlignment:
+            isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+        children: [
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.sizeOf(context).width * 0.74,
             ),
-            child: Text(
-              message.text,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: isMe ? AppColors.white : AppColors.textPrimary,
+            child: Container(
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: 14,
+                vertical: 11,
+              ),
+              decoration: BoxDecoration(
+                color: isMe ? AppColors.primary : AppColors.surface,
+                borderRadius: BorderRadiusDirectional.only(
+                  topStart: const Radius.circular(AppRadius.lg),
+                  topEnd: const Radius.circular(AppRadius.lg),
+                  bottomStart: Radius.circular(isMe ? AppRadius.lg : 4),
+                  bottomEnd: Radius.circular(isMe ? 4 : AppRadius.lg),
+                ),
+                border: isMe ? null : Border.all(color: AppColors.border),
+              ),
+              child: Text(
+                message.text,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: isMe ? AppColors.white : AppColors.textPrimary,
+                ),
               ),
             ),
           ),
-        ),
-        if (message.time.isNotEmpty) ...[
-          const SizedBox(height: 4),
-          Text(
-            message.time,
-            style: theme.textTheme.labelSmall?.copyWith(fontSize: 10),
-          ),
+          if (message.time.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              message.time,
+              style: theme.textTheme.labelSmall?.copyWith(fontSize: 10),
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }

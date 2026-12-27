@@ -375,5 +375,19 @@
   "adopt_req_submit": "إرسال الطلب",
 
   "animal_in_your_wilaya": "في ولايتك",
-  "animal_distance_km": "{distance} كم"
+  "animal_distance_km": "{distance} كم",
+
+  "messages_title": "الرسائل",
+  "messages_search_hint": "ابحث في الرسائل...",
+  "messages_empty": "لا توجد محادثات بعد.",
+  "messages_search_empty": "لا توجد محادثات مطابقة لبحثك.",
+  "messages_load_error": "تعذّر تحميل المحادثات.",
+  "messages_retry": "حاول مجدداً",
+  "chat_open_failed": "سجّل الدخول للمحادثة أو اختر مستخدماً آخر.",
+  "chat_send_failed": "تعذّر إرسال الرسالة.",
+  "chat_empty": "لا توجد رسائل بعد. ابدأ التحية!",
+  "chat_load_error": "تعذّر تحميل الرسائل.",
+  "chat_input_hint": "اكتب رسالة...",
+  "chat_today": "اليوم",
+  "details_message_owner": "مراسلة المالك"
 }

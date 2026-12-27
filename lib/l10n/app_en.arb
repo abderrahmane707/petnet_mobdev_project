@@ -454,5 +454,19 @@
         "type": "String"
       }
     }
-  }
+  },
+
+  "messages_title": "Messages",
+  "messages_search_hint": "Search messages...",
+  "messages_empty": "No conversations yet.",
+  "messages_search_empty": "No conversations match your search.",
+  "messages_load_error": "Could not load conversations.",
+  "messages_retry": "Try again",
+  "chat_open_failed": "Sign in to chat, or choose another user.",
+  "chat_send_failed": "Could not send message.",
+  "chat_empty": "No messages yet. Say hello!",
+  "chat_load_error": "Could not load messages.",
+  "chat_input_hint": "Write a message...",
+  "chat_today": "Today",
+  "details_message_owner": "Message owner"
 }

@@ -40,6 +40,51 @@ class ConversationsRepository {
     return '${ids[0]}_${ids[1]}';
   }
 
+  /// Extracts the peer user id from [conversationId] for [myUid].
+  /// Returns `null` if the id is malformed or does not contain [myUid] and a
+  /// distinct non-empty peer id.
+  static String? peerUidOf(String conversationId, String myUid) {
+    if (myUid.isEmpty) return null;
+    final parts = conversationId.split('_');
+    if (parts.length != 2 || parts[0].isEmpty || parts[1].isEmpty) {
+      return null;
+    }
+    if (parts[0] == myUid && parts[1] != myUid) return parts[1];
+    if (parts[1] == myUid && parts[0] != myUid) return parts[0];
+    return null;
+  }
+
+  /// Resets the signed-in user's unread counter on `conversations/{conversationId}`
+  /// using a nested merge set so `participants` and the peer's unread counter
+  /// remain untouched.
+  Future<ReturnResult> markRead(String conversationId) async {
+    final myUid = _resolvedAuth.currentUser?.uid;
+    if (myUid == null || myUid.isEmpty) {
+      return const ReturnResult.fail('Please sign in first.');
+    }
+    if (peerUidOf(conversationId, myUid) == null) {
+      return const ReturnResult.fail('Invalid conversation id.');
+    }
+
+    try {
+      final convRef = _resolvedFirestore
+          .collection(CloudPaths.conversations)
+          .doc(conversationId);
+      await convRef.set(
+        {
+          CloudPaths.unread: {
+            myUid: 0,
+          },
+        },
+        SetOptions(merge: true),
+      );
+      return const ReturnResult.ok('');
+    } catch (e) {
+      debugPrint('[conversations] markRead($conversationId) error: $e');
+      return const ReturnResult.fail('Could not mark conversation as read.');
+    }
+  }
+
   /// Finds or creates `conversations/{id}` for the signed-in user and
   /// [peerUid], returning the deterministic conversation id.
   ///
@@ -106,16 +151,8 @@ class ConversationsRepository {
       return const ReturnResult.fail('Please sign in first.');
     }
 
-    final parts = conversationId.split('_');
-    if (parts.length != 2 || parts[0].isEmpty || parts[1].isEmpty) {
-      return const ReturnResult.fail('Invalid conversation id.');
-    }
-    final String peerUid;
-    if (parts[0] == myUid && parts[1] != myUid) {
-      peerUid = parts[1];
-    } else if (parts[1] == myUid && parts[0] != myUid) {
-      peerUid = parts[0];
-    } else {
+    final peerUid = peerUidOf(conversationId, myUid);
+    if (peerUid == null) {
       return const ReturnResult.fail('Not a participant in this conversation.');
     }
 

@@ -1112,4 +1112,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String animal_distance_km(String distance) {
     return '$distance km';
   }
+
+  @override
+  String get messages_title => 'Messages';
+
+  @override
+  String get messages_search_hint => 'Search messages...';
+
+  @override
+  String get messages_empty => 'No conversations yet.';
+
+  @override
+  String get messages_search_empty => 'No conversations match your search.';
+
+  @override
+  String get messages_load_error => 'Could not load conversations.';
+
+  @override
+  String get messages_retry => 'Try again';
+
+  @override
+  String get chat_open_failed => 'Sign in to chat, or choose another user.';
+
+  @override
+  String get chat_send_failed => 'Could not send message.';
+
+  @override
+  String get chat_empty => 'No messages yet. Say hello!';
+
+  @override
+  String get chat_load_error => 'Could not load messages.';
+
+  @override
+  String get chat_input_hint => 'Write a message...';
+
+  @override
+  String get chat_today => 'Today';
+
+  @override
+  String get details_message_owner => 'Message owner';
 }

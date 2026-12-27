@@ -73,7 +73,7 @@ class PetNetApp extends StatelessWidget {
       BlocProvider<AnimalsCubit>(create: (_) => AnimalsCubit()..load()),
       BlocProvider<SavedCubit>(create: (_) => SavedCubit()..load()),
       BlocProvider<AuthCubit>(create: (_) => AuthCubit()),
-      BlocProvider<MessagesCubit>(create: (_) => MessagesCubit()),
+      BlocProvider<MessagesCubit>(create: (_) => MessagesCubit()..loadThreads()),
 
       // Member B Cubits:
       BlocProvider<ProfileCubit>(create: (_) => ProfileCubit()),

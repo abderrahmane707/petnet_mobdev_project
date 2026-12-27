@@ -2217,6 +2217,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{distance} km'**
   String animal_distance_km(String distance);
+
+  /// No description provided for @messages_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get messages_title;
+
+  /// No description provided for @messages_search_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search messages...'**
+  String get messages_search_hint;
+
+  /// No description provided for @messages_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No conversations yet.'**
+  String get messages_empty;
+
+  /// No description provided for @messages_search_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No conversations match your search.'**
+  String get messages_search_empty;
+
+  /// No description provided for @messages_load_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load conversations.'**
+  String get messages_load_error;
+
+  /// No description provided for @messages_retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get messages_retry;
+
+  /// No description provided for @chat_open_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to chat, or choose another user.'**
+  String get chat_open_failed;
+
+  /// No description provided for @chat_send_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send message.'**
+  String get chat_send_failed;
+
+  /// No description provided for @chat_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet. Say hello!'**
+  String get chat_empty;
+
+  /// No description provided for @chat_load_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load messages.'**
+  String get chat_load_error;
+
+  /// No description provided for @chat_input_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a message...'**
+  String get chat_input_hint;
+
+  /// No description provided for @chat_today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get chat_today;
+
+  /// No description provided for @details_message_owner.
+  ///
+  /// In en, this message translates to:
+  /// **'Message owner'**
+  String get details_message_owner;
 }
 
 class _AppLocalizationsDelegate

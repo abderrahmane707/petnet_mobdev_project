@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:petnet_mobdev_project/core/services/image_storage_service.dart';
-import 'package:petnet_mobdev_project/features/messages/data/models/message_models.dart';
-import 'package:petnet_mobdev_project/features/messages/logic/messages_cubit.dart';
-import 'package:petnet_mobdev_project/features/messages/logic/messages_state.dart';
+import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
-import 'package:petnet_mobdev_project/core/widgets/coming_soon.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_text_field.dart';
-import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
+import 'package:petnet_mobdev_project/features/animals/presentation/widgets/owner_avatar.dart';
+import 'package:petnet_mobdev_project/features/messages/data/models/message_models.dart';
+import 'package:petnet_mobdev_project/features/messages/logic/messages_cubit.dart';
+import 'package:petnet_mobdev_project/features/messages/logic/messages_state.dart';
+import 'package:petnet_mobdev_project/features/organizations/presentation/screens/community_directory_screen.dart';
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'chat_screen.dart';
 
 /// Page 13 - Messages
@@ -50,17 +51,14 @@ class _MessagesScreenState extends State<MessagesScreen> {
     final q = _query.trim().toLowerCase();
     if (q.isEmpty) return threads;
     return threads
-        .where(
-          (t) =>
-              t.name.toLowerCase().contains(q) ||
-              t.lastMessage.toLowerCase().contains(q),
-        )
+        .where((t) => t.name.toLowerCase().contains(q))
         .toList();
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
       bottomNavigationBar: PetNetBottomNavBar(
@@ -74,7 +72,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
           children: [
             // Header
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 20, 0),
               child: Row(
                 children: [
                   if (Navigator.canPop(context))
@@ -86,14 +84,19 @@ class _MessagesScreenState extends State<MessagesScreen> {
                     const SizedBox(width: 44),
                   Expanded(
                     child: Text(
-                      'Messages',
+                      l10n.messages_title,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.titleLarge,
                     ),
                   ),
                   RoundIconButton(
                     icon: Icons.edit_outlined,
-                    onTap: () => comingSoon(context, 'New message'),
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const CommunityDirectoryScreen(),
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -102,9 +105,9 @@ class _MessagesScreenState extends State<MessagesScreen> {
 
             // Search bar
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsetsDirectional.symmetric(horizontal: 20),
               child: CustomTextField(
-                hint: 'Search messages...',
+                hint: l10n.messages_search_hint,
                 prefixIcon: Icons.search,
                 controller: _searchCtrl,
               ),
@@ -127,13 +130,13 @@ class _MessagesScreenState extends State<MessagesScreen> {
                       state.threads.isEmpty) {
                     return Center(
                       child: Padding(
-                        padding: const EdgeInsets.all(24),
+                        padding: const EdgeInsetsDirectional.all(24),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
                               state.message.isEmpty
-                                  ? 'Could not load conversations.'
+                                  ? l10n.messages_load_error
                                   : state.message,
                               textAlign: TextAlign.center,
                               style: theme.textTheme.bodyMedium,
@@ -142,7 +145,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                             ElevatedButton(
                               onPressed: () =>
                                   context.read<MessagesCubit>().loadThreads(),
-                              child: const Text('Try again'),
+                              child: Text(l10n.messages_retry),
                             ),
                           ],
                         ),
@@ -153,17 +156,22 @@ class _MessagesScreenState extends State<MessagesScreen> {
                   final threads = _filter(state.threads);
                   if (threads.isEmpty) {
                     return Center(
-                      child: Text(
-                        _query.trim().isEmpty
-                            ? 'No conversations yet.'
-                            : 'No conversations match your search.',
-                        style: theme.textTheme.bodySmall,
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.all(24),
+                        child: Text(
+                          _query.trim().isEmpty
+                              ? l10n.messages_empty
+                              : l10n.messages_search_empty,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodySmall,
+                        ),
                       ),
                     );
                   }
 
                   return ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                    padding:
+                        const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 20),
                     itemCount: threads.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 10),
                     itemBuilder: (_, i) {
@@ -174,7 +182,9 @@ class _MessagesScreenState extends State<MessagesScreen> {
                           context,
                           MaterialPageRoute(
                             builder: (_) => ChatScreen(
-                              thread: thread,
+                              conversationId: thread.id,
+                              peerUid: thread.peerId,
+                              peerName: thread.name,
                               fromMessages: true,
                             ),
                           ),
@@ -198,21 +208,45 @@ class _ConversationRow extends StatelessWidget {
 
   const _ConversationRow({required this.thread, required this.onTap});
 
+  String _initials(String name) {
+    final parts = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .toList();
+    if (parts.isEmpty) return '?';
+    if (parts.length == 1) {
+      return parts.first
+          .substring(0, parts.first.length >= 2 ? 2 : 1)
+          .toUpperCase();
+    }
+    return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final badgeText = thread.unread > 99 ? '99+' : '${thread.unread}';
 
     final fallback = Container(
-      color: AppColors.surfaceDim,
-      alignment: Alignment.center,
-      child: const Icon(Icons.person, color: AppColors.brown),
+      width: 44,
+      height: 44,
+      decoration: const BoxDecoration(
+        color: AppColors.surfaceDim,
+        shape: BoxShape.circle,
+      ),
+      alignment: AlignmentDirectional.center,
+      child: Text(
+        _initials(thread.name),
+        style: theme.textTheme.titleSmall?.copyWith(color: AppColors.brown),
+      ),
     );
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsetsDirectional.all(14),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(AppRadius.lg),
@@ -220,18 +254,12 @@ class _ConversationRow extends StatelessWidget {
         ),
         child: Row(
           children: [
-            ClipOval(
-              child: SizedBox(
-                width: 48,
-                height: 48,
-                child: thread.avatar.isEmpty
-                    ? fallback
-                    : Image(
-                        image: ImageStorageService.provider(thread.avatar),
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => fallback,
-                      ),
-              ),
+            SizedBox(
+              width: 44,
+              height: 44,
+              child: thread.peerId.isNotEmpty
+                  ? OwnerAvatar(ownerId: thread.peerId, fallback: fallback)
+                  : fallback,
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -260,17 +288,27 @@ class _ConversationRow extends StatelessWidget {
               children: [
                 Text(thread.time, style: theme.textTheme.labelSmall),
                 const SizedBox(height: 6),
-                if (thread.unread)
+                if (thread.unread > 0)
                   Container(
-                    width: 8,
-                    height: 8,
-                    decoration: const BoxDecoration(
+                    constraints: const BoxConstraints(minWidth: 20),
+                    height: 20,
+                    padding: const EdgeInsetsDirectional.symmetric(horizontal: 6),
+                    alignment: AlignmentDirectional.center,
+                    decoration: BoxDecoration(
                       color: AppColors.primary,
-                      shape: BoxShape.circle,
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                    ),
+                    child: Text(
+                      badgeText,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: AppColors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   )
                 else
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 20),
               ],
             ),
           ],
