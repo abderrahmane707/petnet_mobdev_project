@@ -2205,6 +2205,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Send request'**
   String get adopt_req_submit;
+
+  /// No description provided for @animal_in_your_wilaya.
+  ///
+  /// In en, this message translates to:
+  /// **'In your wilaya'**
+  String get animal_in_your_wilaya;
+
+  /// No description provided for @animal_distance_km.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} km'**
+  String animal_distance_km(String distance);
 }
 
 class _AppLocalizationsDelegate

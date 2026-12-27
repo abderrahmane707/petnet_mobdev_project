@@ -370,5 +370,8 @@
   "adopt_req_message_hint": "Expliquez pourquoi {name} serait heureux avec vous...",
   "adopt_req_note_title": "Un message attentionné aide beaucoup.",
   "adopt_req_note_body": "Partagez votre quotidien, votre foyer et le cadre de vie que vous pouvez offrir.",
-  "adopt_req_submit": "Envoyer la demande"
+  "adopt_req_submit": "Envoyer la demande",
+
+  "animal_in_your_wilaya": "Dans votre wilaya",
+  "animal_distance_km": "{distance} km"
 }

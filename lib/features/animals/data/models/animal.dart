@@ -13,6 +13,9 @@ class Animal {
   final String sex;
   final String size;
   final String ageLabel; // "2 years", "8 months"
+
+  /// Distance from the current user in km. A negative value (specifically `-1`)
+  /// means the distance is unknown.
   final double distanceKm;
   final AnimalStatus status;
   final bool isUrgent;
@@ -281,6 +284,41 @@ class Animal {
         .difference(DateTime.fromMillisecondsSinceEpoch(millis))
         .inDays;
     return days < 0 ? 0 : days;
+  }
+
+  /// Returns `true` when [distanceKm] is known (`>= 0`).
+  /// Negative values (specifically `-1`) mean the distance is unknown.
+  bool get hasDistance => distanceKm >= 0;
+
+  /// Returns a copy of this animal with [distanceKm] replaced.
+  Animal withDistance(double distanceKm) {
+    return Animal(
+      id: id,
+      name: name,
+      species: species,
+      breed: breed,
+      sex: sex,
+      size: size,
+      ageLabel: ageLabel,
+      distanceKm: distanceKm,
+      status: status,
+      isUrgent: isUrgent,
+      condition: condition,
+      image: image,
+      shelterName: shelterName,
+      location: location,
+      waitingDays: waitingDays,
+      health: health,
+      temperament: temperament,
+      story: story,
+      ownerId: ownerId,
+      ownerName: ownerName,
+      wilaya: wilaya,
+      photoCount: photoCount,
+      thumb: thumb,
+      createdAt: createdAt,
+      updatedAt: updatedAt,
+    );
   }
 
   String get distanceLabel => distanceKm == distanceKm.roundToDouble()

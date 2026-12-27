@@ -57,4 +57,20 @@ void main() {
       expect(distanceBetweenWilayas('Alger', 'Blida'), inInclusiveRange(30, 50));
     });
   });
+
+  group('wilayaFromLocation', () {
+    test('extracts canonical wilaya name from comma-separated locations', () {
+      expect(wilayaFromLocation('El Biar, Alger'), 'Alger');
+      expect(wilayaFromLocation('Oran'), 'Oran');
+      expect(wilayaFromLocation('Béjaïa'), 'Béjaïa');
+      expect(wilayaFromLocation('Centre-ville, bejaia'), 'Béjaïa');
+    });
+
+    test('returns null for unknown, null, or empty locations', () {
+      expect(wilayaFromLocation('unknown place'), isNull);
+      expect(wilayaFromLocation(null), isNull);
+      expect(wilayaFromLocation(''), isNull);
+      expect(wilayaFromLocation('   '), isNull);
+    });
+  });
 }

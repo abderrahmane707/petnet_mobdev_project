@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
+import 'package:petnet_mobdev_project/features/animals/presentation/widgets/animal_distance_text.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/widgets/animal_image.dart';
 import 'package:petnet_mobdev_project/features/saved/logic/saved_cubit.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
@@ -139,25 +140,33 @@ class _AnimalCardState extends State<AnimalCard> {
         ],
       );
 
-  Widget _compactBody(TextTheme t) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _photo(130),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(6, 8, 6, 6),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(a.name, style: t.titleLarge?.copyWith(fontSize: 18)),
-                Text('${a.ageLabel} · ${a.distanceLabel}', style: t.bodySmall),
-                const SizedBox(height: 6),
-                StatusBadge(_statusKind),
-              ],
-            ),
+  Widget _compactBody(BuildContext context, TextTheme t) {
+    final distance = animalDistanceText(context, a);
+    final meta = [
+      a.ageLabel.trim(),
+      if (distance.isNotEmpty) distance,
+    ].where((s) => s.isNotEmpty).join(' · ');
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _photo(130),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(6, 8, 6, 6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(a.name, style: t.titleLarge?.copyWith(fontSize: 18)),
+              if (meta.isNotEmpty) Text(meta, style: t.bodySmall),
+              const SizedBox(height: 6),
+              StatusBadge(_statusKind),
+            ],
           ),
-        ],
-      );
+        ),
+      ],
+    );
+  }
 
   Widget _largeBody(TextTheme t) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -215,46 +224,50 @@ class _AnimalCardState extends State<AnimalCard> {
         ],
       );
 
-  Widget _rowBody(TextTheme t) => Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            child: AnimalImage(
-              animal: a,
-              fit: BoxFit.cover,
-              width: 96,
-              height: 96,
-              iconSize: 36,
-            ),
+  Widget _rowBody(BuildContext context, TextTheme t) {
+    final distance = animalDistanceText(context, a);
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          child: AnimalImage(
+            animal: a,
+            fit: BoxFit.cover,
+            width: 96,
+            height: 96,
+            iconSize: 36,
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 2),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          a.name,
-                          style: t.titleLarge,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 2),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        a.name,
+                        style: t.titleLarge,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      _heart(),
-                    ],
-                  ),
-                  Text(
-                    '${a.ageLabel} · ${a.sex}',
-                    style: t.bodySmall,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                    ),
+                    _heart(),
+                  ],
+                ),
+                Text(
+                  '${a.ageLabel} · ${a.sex}',
+                  style: t.bodySmall,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (distance.isNotEmpty) ...[
                   const SizedBox(height: 3),
                   Row(
                     children: [
@@ -266,7 +279,7 @@ class _AnimalCardState extends State<AnimalCard> {
                       const SizedBox(width: 3),
                       Expanded(
                         child: Text(
-                          a.distanceLabel,
+                          distance,
                           style: t.bodySmall,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -274,23 +287,25 @@ class _AnimalCardState extends State<AnimalCard> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 6),
-                  StatusBadge(_statusKind),
                 ],
-              ),
+                const SizedBox(height: 6),
+                StatusBadge(_statusKind),
+              ],
             ),
           ),
-        ],
-      );
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final body = switch (widget.variant) {
       AnimalCardVariant.urgent => _urgentBody(t),
-      AnimalCardVariant.compact => _compactBody(t),
+      AnimalCardVariant.compact => _compactBody(context, t),
       AnimalCardVariant.large => _largeBody(t),
-      AnimalCardVariant.row => _rowBody(t),
+      AnimalCardVariant.row => _rowBody(context, t),
     };
 
     return GestureDetector(

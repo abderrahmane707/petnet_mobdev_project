@@ -444,7 +444,15 @@
   },
   "adopt_req_note_title": "A thoughtful note helps.",
   "adopt_req_note_body": "Share your routine, household and what kind of home you can offer.",
-  "adopt_req_submit": "Send request"
+  "adopt_req_submit": "Send request",
 
-
+  "animal_in_your_wilaya": "In your wilaya",
+  "animal_distance_km": "{distance} km",
+  "@animal_distance_km": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
 import 'package:petnet_mobdev_project/features/animals/logic/animals_state.dart';
+import 'package:petnet_mobdev_project/features/animals/presentation/widgets/animal_distance_text.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/widgets/animal_image.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/widgets/owner_avatar.dart';
 import 'package:petnet_mobdev_project/features/organizations/data/organization_data.dart';
@@ -290,21 +291,31 @@ class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
               const SizedBox(height: 6),
 
               // Location + distance
-              Row(
-                children: [
-                  const Icon(
-                    Icons.location_on_outlined,
-                    size: 15,
-                    color: AppColors.textSecondary,
-                  ),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(
-                      '${a.location} · ${a.distanceLabel}',
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  ),
-                ],
+              Builder(
+                builder: (context) {
+                  final distance = animalDistanceText(context, a);
+                  final locationLine = [
+                    a.location.trim(),
+                    if (distance.isNotEmpty) distance,
+                  ].where((s) => s.isNotEmpty).join(' · ');
+                  if (locationLine.isEmpty) return const SizedBox.shrink();
+                  return Row(
+                    children: [
+                      const Icon(
+                        Icons.location_on_outlined,
+                        size: 15,
+                        color: AppColors.textSecondary,
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          locationLine,
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
               const SizedBox(height: 14),
 

@@ -1,19 +1,23 @@
 import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:get_it/get_it.dart';
 import 'package:petnet_mobdev_project/core/constants/cloud_paths.dart';
 import 'package:petnet_mobdev_project/core/database/db_helper.dart';
 import 'package:petnet_mobdev_project/core/services/photo_upload_service.dart';
 import 'package:petnet_mobdev_project/core/services/thumbnail_service.dart';
+import 'package:petnet_mobdev_project/core/utils/distance.dart';
 import 'package:petnet_mobdev_project/core/utils/return_result.dart';
 import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
 import 'package:petnet_mobdev_project/features/animals/data/models/search_filters.dart';
+import 'package:petnet_mobdev_project/features/profile/data/repositories/profile_repository.dart';
 import 'package:sqflite/sqflite.dart';
 
 enum AnimalSort { nearest, farthest, name }
 
 class AnimalsRepository {
   static const _table = 'animals';
+  static const String _stableOrderBy = 'name COLLATE NOCASE ASC';
   final _photoUploadService = PhotoUploadService();
 
   /// Set by [postToCloud], written locally by [saveCloudFields].
@@ -21,23 +25,33 @@ class AnimalsRepository {
 
   static String newId() => 'a_${DateTime.now().microsecondsSinceEpoch}';
 
-  Future<List<Animal>> getAll({AnimalSort sort = AnimalSort.nearest}) async {
+  Future<List<Animal>> getAll({
+    AnimalSort sort = AnimalSort.nearest,
+    String? userWilaya,
+  }) async {
     final db = await DbHelper.instance.database;
+    final resolvedWilaya = await _resolveUserWilaya(userWilaya);
     final rows = await db.query(
       _table,
       where: '(status IS NULL OR status != ?)',
       whereArgs: [AnimalStatus.deleted.name],
-      orderBy: _orderBy(sort),
+      orderBy: _stableOrderBy,
     );
-    return rows.map(Animal.fromMap).toList();
+    return _withComputedDistancesAndSort(
+      rows.map(Animal.fromMap),
+      resolvedWilaya,
+      sort,
+    );
   }
 
   Future<List<Animal>> search({
     String query = '',
     SearchFilters? filters,
     AnimalSort sort = AnimalSort.nearest,
+    String? userWilaya,
   }) async {
     final db = await DbHelper.instance.database;
+    final resolvedWilaya = await _resolveUserWilaya(userWilaya);
     final where = <String>['(status IS NULL OR status != ?)'];
     final args = <Object?>[AnimalStatus.deleted.name];
 
@@ -84,13 +98,18 @@ class AnimalsRepository {
       _table,
       where: where.isEmpty ? null : where.join(' AND '),
       whereArgs: args.isEmpty ? null : args,
-      orderBy: _orderBy(sort),
+      orderBy: _stableOrderBy,
     );
-    return rows.map(Animal.fromMap).toList();
+    return _withComputedDistancesAndSort(
+      rows.map(Animal.fromMap),
+      resolvedWilaya,
+      sort,
+    );
   }
 
-  Future<Animal?> getById(String id) async {
+  Future<Animal?> getById(String id, {String? userWilaya}) async {
     final db = await DbHelper.instance.database;
+    final resolvedWilaya = await _resolveUserWilaya(userWilaya);
     final rows = await db.query(
       _table,
       where: 'id = ? AND (status IS NULL OR status != ?)',
@@ -98,7 +117,7 @@ class AnimalsRepository {
       limit: 1,
     );
     if (rows.isEmpty) return null;
-    return Animal.fromMap(rows.first);
+    return _withComputedDistance(Animal.fromMap(rows.first), resolvedWilaya);
   }
 
   Future<ReturnResult> insert(Animal animal) async {
@@ -219,14 +238,63 @@ class AnimalsRepository {
     }
   }
 
-  String _orderBy(AnimalSort sort) {
-    switch (sort) {
-      case AnimalSort.nearest:
-        return 'distance_km ASC';
-      case AnimalSort.farthest:
-        return 'distance_km DESC';
-      case AnimalSort.name:
-        return 'name COLLATE NOCASE ASC';
+  Future<String?> _resolveUserWilaya(String? override) async {
+    if (override != null) {
+      final trimmed = override.trim();
+      return trimmed.isEmpty ? null : trimmed;
+    }
+    try {
+      final repo = GetIt.I.isRegistered<ProfileRepository>()
+          ? GetIt.I<ProfileRepository>()
+          : ProfileRepository();
+      final user = await repo.current();
+      final wilaya = user?.wilaya.trim();
+      return (wilaya == null || wilaya.isEmpty) ? null : wilaya;
+    } catch (_) {
+      return null;
     }
   }
+
+  Animal _withComputedDistance(Animal animal, String? userWilaya) {
+    final rawWilaya = animal.wilaya?.trim();
+    final animalWilaya = (rawWilaya != null && rawWilaya.isNotEmpty)
+        ? rawWilaya
+        : wilayaFromLocation(animal.location);
+    final computed = distanceBetweenWilayas(userWilaya, animalWilaya);
+    final distance = computed ?? (animal.distanceKm > 0 ? animal.distanceKm : -1.0);
+    return animal.withDistance(distance);
+  }
+
+  List<Animal> _withComputedDistancesAndSort(
+    Iterable<Animal> animals,
+    String? userWilaya,
+    AnimalSort sort,
+  ) {
+    final list = animals
+        .map((animal) => _withComputedDistance(animal, userWilaya))
+        .toList();
+    list.sort((a, b) => _compareAnimals(a, b, sort));
+    return list;
+  }
+
+  int _compareAnimals(Animal a, Animal b, AnimalSort sort) {
+    if (sort == AnimalSort.name) {
+      return _compareByName(a, b);
+    }
+    final aKnown = a.hasDistance;
+    final bKnown = b.hasDistance;
+    if (aKnown != bKnown) {
+      return aKnown ? -1 : 1; // Unknown distances always go last.
+    }
+    if (!aKnown && !bKnown) {
+      return _compareByName(a, b);
+    }
+    final cmp = sort == AnimalSort.nearest
+        ? a.distanceKm.compareTo(b.distanceKm)
+        : b.distanceKm.compareTo(a.distanceKm);
+    return cmp != 0 ? cmp : _compareByName(a, b);
+  }
+
+  int _compareByName(Animal a, Animal b) =>
+      a.name.toLowerCase().compareTo(b.name.toLowerCase());
 }
