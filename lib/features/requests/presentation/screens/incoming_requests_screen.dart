@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:petnet_mobdev_project/core/router/chat_launcher.dart';
+import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
+import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
@@ -126,6 +129,19 @@ class _IncomingRequestsScreenState extends State<IncomingRequestsScreen> {
     ];
   }
 
+  void _messageOwner(RequestItem r) {
+    Animal? animal;
+    for (final a in context.read<AnimalsCubit>().state.animals) {
+      if (a.id == r.animalId) animal = a;
+    }
+    openChatWith(
+      context,
+      peerUid: r.ownerId!,
+      peerName: r.requesterName, // in Sent rows this is the owner
+      animal: animal,
+    );
+  }
+
   List<Widget> _sent(ThemeData theme, AppLocalizations l10n) {
     return [
       for (final r in _outbox) ...[
@@ -136,8 +152,8 @@ class _IncomingRequestsScreenState extends State<IncomingRequestsScreen> {
             border: Border.all(color: AppColors.border),
             borderRadius: BorderRadius.circular(16),
           ),
-          child: Row(
-            children: [
+          child: Column(children: [
+            Row(children: [
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -162,8 +178,17 @@ class _IncomingRequestsScreenState extends State<IncomingRequestsScreen> {
                         ? 'Declined'
                         : null,
               ),
-            ],
-          ),
+            ]),
+            if (r.status == 'accepted' && r.ownerId != null)
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  icon: const Icon(Icons.chat_bubble_outline, size: 18),
+                  label: Text(l10n.details_message_owner),
+                  onPressed: () => _messageOwner(r),
+                ),
+              ),
+          ]),
         ),
         const SizedBox(height: 12),
       ],

@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 
 import 'package:petnet_mobdev_project/core/database/db_helper.dart';
 import 'package:petnet_mobdev_project/core/utils/return_result.dart';
@@ -70,6 +74,7 @@ class NotificationsRepository {
     try {
       final db = await DbHelper.instance.database;
 
+      await _markCloudRead(db, 'id = ?', [id]);
       await db.update(
         _table,
         {'unread': 0},
@@ -90,6 +95,7 @@ class NotificationsRepository {
     try {
       final db = await DbHelper.instance.database;
 
+      await _markCloudRead(db, 'unread = ?', [1]);
       await db.update(
         _table,
         {'unread': 0},
@@ -105,8 +111,35 @@ class NotificationsRepository {
     }
   }
 
-/// Day 1 stub (Section 4.1 contract).
-  /// Full implementation with local notification & unread badge is done on Day 5 (B8).
+  /// Also marks cloud rows as read, so they stay read after a new login.
+  /// Not awaited: Firestore sends the write later when offline.
+  Future<void> _markCloudRead(
+    Database db,
+    String where,
+    List<Object?> args,
+  ) async {
+    final rows = await db.query(
+      _table,
+      columns: ['remote_id'],
+      where: '($where) AND remote_id IS NOT NULL',
+      whereArgs: args,
+    );
+    if (rows.isEmpty) return;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+    for (final row in rows) {
+      unawaited(FirebaseFirestore.instance
+          .collection(CloudPaths.users)
+          .doc(uid)
+          .collection(CloudPaths.notificationsSub)
+          .doc(row['remote_id'] as String)
+          .update({CloudPaths.read: true}).catchError(
+              (Object e) => debugPrint('[notifications] read failed: $e')));
+    }
+  }
+
+  /// Writes a notification for another user (chat, requests, plans).
+  /// Never throws: a failed notification must not break the action itself.
   Future<void> notify({
     required String toUid,
     required String kind,
@@ -114,18 +147,22 @@ class NotificationsRepository {
     required String body,
     String? animalId,
   }) async {
-    await FirebaseFirestore.instance
-        .collection(CloudPaths.users)
-        .doc(toUid)
-        .collection(CloudPaths.notificationsSub)
-        .add({
-      CloudPaths.kind: kind,
-      CloudPaths.title: title,
-      CloudPaths.body: body,
-      CloudPaths.animalId: animalId,
-      CloudPaths.read: false,
-      CloudPaths.createdAt: FieldValue.serverTimestamp(),
-    });
+    if (toUid.isEmpty) return;
+    try {
+      await FirebaseFirestore.instance
+          .collection(CloudPaths.users)
+          .doc(toUid)
+          .collection(CloudPaths.notificationsSub)
+          .add({
+        CloudPaths.kind: kind,
+        CloudPaths.title: title,
+        CloudPaths.body: body,
+        CloudPaths.animalId: animalId,
+        CloudPaths.read: false,
+        CloudPaths.createdAt: FieldValue.serverTimestamp(),
+      });
+    } catch (e) {
+      debugPrint('[notifications] notify failed: $e');
+    }
   }
-
 }

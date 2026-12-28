@@ -9,6 +9,9 @@ class RequestItem {
   final String direction;
   final String date;
 
+  /// The animal owner's uid; null for local demo rows. Not part of [toMap].
+  final String? ownerId;
+
   const RequestItem({
     required this.id,
     required this.animalId,
@@ -19,6 +22,7 @@ class RequestItem {
     required this.message,
     required this.direction,
     required this.date,
+    this.ownerId,
   });
 
   factory RequestItem.fromMap(Map<String, Object?> map) {
@@ -32,6 +36,7 @@ class RequestItem {
       message: (map['message'] as String?) ?? '',
       direction: (map['direction'] as String?) ?? 'received',
       date: (map['date'] as String?) ?? '',
+      ownerId: map['owner_id'] as String?,
     );
   }
 

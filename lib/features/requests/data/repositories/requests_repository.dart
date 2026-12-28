@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:petnet_mobdev_project/core/constants/cloud_paths.dart';
 import 'package:petnet_mobdev_project/core/database/db_helper.dart';
 import 'package:petnet_mobdev_project/core/utils/return_result.dart';
+import 'package:petnet_mobdev_project/features/messages/data/notifications_repository.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../models/request_item.dart';
@@ -54,6 +57,17 @@ class RequestsRepository {
       }
       await db.update('requests', {'status': status},
           where: 'id = ?', whereArgs: [id]);
+      final requesterId = rows.first['requester_id'] as String?;
+      if (requesterId != null && status != 'pending') {
+        final animalName = rows.first['animal_name'];
+        unawaited(NotificationsRepository().notify(
+          toUid: requesterId,
+          kind: 'answer',
+          title: 'Request $status',
+          body: 'Your request for $animalName was $status',
+          animalId: rows.first['animal_id'] as String?,
+        ));
+      }
       return ReturnResult.ok(
         status == 'accepted'
             ? 'Accepted'
@@ -102,6 +116,18 @@ class RequestsRepository {
           ? orgName
           : me['name'] as String;
 
+      // One pending request per adopter per animal. Ask the cloud, because the
+      // local list may not be downloaded yet.
+      final mine = await _cloud
+          .where(CloudPaths.requesterId, isEqualTo: uid)
+          .where(CloudPaths.animalId, isEqualTo: request.animalId)
+          .get()
+          .timeout(_wait);
+      if (mine.docs.any((d) => d.data()[CloudPaths.status] == 'pending')) {
+        return ReturnResult.fail(
+            'You already have a pending request for ${request.animalName}');
+      }
+
       final doc = _cloud.doc();
       await doc.set({
         CloudPaths.animalId: request.animalId,
@@ -129,6 +155,13 @@ class RequestsRepository {
         },
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
+      unawaited(NotificationsRepository().notify(
+        toUid: ownerId,
+        kind: 'request',
+        title: 'New ${request.type.toLowerCase()} request',
+        body: '$myName sent a request for ${request.animalName}',
+        animalId: request.animalId,
+      ));
       return const ReturnResult.ok('Request sent');
     } catch (e) {
       return ReturnResult.fail('Could not send the request: $e');

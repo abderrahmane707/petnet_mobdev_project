@@ -131,6 +131,37 @@ class NotificationService {
     _saved.add(null);
   }
 
+  /// Shows a phone notification for an event from Firestore, following the
+  /// push and preview settings. Never throws.
+  Future<void> showLocal({
+    required int id,
+    required String title,
+    required String body,
+  }) async {
+    try {
+      final settings = await SettingsRepository().loadAll();
+      if (settings['push'] == 'false') return;
+      await _local.show(
+        id: id,
+        title: title,
+        body: settings['previews'] != 'false'
+            ? body
+            : 'You have a new notification',
+        notificationDetails: NotificationDetails(
+          android: AndroidNotificationDetails(
+            _channel.id,
+            _channel.name,
+            channelDescription: _channel.description,
+            importance: Importance.high,
+            priority: Priority.high,
+          ),
+        ),
+      );
+    } catch (e) {
+      debugPrint('showLocal failed: $e');
+    }
+  }
+
   /// App open: Android does not show the message by itself, so we do.
   Future<void> _onForeground(RemoteMessage m) async {
     await _store(m);

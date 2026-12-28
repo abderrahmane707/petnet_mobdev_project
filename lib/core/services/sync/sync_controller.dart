@@ -11,6 +11,7 @@ import 'package:petnet_mobdev_project/features/messages/data/messages_sync.dart'
 import 'package:petnet_mobdev_project/features/saved/data/saved_sync.dart';
 import 'package:sqflite/sqflite.dart';
 
+import 'notifications_sync.dart';
 import 'profile_sync.dart';
 import 'requests_sync.dart';
 import 'sync_listener.dart';
@@ -24,7 +25,7 @@ List<SyncListener> _buildDefaultListeners() => [
 
       // Member B:
       RequestsSync.instance,
-      // NotificationsSync(),
+      NotificationsSync.instance,
       ProfileSync.instance,
       // SubscriptionSync(),
     ];

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:petnet_mobdev_project/core/services/notification_service.dart';
+import 'package:petnet_mobdev_project/core/services/sync/notifications_sync.dart';
 import 'package:petnet_mobdev_project/core/utils/return_result.dart';
 import 'package:petnet_mobdev_project/features/messages/data/notifications_repository.dart';
 import 'package:petnet_mobdev_project/features/messages/data/models/message_models.dart';
@@ -11,6 +12,7 @@ import 'notifications_state.dart';
 class NotificationsCubit extends Cubit<NotificationsState> {
   late final NotificationsRepository _repo;
   StreamSubscription<void>? _sub;
+  StreamSubscription<void>? _cloudSub;
 
   NotificationsCubit() : super(const NotificationsState.loading()) {
     _repo = GetIt.I.isRegistered<NotificationsRepository>()
@@ -18,6 +20,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
         : NotificationsRepository();
     // A push message was just saved: refresh the list.
     _sub = NotificationService.instance.onSaved.listen((_) => load());
+    _cloudSub = NotificationsSync.instance.changes.listen((_) => load());
     load();
   }
 
@@ -59,6 +62,7 @@ Future<void> load() async {
   @override
   Future<void> close() {
     _sub?.cancel();
+    _cloudSub?.cancel();
     return super.close();
   }
 }
