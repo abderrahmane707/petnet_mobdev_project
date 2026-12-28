@@ -387,5 +387,30 @@
   "chat_load_error": "Impossible de charger les messages.",
   "chat_input_hint": "Écrire un message...",
   "chat_today": "Aujourd'hui",
-  "details_message_owner": "Contacter le propriétaire"
+  "details_message_owner": "Contacter le propriétaire",
+
+  "details_edit": "Modifier",
+  "adopt_req_own_animal": "Vous ne pouvez pas envoyer de demande pour votre propre animal.",
+  "notifications_chat_fallback": "Conversation",
+  "notifications_chat_unavailable": "Impossible d'ouvrir cette conversation.",
+  "reset_password_title": "Réinitialiser le mot de passe",
+  "reset_password_subtitle": "Entrez votre e-mail et nous vous enverrons un lien de réinitialisation.",
+  "reset_password_button": "Envoyer le lien",
+  "reset_password_generic_sent": "Si un compte existe pour cet e-mail, un lien de réinitialisation a été envoyé.",
+  "delete_account_title": "Supprimer le compte ?",
+  "delete_account_message": "Cela supprime définitivement votre profil, vos favoris, vos notifications et vos données privées, marque vos annonces comme supprimées et annule vos demandes. Entrez votre mot de passe pour confirmer.",
+  "delete_account_password_hint": "Entrez votre mot de passe",
+  "delete_account_cancel": "Annuler",
+  "delete_account_confirm": "Supprimer",
+
+  "verify_email_title": "Vérifiez votre e-mail",
+  "verify_email_subtitle": "Nous avons envoyé un lien de vérification à {email}. Ouvrez-le pour activer votre compte.",
+  "verify_email_spam_hint": "Si vous ne le voyez pas, vérifiez votre dossier spam ou courrier indésirable.",
+  "verify_email_check_button": "J'ai vérifié mon e-mail",
+  "verify_email_not_yet": "Votre e-mail n'est pas encore vérifié. Ouvrez le lien dans votre boîte de réception.",
+  "verify_email_verified": "E-mail vérifié !",
+  "verify_email_resend_button": "Renvoyer l'e-mail",
+  "verify_email_resend_cooldown": "Renvoyer l'e-mail ({seconds} s)",
+  "verify_email_sign_out": "Se déconnecter",
+  "verify_email_sign_out_msg": "Voulez-vous vraiment vous déconnecter ?"
 }

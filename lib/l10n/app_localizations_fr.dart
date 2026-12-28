@@ -1162,4 +1162,85 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get details_message_owner => 'Contacter le propriétaire';
+
+  @override
+  String get details_edit => 'Modifier';
+
+  @override
+  String get adopt_req_own_animal =>
+      'Vous ne pouvez pas envoyer de demande pour votre propre animal.';
+
+  @override
+  String get notifications_chat_fallback => 'Conversation';
+
+  @override
+  String get notifications_chat_unavailable =>
+      'Impossible d\'ouvrir cette conversation.';
+
+  @override
+  String get reset_password_title => 'Réinitialiser le mot de passe';
+
+  @override
+  String get reset_password_subtitle =>
+      'Entrez votre e-mail et nous vous enverrons un lien de réinitialisation.';
+
+  @override
+  String get reset_password_button => 'Envoyer le lien';
+
+  @override
+  String get reset_password_generic_sent =>
+      'Si un compte existe pour cet e-mail, un lien de réinitialisation a été envoyé.';
+
+  @override
+  String get delete_account_title => 'Supprimer le compte ?';
+
+  @override
+  String get delete_account_message =>
+      'Cela supprime définitivement votre profil, vos favoris, vos notifications et vos données privées, marque vos annonces comme supprimées et annule vos demandes. Entrez votre mot de passe pour confirmer.';
+
+  @override
+  String get delete_account_password_hint => 'Entrez votre mot de passe';
+
+  @override
+  String get delete_account_cancel => 'Annuler';
+
+  @override
+  String get delete_account_confirm => 'Supprimer';
+
+  @override
+  String get verify_email_title => 'Vérifiez votre e-mail';
+
+  @override
+  String verify_email_subtitle(String email) {
+    return 'Nous avons envoyé un lien de vérification à $email. Ouvrez-le pour activer votre compte.';
+  }
+
+  @override
+  String get verify_email_spam_hint =>
+      'Si vous ne le voyez pas, vérifiez votre dossier spam ou courrier indésirable.';
+
+  @override
+  String get verify_email_check_button => 'J\'ai vérifié mon e-mail';
+
+  @override
+  String get verify_email_not_yet =>
+      'Votre e-mail n\'est pas encore vérifié. Ouvrez le lien dans votre boîte de réception.';
+
+  @override
+  String get verify_email_verified => 'E-mail vérifié !';
+
+  @override
+  String get verify_email_resend_button => 'Renvoyer l\'e-mail';
+
+  @override
+  String verify_email_resend_cooldown(int seconds) {
+    return 'Renvoyer l\'e-mail ($seconds s)';
+  }
+
+  @override
+  String get verify_email_sign_out => 'Se déconnecter';
+
+  @override
+  String get verify_email_sign_out_msg =>
+      'Voulez-vous vraiment vous déconnecter ?';
 }

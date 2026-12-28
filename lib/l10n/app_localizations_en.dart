@@ -1151,4 +1151,84 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get details_message_owner => 'Message owner';
+
+  @override
+  String get details_edit => 'Edit';
+
+  @override
+  String get adopt_req_own_animal =>
+      'You cannot send a request for your own animal.';
+
+  @override
+  String get notifications_chat_fallback => 'Conversation';
+
+  @override
+  String get notifications_chat_unavailable =>
+      'Could not open this conversation.';
+
+  @override
+  String get reset_password_title => 'Reset password';
+
+  @override
+  String get reset_password_subtitle =>
+      'Enter your email and we will send you a password reset link.';
+
+  @override
+  String get reset_password_button => 'Send reset link';
+
+  @override
+  String get reset_password_generic_sent =>
+      'If an account exists for this email, a reset link was sent.';
+
+  @override
+  String get delete_account_title => 'Delete account?';
+
+  @override
+  String get delete_account_message =>
+      'This permanently removes your profile, saved animals, notifications, and private data, marks your listings as deleted, and cancels your requests. Enter your password to confirm.';
+
+  @override
+  String get delete_account_password_hint => 'Enter your password';
+
+  @override
+  String get delete_account_cancel => 'Cancel';
+
+  @override
+  String get delete_account_confirm => 'Delete';
+
+  @override
+  String get verify_email_title => 'Verify your email';
+
+  @override
+  String verify_email_subtitle(String email) {
+    return 'We sent a verification link to $email. Open it to activate your account.';
+  }
+
+  @override
+  String get verify_email_spam_hint =>
+      'If you do not see it, check your spam or junk folder.';
+
+  @override
+  String get verify_email_check_button => 'I verified my email';
+
+  @override
+  String get verify_email_not_yet =>
+      'Your email is not verified yet. Please open the link in your inbox.';
+
+  @override
+  String get verify_email_verified => 'Email verified!';
+
+  @override
+  String get verify_email_resend_button => 'Resend email';
+
+  @override
+  String verify_email_resend_cooldown(int seconds) {
+    return 'Resend email (${seconds}s)';
+  }
+
+  @override
+  String get verify_email_sign_out => 'Sign out';
+
+  @override
+  String get verify_email_sign_out_msg => 'Are you sure you want to sign out?';
 }

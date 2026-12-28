@@ -468,5 +468,44 @@
   "chat_load_error": "Could not load messages.",
   "chat_input_hint": "Write a message...",
   "chat_today": "Today",
-  "details_message_owner": "Message owner"
+  "details_message_owner": "Message owner",
+
+  "details_edit": "Edit",
+  "adopt_req_own_animal": "You cannot send a request for your own animal.",
+  "notifications_chat_fallback": "Conversation",
+  "notifications_chat_unavailable": "Could not open this conversation.",
+  "reset_password_title": "Reset password",
+  "reset_password_subtitle": "Enter your email and we will send you a password reset link.",
+  "reset_password_button": "Send reset link",
+  "reset_password_generic_sent": "If an account exists for this email, a reset link was sent.",
+  "delete_account_title": "Delete account?",
+  "delete_account_message": "This permanently removes your profile, saved animals, notifications, and private data, marks your listings as deleted, and cancels your requests. Enter your password to confirm.",
+  "delete_account_password_hint": "Enter your password",
+  "delete_account_cancel": "Cancel",
+  "delete_account_confirm": "Delete",
+
+  "verify_email_title": "Verify your email",
+  "verify_email_subtitle": "We sent a verification link to {email}. Open it to activate your account.",
+  "@verify_email_subtitle": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "verify_email_spam_hint": "If you do not see it, check your spam or junk folder.",
+  "verify_email_check_button": "I verified my email",
+  "verify_email_not_yet": "Your email is not verified yet. Please open the link in your inbox.",
+  "verify_email_verified": "Email verified!",
+  "verify_email_resend_button": "Resend email",
+  "verify_email_resend_cooldown": "Resend email ({seconds}s)",
+  "@verify_email_resend_cooldown": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "verify_email_sign_out": "Sign out",
+  "verify_email_sign_out_msg": "Are you sure you want to sign out?"
 }

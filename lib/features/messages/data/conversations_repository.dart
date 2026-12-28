@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:petnet_mobdev_project/core/constants/cloud_paths.dart';
 import 'package:petnet_mobdev_project/core/utils/return_result.dart';
+import 'package:petnet_mobdev_project/features/messages/data/messages_mapping.dart';
+import 'package:petnet_mobdev_project/features/messages/data/notifications_repository.dart';
 import 'package:petnet_mobdev_project/features/profile/data/repositories/profile_repository.dart';
 
 /// Handles Firestore conversation documents (`conversations/{id}`) and sending
@@ -14,14 +18,17 @@ class ConversationsRepository {
   final FirebaseAuth? _auth;
   final FirebaseFirestore? _firestore;
   final ProfileRepository? _profileRepository;
+  final NotificationsRepository? _notificationsRepository;
 
   ConversationsRepository({
     FirebaseAuth? auth,
     FirebaseFirestore? firestore,
     ProfileRepository? profileRepository,
+    NotificationsRepository? notificationsRepository,
   })  : _auth = auth,
         _firestore = firestore,
-        _profileRepository = profileRepository;
+        _profileRepository = profileRepository,
+        _notificationsRepository = notificationsRepository;
 
   FirebaseAuth get _resolvedAuth => _auth ?? FirebaseAuth.instance;
 
@@ -33,6 +40,12 @@ class ConversationsRepository {
       (GetIt.I.isRegistered<ProfileRepository>()
           ? GetIt.I<ProfileRepository>()
           : ProfileRepository());
+
+  NotificationsRepository get _resolvedNotificationsRepository =>
+      _notificationsRepository ??
+      (GetIt.I.isRegistered<NotificationsRepository>()
+          ? GetIt.I<NotificationsRepository>()
+          : NotificationsRepository());
 
   /// Deterministic, symmetric conversation document id for two user ids.
   static String conversationId(String uidA, String uidB) {
@@ -185,10 +198,45 @@ class ConversationsRepository {
         SetOptions(merge: true),
       );
       await batch.commit();
+      final currentUser = _resolvedAuth.currentUser;
+      unawaited(
+        _notifyMessageReceiver(
+          user: currentUser,
+          peerUid: peerUid,
+          conversationId: conversationId,
+          text: trimmedText,
+        ),
+      );
       return const ReturnResult.ok('');
     } catch (e) {
       debugPrint('[conversations] send($conversationId) error: $e');
       return const ReturnResult.fail('Could not send message.');
+    }
+  }
+
+  /// Sends a `'message'` notification to [peerUid] without blocking or failing
+  /// [send]. Stores [conversationId] in `animalId` because
+  /// `NotificationsRepository.notify` has no separate target field.
+  Future<void> _notifyMessageReceiver({
+    required User? user,
+    required String peerUid,
+    required String conversationId,
+    required String text,
+  }) async {
+    try {
+      final myName = await _resolveMyDisplayName(user);
+      final title = myName.isNotEmpty ? myName : 'PetNet';
+      await _resolvedNotificationsRepository.notify(
+        toUid: peerUid,
+        kind: 'message',
+        title: title,
+        body: previewText(text),
+        // NotificationsRepository.notify has no dedicated conversation field,
+        // so the conversation id is carried in animalId for kind 'message'.
+        animalId: conversationId,
+      );
+    } catch (e) {
+      debugPrint('[conversations] notify($conversationId) error: $e');
     }
   }
 

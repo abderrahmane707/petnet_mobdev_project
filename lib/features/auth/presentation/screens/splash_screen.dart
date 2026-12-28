@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
@@ -5,11 +7,85 @@ import 'package:petnet_mobdev_project/core/widgets/petnet_logo.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/screens/home_screen.dart';
 import 'package:petnet_mobdev_project/features/auth/logic/auth_cubit.dart';
 import 'package:petnet_mobdev_project/features/auth/logic/auth_state.dart';
+import 'package:petnet_mobdev_project/features/auth/presentation/screens/verify_email_screen.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/profile_cubit.dart';
 import 'welcome_screen.dart';
 
-class SplashScreen extends StatelessWidget {
+class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
+
+  @override
+  State<SplashScreen> createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends State<SplashScreen> {
+  static const Duration _minVisible = Duration(milliseconds: 1200);
+  static const Duration _authTimeout = Duration(seconds: 3);
+
+  bool _navigated = false;
+  bool _allowTapToWelcome = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _bootstrap();
+  }
+
+  Future<void> _bootstrap() async {
+    final auth = context.read<AuthCubit>();
+    final profile = context.read<ProfileCubit>();
+    final minDelay = Future<void>.delayed(_minVisible);
+
+    var timedOut = false;
+    if (auth.state.status == AuthStatus.loading) {
+      try {
+        await auth.stream
+            .firstWhere((s) => s.status != AuthStatus.loading)
+            .timeout(_authTimeout);
+      } on TimeoutException {
+        timedOut = true;
+      } catch (_) {
+        timedOut = true;
+      }
+    }
+
+    await minDelay;
+    if (!mounted || _navigated) return;
+
+    if (timedOut) {
+      _replaceAll(const WelcomeScreen());
+      return;
+    }
+
+    final state = auth.state;
+    if (state.isSignedIn && state.needsVerification) {
+      _replaceAll(const VerifyEmailScreen());
+      return;
+    }
+    if (state.isSignedIn) {
+      await profile.load();
+      if (!mounted || _navigated) return;
+      _replaceAll(const HomeScreen());
+      return;
+    }
+
+    // Signed out: keep the "tap anywhere to continue" behavior to Welcome.
+    setState(() => _allowTapToWelcome = true);
+  }
+
+  void _replaceAll(Widget screen) {
+    if (_navigated || !mounted) return;
+    _navigated = true;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => screen),
+      (route) => false,
+    );
+  }
+
+  void _onTap() {
+    if (!_allowTapToWelcome || _navigated) return;
+    _replaceAll(const WelcomeScreen());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -18,45 +94,33 @@ class SplashScreen extends StatelessWidget {
     return Scaffold(
       body: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () async {
-          final auth = context.read<AuthCubit>();
-          final profile = context.read<ProfileCubit>();
-          final navigator = Navigator.of(context);
-          if (auth.state.status == AuthStatus.loading) {
-            await auth.restoreSession();
-          }
-          final signedIn = auth.state.isSignedIn;
-          if (signedIn) {
-            await profile.load();
-          }
-          if (!context.mounted) return;
-          navigator.pushReplacement(
-            MaterialPageRoute(
-              builder: (_) =>
-                  signedIn ? const HomeScreen() : const WelcomeScreen(),
-            ),
-          );
-        },
+        onTap: _onTap,
         child: SafeArea(
           child: Stack(
             children: [
-              Positioned(
+              PositionedDirectional(
                 top: 64,
-                right: 48,
-                child: Icon(Icons.auto_awesome,
-                    size: 28, color: AppColors.green.withValues(alpha: 0.7)),
+                end: 48,
+                child: Icon(
+                  Icons.auto_awesome,
+                  size: 28,
+                  color: AppColors.green.withValues(alpha: 0.7),
+                ),
               ),
               Center(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 48, 24, 72),
+                  padding: const EdgeInsetsDirectional.fromSTEB(24, 48, 24, 72),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Image.asset(
                         'assets/images/logo.png',
                         height: 130,
-                        errorBuilder: (_, _, _) => const Icon(Icons.pets,
-                            size: 90, color: AppColors.primary),
+                        errorBuilder: (_, _, _) => const Icon(
+                          Icons.pets,
+                          size: 90,
+                          color: AppColors.primary,
+                        ),
                       ),
                       const SizedBox(height: 16),
                       const PetNetLogo(size: 44, showIcon: false),
@@ -79,8 +143,10 @@ class SplashScreen extends StatelessWidget {
                   children: [
                     const Icon(Icons.pets, size: 16, color: AppColors.brown),
                     const SizedBox(width: 8),
-                    Text('Tap anywhere to continue',
-                        style: theme.textTheme.labelMedium),
+                    Text(
+                      'Tap anywhere to continue',
+                      style: theme.textTheme.labelMedium,
+                    ),
                   ],
                 ),
               ),
