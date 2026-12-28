@@ -12,6 +12,7 @@ import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/screens/home_screen.dart';
 import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'login_screen.dart';
+import 'verify_email_screen.dart';
 
 class _Role {
   final String title;
@@ -103,6 +104,13 @@ class _SignupScreenState extends State<SignupScreen> {
     );
 
     if (result.state && mounted) {
+      if (authCubit.state.needsVerification) {
+        navigator.pushAndRemoveUntil(
+          MaterialPageRoute(builder: (_) => const VerifyEmailScreen()),
+          (route) => false,
+        );
+        return result;
+      }
       await profileCubit.load();
       if (!mounted) return result;
       navigator.pushAndRemoveUntil(

@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:petnet_mobdev_project/core/database/db_helper.dart';
 import 'package:petnet_mobdev_project/core/router/chat_launcher.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
@@ -13,6 +14,7 @@ import 'package:petnet_mobdev_project/features/animals/presentation/widgets/anim
 import 'package:petnet_mobdev_project/features/animals/presentation/widgets/owner_avatar.dart';
 import 'package:petnet_mobdev_project/features/organizations/data/organization_data.dart';
 import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
+import 'package:petnet_mobdev_project/features/profile/presentation/widgets/listing_options.dart';
 import 'package:petnet_mobdev_project/features/saved/logic/saved_cubit.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
@@ -419,39 +421,79 @@ class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
               ),
               const SizedBox(height: 20),
 
-              // Request CTA
-              CustomButton(
-                label: l10n.details_send_request,
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => AdoptionRequestScreen(animal: a),
-                  ),
-                ),
-              ),
-              if (a.ownerId != null &&
-                  a.ownerId!.trim().isNotEmpty &&
-                  a.ownerId!.trim() != FirebaseAuth.instance.currentUser?.uid) ...[
-                const SizedBox(height: 10),
-                CustomButton(
-                  kind: ButtonKind.secondary,
-                  icon: Icons.chat_bubble_outline,
-                  label: l10n.details_message_owner,
-                  onPressed: () {
-                    final ownerUid = a.ownerId!.trim();
-                    final ownerName =
-                        (a.ownerName != null && a.ownerName!.trim().isNotEmpty)
-                            ? a.ownerName!.trim()
-                            : a.shelterName;
-                    openChatWith(
-                      context,
-                      peerUid: ownerUid,
-                      peerName: ownerName,
-                      animal: a,
+              // Action CTAs
+              Builder(
+                builder: (context) {
+                  final myUid = FirebaseAuth.instance.currentUser?.uid;
+                  final ownerUid = a.ownerId?.trim() ?? '';
+                  final isOwner = ownerUid.isNotEmpty && ownerUid == myUid;
+                  final isUnavailable = a.status == AnimalStatus.adopted ||
+                      a.status == AnimalStatus.deleted;
+
+                  if (isOwner) {
+                    return CustomButton(
+                      icon: Icons.edit_outlined,
+                      label: l10n.details_edit,
+                      onPressed: () async {
+                        final cubit = context.read<AnimalsCubit>();
+                        final navigator = Navigator.of(context);
+                        final db = await DbHelper.instance.database;
+                        final rows = await db.query(
+                          'animals',
+                          where: 'id = ?',
+                          whereArgs: [a.id],
+                          limit: 1,
+                        );
+                        if (rows.isEmpty || !context.mounted) return;
+                        await navigator.push(
+                          MaterialPageRoute(
+                            builder: (_) => EditListingScreen(row: rows.first),
+                          ),
+                        );
+                        if (mounted) {
+                          await cubit.reloadQuietly();
+                        }
+                      },
                     );
-                  },
-                ),
-              ],
+                  }
+
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (!isUnavailable) ...[
+                        CustomButton(
+                          label: l10n.details_send_request,
+                          onPressed: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => AdoptionRequestScreen(animal: a),
+                            ),
+                          ),
+                        ),
+                        if (ownerUid.isNotEmpty) const SizedBox(height: 10),
+                      ],
+                      if (ownerUid.isNotEmpty)
+                        CustomButton(
+                          kind: ButtonKind.secondary,
+                          icon: Icons.chat_bubble_outline,
+                          label: l10n.details_message_owner,
+                          onPressed: () {
+                            final ownerName = (a.ownerName != null &&
+                                    a.ownerName!.trim().isNotEmpty)
+                                ? a.ownerName!.trim()
+                                : a.shelterName;
+                            openChatWith(
+                              context,
+                              peerUid: ownerUid,
+                              peerName: ownerName,
+                              animal: a,
+                            );
+                          },
+                        ),
+                    ],
+                  );
+                },
+              ),
             ],
           ),
         ),

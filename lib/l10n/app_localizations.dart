@@ -2295,6 +2295,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Message owner'**
   String get details_message_owner;
+
+  /// No description provided for @details_edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get details_edit;
+
+  /// No description provided for @adopt_req_own_animal.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot send a request for your own animal.'**
+  String get adopt_req_own_animal;
+
+  /// No description provided for @notifications_chat_fallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation'**
+  String get notifications_chat_fallback;
+
+  /// No description provided for @notifications_chat_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open this conversation.'**
+  String get notifications_chat_unavailable;
+
+  /// No description provided for @reset_password_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get reset_password_title;
+
+  /// No description provided for @reset_password_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email and we will send you a password reset link.'**
+  String get reset_password_subtitle;
+
+  /// No description provided for @reset_password_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reset link'**
+  String get reset_password_button;
+
+  /// No description provided for @reset_password_generic_sent.
+  ///
+  /// In en, this message translates to:
+  /// **'If an account exists for this email, a reset link was sent.'**
+  String get reset_password_generic_sent;
+
+  /// No description provided for @delete_account_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account?'**
+  String get delete_account_title;
+
+  /// No description provided for @delete_account_message.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently removes your profile, saved animals, notifications, and private data, marks your listings as deleted, and cancels your requests. Enter your password to confirm.'**
+  String get delete_account_message;
+
+  /// No description provided for @delete_account_password_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password'**
+  String get delete_account_password_hint;
+
+  /// No description provided for @delete_account_cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get delete_account_cancel;
+
+  /// No description provided for @delete_account_confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete_account_confirm;
+
+  /// No description provided for @verify_email_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your email'**
+  String get verify_email_title;
+
+  /// No description provided for @verify_email_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a verification link to {email}. Open it to activate your account.'**
+  String verify_email_subtitle(String email);
+
+  /// No description provided for @verify_email_spam_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'If you do not see it, check your spam or junk folder.'**
+  String get verify_email_spam_hint;
+
+  /// No description provided for @verify_email_check_button.
+  ///
+  /// In en, this message translates to:
+  /// **'I verified my email'**
+  String get verify_email_check_button;
+
+  /// No description provided for @verify_email_not_yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email is not verified yet. Please open the link in your inbox.'**
+  String get verify_email_not_yet;
+
+  /// No description provided for @verify_email_verified.
+  ///
+  /// In en, this message translates to:
+  /// **'Email verified!'**
+  String get verify_email_verified;
+
+  /// No description provided for @verify_email_resend_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend email'**
+  String get verify_email_resend_button;
+
+  /// No description provided for @verify_email_resend_cooldown.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend email ({seconds}s)'**
+  String verify_email_resend_cooldown(int seconds);
+
+  /// No description provided for @verify_email_sign_out.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get verify_email_sign_out;
+
+  /// No description provided for @verify_email_sign_out_msg.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to sign out?'**
+  String get verify_email_sign_out_msg;
 }
 
 class _AppLocalizationsDelegate

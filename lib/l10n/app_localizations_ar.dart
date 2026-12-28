@@ -1146,4 +1146,83 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get details_message_owner => 'مراسلة المالك';
+
+  @override
+  String get details_edit => 'تعديل';
+
+  @override
+  String get adopt_req_own_animal => 'لا يمكنك إرسال طلب لحيوانك الخاص.';
+
+  @override
+  String get notifications_chat_fallback => 'محادثة';
+
+  @override
+  String get notifications_chat_unavailable => 'تعذّر فتح هذه المحادثة.';
+
+  @override
+  String get reset_password_title => 'إعادة تعيين كلمة المرور';
+
+  @override
+  String get reset_password_subtitle =>
+      'أدخل بريدك الإلكتروني وسنرسل لك رابطاً لإعادة تعيين كلمة المرور.';
+
+  @override
+  String get reset_password_button => 'إرسال الرابط';
+
+  @override
+  String get reset_password_generic_sent =>
+      'إذا كان هناك حساب مرتبط بهذا البريد الإلكتروني، فقد تم إرسال رابط إعادة التعيين.';
+
+  @override
+  String get delete_account_title => 'حذف الحساب؟';
+
+  @override
+  String get delete_account_message =>
+      'سيؤدي هذا إلى حذف ملفك الشخصي ومحفوظاتك وإشعاراتك وبياناتك الخاصة نهائياً، ووسم إعلاناتك كمحذوفة، وإلغاء طلباتك. أدخل كلمة المرور للتأكيد.';
+
+  @override
+  String get delete_account_password_hint => 'أدخل كلمة المرور';
+
+  @override
+  String get delete_account_cancel => 'إلغاء';
+
+  @override
+  String get delete_account_confirm => 'حذف';
+
+  @override
+  String get verify_email_title => 'تحقّق من بريدك الإلكتروني';
+
+  @override
+  String verify_email_subtitle(String email) {
+    return 'أرسلنا رابط تحقق إلى $email. افتحه لتفعيل حسابك.';
+  }
+
+  @override
+  String get verify_email_spam_hint =>
+      'إذا لم تجده، تحقّق من مجلد الرسائل غير المرغوب فيها.';
+
+  @override
+  String get verify_email_check_button => 'لقد تحقّقت من بريدي الإلكتروني';
+
+  @override
+  String get verify_email_not_yet =>
+      'لم يتم التحقق من بريدك الإلكتروني بعد. يرجى فتح الرابط في صندوق الوارد.';
+
+  @override
+  String get verify_email_verified => 'تم التحقق من البريد الإلكتروني!';
+
+  @override
+  String get verify_email_resend_button => 'إعادة إرسال البريد';
+
+  @override
+  String verify_email_resend_cooldown(int seconds) {
+    return 'إعادة إرسال البريد ($seconds ث)';
+  }
+
+  @override
+  String get verify_email_sign_out => 'تسجيل الخروج';
+
+  @override
+  String get verify_email_sign_out_msg =>
+      'هل أنت متأكد من رغبتك في تسجيل الخروج؟';
 }

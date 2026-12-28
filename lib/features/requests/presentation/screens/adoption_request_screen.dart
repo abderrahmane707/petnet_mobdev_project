@@ -1,6 +1,8 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/widgets/animal_image.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
@@ -31,6 +33,25 @@ class _AdoptionRequestScreenState extends State<AdoptionRequestScreen> {
   int _otherPetsIndex = 0;
   int _experienceIndex = 1;
   final _messageCtrl = TextEditingController();
+
+  bool get _isOwnAnimal {
+    final myUid = FirebaseAuth.instance.currentUser?.uid;
+    final ownerId = widget.animal.ownerId?.trim() ?? '';
+    return myUid != null && ownerId.isNotEmpty && ownerId == myUid;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (_isOwnAnimal) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final l10n = AppLocalizations.of(context)!;
+        MySnackBar.error(context, l10n.adopt_req_own_animal);
+        Navigator.maybePop(context);
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -81,6 +102,12 @@ class _AdoptionRequestScreenState extends State<AdoptionRequestScreen> {
     final navigator = Navigator.of(context);
     final l10n = AppLocalizations.of(context)!;
     final animal = widget.animal;
+
+    if (_isOwnAnimal) {
+      MySnackBar.error(context, l10n.adopt_req_own_animal);
+      Navigator.maybePop(context);
+      return ReturnResult.fail(l10n.adopt_req_own_animal);
+    }
 
     final housingOptions = [
       l10n.adopt_req_housing_apartment,

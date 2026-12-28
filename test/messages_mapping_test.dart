@@ -159,4 +159,30 @@ void main() {
       expect(ConversationsRepository.peerUidOf('alice_bob', ''), isNull);
     });
   });
+
+  group('previewText', () {
+    test('returns short text trimmed unchanged', () {
+      expect(previewText('  Hello friend  '), 'Hello friend');
+      expect(previewText('Salam!'), 'Salam!');
+    });
+
+    test('collapses repeated whitespace and newlines', () {
+      expect(previewText('Hello   \n\t  world   !'), 'Hello world !');
+    });
+
+    test('truncates long text to max with ellipsis', () {
+      final long = 'a' * 100;
+      final preview = previewText(long, max: 80);
+      expect(preview.length, 80);
+      expect(preview.endsWith('\u2026'), isTrue);
+
+      final custom = previewText('abcdefghij', max: 5);
+      expect(custom, 'abcd\u2026');
+    });
+
+    test('returns empty string for empty or whitespace-only text', () {
+      expect(previewText(''), '');
+      expect(previewText('   \n\t  '), '');
+    });
+  });
 }

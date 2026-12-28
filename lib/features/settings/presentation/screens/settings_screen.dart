@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
-import 'package:petnet_mobdev_project/core/widgets/coming_soon.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_confirmation_dialog.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
@@ -12,6 +11,7 @@ import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'help_screen.dart';
 import 'package:petnet_mobdev_project/features/auth/logic/auth_cubit.dart';
 import 'package:petnet_mobdev_project/features/auth/presentation/screens/welcome_screen.dart';
+import 'package:petnet_mobdev_project/features/auth/presentation/widgets/delete_account_dialog.dart';
 import 'package:petnet_mobdev_project/features/messages/presentation/screens/notifications_screen.dart';
 import 'package:petnet_mobdev_project/features/settings/logic/settings_cubit.dart';
 import 'package:petnet_mobdev_project/features/settings/logic/settings_state.dart';
@@ -279,8 +279,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
               Align(
                 alignment: Alignment.centerLeft,
                 child: TextButton(
-                  onPressed: () =>
-                      comingSoon(context, l10n.settings_delete_account),
+                  onPressed: () async {
+                    final navigator = Navigator.of(context);
+                    final deleted = await DeleteAccountDialog.show(context);
+                    if (deleted && mounted) {
+                      navigator.pushAndRemoveUntil(
+                        MaterialPageRoute(
+                          builder: (_) => const WelcomeScreen(),
+                        ),
+                        (route) => false,
+                      );
+                    }
+                  },
                   child: Text(l10n.settings_delete_account),
                 ),
               ),

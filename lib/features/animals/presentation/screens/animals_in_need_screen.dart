@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
@@ -163,13 +164,18 @@ class _AnimalsInNeedScreenState extends State<AnimalsInNeedScreen> {
                                 AnimalDetailsScreen(animal: animals[i]),
                           ),
                         ),
-                        onHelp: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                AdoptionRequestScreen(animal: animals[i]),
-                          ),
-                        ),
+                        onHelp: (animals[i].ownerId?.trim().isNotEmpty == true &&
+                                animals[i].ownerId?.trim() ==
+                                    FirebaseAuth.instance.currentUser?.uid)
+                            ? null
+                            : () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => AdoptionRequestScreen(
+                                      animal: animals[i],
+                                    ),
+                                  ),
+                                ),
                       ),
                     ),
             ),

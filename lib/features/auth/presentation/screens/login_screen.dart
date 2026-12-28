@@ -2,15 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/utils/return_result.dart';
-import 'package:petnet_mobdev_project/core/widgets/coming_soon.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_progress_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_text_field.dart';
 import 'package:petnet_mobdev_project/core/widgets/petnet_logo.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/screens/home_screen.dart';
 import 'package:petnet_mobdev_project/features/auth/logic/auth_cubit.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/profile_cubit.dart';
+import 'package:petnet_mobdev_project/features/settings/logic/settings_cubit.dart';
 import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'signup_screen.dart';
+import 'verify_email_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -49,6 +50,13 @@ class _LoginScreenState extends State<LoginScreen> {
     );
 
     if (result.state && mounted) {
+      if (authCubit.state.needsVerification) {
+        navigator.pushAndRemoveUntil(
+          MaterialPageRoute(builder: (_) => const VerifyEmailScreen()),
+          (route) => false,
+        );
+        return result;
+      }
       await profileCubit.load();
       if (!mounted) return result;
       navigator.pushAndRemoveUntil(
@@ -57,6 +65,96 @@ class _LoginScreenState extends State<LoginScreen> {
       );
     }
     return result;
+  }
+
+  Future<void> _showResetSheet() async {
+    final resetCtrl = TextEditingController(text: _emailCtrl.text.trim());
+    final resetFormKey = GlobalKey<FormState>();
+    final authCubit = context.read<AuthCubit>();
+    final languageCode = context.read<SettingsCubit>().state.language;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (sheetContext) {
+        final l10n = AppLocalizations.of(sheetContext)!;
+        final theme = Theme.of(sheetContext);
+        final bottomInset = MediaQuery.viewInsetsOf(sheetContext).bottom;
+
+        return SafeArea(
+          child: Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(
+              24,
+              16,
+              24,
+              24 + bottomInset,
+            ),
+            child: Form(
+              key: resetFormKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.reset_password_title,
+                    style: theme.textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    l10n.reset_password_subtitle,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  CustomTextField(
+                    label: l10n.login_email_label,
+                    hint: l10n.login_email_hint,
+                    prefixIcon: Icons.mail_outline,
+                    controller: resetCtrl,
+                    keyboardType: TextInputType.emailAddress,
+                    validator: (v) {
+                      final text = v?.trim() ?? '';
+                      if (text.isEmpty) return l10n.login_email_required;
+                      if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                          .hasMatch(text)) {
+                        return l10n.login_email_invalid;
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 18),
+                  MyProgressButton(
+                    label: l10n.reset_password_button,
+                    onPressed: () async {
+                      if (!(resetFormKey.currentState?.validate() ?? false)) {
+                        return ReturnResult.fail(l10n.login_email_invalid);
+                      }
+                      final result = await authCubit.sendPasswordReset(
+                        resetCtrl.text,
+                        languageCode: languageCode,
+                      );
+                      if (result.state && sheetContext.mounted) {
+                        Navigator.pop(sheetContext);
+                      }
+                      return result.state
+                          ? ReturnResult.ok(l10n.reset_password_generic_sent)
+                          : result;
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+
+    resetCtrl.dispose();
   }
 
   @override
@@ -115,8 +213,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 Align(
                   alignment: AlignmentDirectional.centerEnd,
                   child: TextButton(
-                    onPressed: () =>
-                        comingSoon(context, l10n.login_password_reset_feature),
+                    onPressed: _showResetSheet,
                     child: Text(l10n.login_forgot_password),
                   ),
                 ),

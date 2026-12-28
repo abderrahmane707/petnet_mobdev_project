@@ -1,18 +1,21 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:petnet_mobdev_project/core/router/chat_launcher.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
+import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
 import 'package:petnet_mobdev_project/features/animals/data/dummy_animals.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/screens/animal_details_screen.dart';
+import 'package:petnet_mobdev_project/features/messages/data/conversations_repository.dart';
 import 'package:petnet_mobdev_project/features/messages/data/models/message_models.dart';
 import 'package:petnet_mobdev_project/features/messages/logic/notifications_cubit.dart';
 import 'package:petnet_mobdev_project/features/messages/logic/notifications_state.dart';
 import 'package:petnet_mobdev_project/features/requests/presentation/screens/incoming_requests_screen.dart';
-
-import 'chat_screen.dart';
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 
 /// Page 15 - Notifications
 class NotificationsScreen extends StatelessWidget {
@@ -37,12 +40,24 @@ class NotificationsScreen extends StatelessWidget {
         break;
 
       case NotificationKind.message:
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => const ChatScreen(),
-          ),
+        final l10n = AppLocalizations.of(context)!;
+        final conversationId = (notification.animalId as String?)?.trim() ?? '';
+        final myUid = FirebaseAuth.instance.currentUser?.uid ?? '';
+        final peerUid = ConversationsRepository.peerUidOf(
+          conversationId,
+          myUid,
         );
+        if (peerUid != null && peerUid.isNotEmpty) {
+          final peerName = (notification.title as String?)?.trim() ?? '';
+          openChatWith(
+            context,
+            peerUid: peerUid,
+            peerName:
+                peerName.isEmpty ? l10n.notifications_chat_fallback : peerName,
+          );
+        } else {
+          MySnackBar.error(context, l10n.notifications_chat_unavailable);
+        }
         break;
 
       case NotificationKind.listing:

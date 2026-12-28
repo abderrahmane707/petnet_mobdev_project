@@ -113,3 +113,13 @@ int? _asMillis(Object? value) {
   if (value is String) return int.tryParse(value);
   return null;
 }
+
+/// Returns a single-line preview of [text]: trims, collapses whitespace, and
+/// truncates to [max] characters with a trailing ellipsis (`...` / `…`).
+String previewText(String text, {int max = 80}) {
+  final collapsed = text.trim().replaceAll(RegExp(r'\s+'), ' ');
+  if (collapsed.isEmpty || max <= 0) return '';
+  if (collapsed.length <= max) return collapsed;
+  if (max == 1) return '\u2026';
+  return '${collapsed.substring(0, max - 1)}\u2026';
+}

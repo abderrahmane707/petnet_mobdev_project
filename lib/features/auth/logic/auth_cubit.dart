@@ -4,6 +4,7 @@ import 'package:get_it/get_it.dart';
 import 'package:petnet_mobdev_project/core/services/sync/sync_controller.dart';
 import 'package:petnet_mobdev_project/core/utils/return_result.dart';
 import 'package:petnet_mobdev_project/features/auth/data/auth_repository.dart';
+import 'package:petnet_mobdev_project/features/profile/data/repositories/account_data_service.dart';
 import 'auth_state.dart';
 
 class AuthCubit extends Cubit<AuthState> {
@@ -22,15 +23,18 @@ class AuthCubit extends Cubit<AuthState> {
         emit(const AuthState(
           status: AuthStatus.done,
           isSignedIn: false,
+          needsVerification: false,
         ));
       } else {
-        if (user.id.isNotEmpty) {
+        final needsVerification = _repository.currentNeedsVerification;
+        if (!needsVerification && user.id.isNotEmpty) {
           await _startSync(user.id);
           if (isClosed) return;
         }
         emit(AuthState(
           status: AuthStatus.done,
           isSignedIn: true,
+          needsVerification: needsVerification,
           userId: user.id,
           name: user.name,
           email: user.email,
@@ -41,8 +45,9 @@ class AuthCubit extends Cubit<AuthState> {
     } catch (_) {
       if (isClosed) return;
       emit(const AuthState(
-        status: AuthStatus.error,
+        status: AuthStatus.done,
         isSignedIn: false,
+        needsVerification: false,
         message: 'Something went wrong, try again',
       ));
     }
@@ -56,6 +61,7 @@ class AuthCubit extends Cubit<AuthState> {
     required String wilaya,
     String? phone,
     String? orgName,
+    String? about,
   }) async {
     emit(state.copyWith(status: AuthStatus.loading, message: ''));
     final result = await _repository.signUp(
@@ -66,18 +72,33 @@ class AuthCubit extends Cubit<AuthState> {
       wilaya: wilaya,
       phone: phone,
       orgName: orgName,
+      about: about,
     );
 
     if (!isClosed) {
       if (result.state) {
         final uid = _repository.currentUid;
-        if (uid != null && uid.isNotEmpty) {
+        final needsVerification = _repository.currentNeedsVerification;
+        if (needsVerification) {
+          try {
+            final mailResult = await _repository.sendVerificationEmail();
+            if (!mailResult.state) {
+              debugPrint(
+                '[auth] verification email after signUp failed: '
+                '${mailResult.message}',
+              );
+            }
+          } catch (e) {
+            debugPrint('[auth] verification email after signUp error: $e');
+          }
+        } else if (uid != null && uid.isNotEmpty) {
           await _startSync(uid);
           if (isClosed) return result;
         }
         emit(AuthState(
           status: AuthStatus.done,
           isSignedIn: true,
+          needsVerification: needsVerification,
           userId: uid,
           name: name.trim(),
           email: email.trim(),
@@ -108,7 +129,8 @@ class AuthCubit extends Cubit<AuthState> {
     if (!isClosed) {
       if (result.state) {
         final uid = _repository.currentUid ?? '';
-        if (uid.isNotEmpty) {
+        final needsVerification = _repository.currentNeedsVerification;
+        if (!needsVerification && uid.isNotEmpty) {
           await _startSync(uid);
           if (isClosed) return result;
         }
@@ -117,6 +139,7 @@ class AuthCubit extends Cubit<AuthState> {
         emit(AuthState(
           status: AuthStatus.done,
           isSignedIn: true,
+          needsVerification: needsVerification,
           userId: uid.isEmpty ? null : uid,
           name: localUser?.name ?? '',
           email: localUser?.email ?? email.trim(),
@@ -158,6 +181,82 @@ class AuthCubit extends Cubit<AuthState> {
       }
     }
     return result;
+  }
+
+  /// Reloads the Firebase user; when verified, clears [AuthState.needsVerification]
+  /// and starts sync.
+  Future<bool> checkVerified() async {
+    final verified = await _repository.refreshVerification();
+    if (verified) {
+      final uid = _repository.currentUid ?? state.userId ?? '';
+      if (uid.isNotEmpty) {
+        await _startSync(uid);
+      }
+      if (!isClosed) {
+        emit(state.copyWith(
+          status: AuthStatus.done,
+          isSignedIn: true,
+          needsVerification: false,
+        ));
+      }
+    }
+    return verified;
+  }
+
+  /// Resends the Firebase email verification link in the active app language.
+  Future<ReturnResult> resendVerification({String? languageCode}) {
+    return _repository.sendVerificationEmail(languageCode: languageCode);
+  }
+
+  Future<ReturnResult> sendPasswordReset(
+    String email, {
+    String? languageCode,
+  }) {
+    return _repository.sendPasswordReset(email, languageCode: languageCode);
+  }
+
+  /// Reauthenticates, stops sync, deletes cloud/local user data, deletes the
+  /// Firebase Auth user, clears the local current user pointer, and resets
+  /// [AuthState] to signed out.
+  Future<ReturnResult> deleteAccount(String password) async {
+    if (password.isEmpty) {
+      return const ReturnResult.fail('Enter your password');
+    }
+
+    final uid = _repository.currentUid;
+    final reauth = await _repository.reauthenticate(password);
+    if (!reauth.state) {
+      return reauth;
+    }
+
+    try {
+      await SyncController.instance.stop();
+    } catch (e) {
+      debugPrint('[sync] AuthCubit: stop failed during deleteAccount: $e');
+    }
+
+    final dataResult = await AccountDataService().deleteMyData();
+    if (!dataResult.state) {
+      if (uid != null && uid.isNotEmpty) {
+        await _startSync(uid);
+      }
+      return dataResult;
+    }
+
+    final deleteResult = await _repository.deleteAuthUser();
+    if (!deleteResult.state) {
+      return deleteResult;
+    }
+
+    await _repository.clearLocalCurrentUser();
+    if (!isClosed) {
+      emit(const AuthState(
+        status: AuthStatus.done,
+        isSignedIn: false,
+        message: 'Account deleted',
+      ));
+    }
+    return const ReturnResult.ok('Account deleted');
   }
 
   Future<void> _startSync(String uid) async {

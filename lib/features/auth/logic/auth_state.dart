@@ -3,6 +3,7 @@ enum AuthStatus { loading, done, error }
 class AuthState {
   final AuthStatus status;
   final bool isSignedIn;
+  final bool needsVerification;
   final String? userId;
   final String name;
   final String email;
@@ -11,8 +12,9 @@ class AuthState {
   final String message;
 
   const AuthState({
-    this.status = AuthStatus.done,
+    this.status = AuthStatus.loading,
     this.isSignedIn = false,
+    this.needsVerification = false,
     this.userId,
     this.name = '',
     this.email = '',
@@ -42,6 +44,7 @@ class AuthState {
   AuthState copyWith({
     AuthStatus? status,
     bool? isSignedIn,
+    bool? needsVerification,
     String? userId,
     bool clearUserId = false,
     String? name,
@@ -53,6 +56,7 @@ class AuthState {
     return AuthState(
       status: status ?? this.status,
       isSignedIn: isSignedIn ?? this.isSignedIn,
+      needsVerification: needsVerification ?? this.needsVerification,
       userId: clearUserId ? null : (userId ?? this.userId),
       name: name ?? this.name,
       email: email ?? this.email,
