@@ -9,6 +9,8 @@ import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
 import 'package:petnet_mobdev_project/features/animals/data/dummy_animals.dart';
+import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
+import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/screens/animal_details_screen.dart';
 import 'package:petnet_mobdev_project/features/messages/data/conversations_repository.dart';
 import 'package:petnet_mobdev_project/features/messages/data/models/message_models.dart';
@@ -25,7 +27,10 @@ class NotificationsScreen extends StatelessWidget {
     context.read<NotificationsCubit>().markAllRead();
   }
 
-  void _openNotification(BuildContext context, dynamic notification) {
+  Future<void> _openNotification(
+    BuildContext context,
+    dynamic notification,
+  ) async {
     // Mark notification as read through the Cubit.
     context.read<NotificationsCubit>().markRead(notification.id);
 
@@ -62,12 +67,25 @@ class NotificationsScreen extends StatelessWidget {
 
       case NotificationKind.listing:
       case NotificationKind.adopted:
+        final rawId = (notification.animalId as String?)?.trim() ?? '';
+        final targetId = rawId.isNotEmpty ? rawId : 'rami';
+        final cubit = context.read<AnimalsCubit>();
+
+        Animal? animal;
+        for (final a in cubit.state.animals) {
+          if (a.id == targetId) {
+            animal = a;
+            break;
+          }
+        }
+        animal ??= await cubit.getAnimalById(targetId);
+        animal ??= findAnimal(targetId);
+
+        if (!context.mounted) return;
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => AnimalDetailsScreen(
-              animal: findAnimal(notification.animalId ?? 'rami'),
-            ),
+            builder: (_) => AnimalDetailsScreen(animal: animal!),
           ),
         );
         break;
