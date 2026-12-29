@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:petnet_mobdev_project/core/config/plan_config.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_button.dart';
 import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
@@ -8,8 +9,8 @@ import 'choose_plan_screen.dart';
 void showFreePlanLimitSheet(BuildContext screenContext) {
   showModalBottomSheet(
     context: screenContext,
-    isScrollControlled: true, // lets the sheet be as tall as its content
-    showDragHandle: false, // we draw our own handle (avoids a double line)
+    isScrollControlled: true,
+    showDragHandle: false,
     useSafeArea: true,
     backgroundColor: AppColors.surface,
     shape: const RoundedRectangleBorder(
@@ -41,8 +42,7 @@ void showFreePlanLimitSheet(BuildContext screenContext) {
                     const Icon(Icons.pets, size: 60, color: AppColors.primary),
               ),
               const SizedBox(height: 10),
-              Text(l10n.limit_sheet_title,
-                  style: theme.textTheme.titleLarge),
+              Text(l10n.limit_sheet_title, style: theme.textTheme.titleLarge),
               const SizedBox(height: 6),
               Text(
                 l10n.limit_sheet_body,
@@ -50,10 +50,13 @@ void showFreePlanLimitSheet(BuildContext screenContext) {
                 style: theme.textTheme.bodySmall,
               ),
               const SizedBox(height: 12),
-              Text('500 DZD',
-                  style: theme.textTheme.headlineSmall
-                      ?.copyWith(color: AppColors.primary)),
-              Text(l10n.limit_sheet_per_month, style: theme.textTheme.bodySmall),
+              Text(
+                PlanConfig.formattedPriceDa,
+                style: theme.textTheme.headlineSmall
+                    ?.copyWith(color: AppColors.primary),
+              ),
+              Text(l10n.limit_sheet_per_month,
+                  style: theme.textTheme.bodySmall),
               const SizedBox(height: 16),
               CustomButton(
                 label: l10n.limit_sheet_see_plans,

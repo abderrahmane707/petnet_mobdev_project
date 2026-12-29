@@ -1,11 +1,15 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:get_it/get_it.dart';
 import 'package:petnet_mobdev_project/core/constants/cloud_paths.dart';
 import 'package:petnet_mobdev_project/core/database/db_helper.dart';
 import 'package:petnet_mobdev_project/core/services/photo_upload_service.dart';
 import 'package:petnet_mobdev_project/core/services/thumbnail_service.dart';
-import 'dart:io';
 import 'package:petnet_mobdev_project/core/utils/return_result.dart';
+import 'package:petnet_mobdev_project/features/messages/data/notifications_repository.dart';
 
 /// Cloud first, then SQLite. Nothing is ever hard-deleted from `animals`.
 class ListingCloud {
@@ -60,6 +64,41 @@ class ListingCloud {
       _run('Marked as adopted', () async {
         await _set(id, {CloudPaths.status: 'adopted'});
         await _local(id, {'status': 'adopted'});
+
+        final snap = await _doc(id).get().timeout(_wait);
+        final animalName =
+            (snap.data()?[CloudPaths.name] as String?)?.trim() ?? 'An animal';
+
+        final reqSnap = await _db
+            .collection(CloudPaths.requests)
+            .where(CloudPaths.animalId, isEqualTo: id)
+            .get()
+            .timeout(_wait);
+
+        final requesterIds = <String>{};
+        for (final doc in reqSnap.docs) {
+          final status = (doc.data()[CloudPaths.status] as String?) ?? '';
+          final uid =
+              (doc.data()[CloudPaths.requesterId] as String?)?.trim() ?? '';
+          if (uid.isNotEmpty && status != 'cancelled') {
+            requesterIds.add(uid);
+          }
+        }
+
+        final notificationsRepo = GetIt.I.isRegistered<NotificationsRepository>()
+            ? GetIt.I<NotificationsRepository>()
+            : NotificationsRepository();
+        for (final uid in requesterIds) {
+          unawaited(
+            notificationsRepo.notify(
+              toUid: uid,
+              kind: 'adopted',
+              title: 'Animal adopted',
+              body: '$animalName has been marked as adopted.',
+              animalId: id,
+            ),
+          );
+        }
       });
 
   /// [photos] empty means: keep the current photos.
@@ -85,7 +124,8 @@ class ListingCloud {
         };
         if (photos.isNotEmpty) {
           // Photo documents cannot be updated (rules): delete, then create.
-          final thumb = await buildThumbnail(await File(photos.first).readAsBytes());
+          final thumb =
+              await buildThumbnail(await File(photos.first).readAsBytes());
           await _deletePhotos(id, await _photoCount(id));
           final count = await PhotoUploadService().uploadAnimalPhotos(
             animalId: id,
@@ -94,7 +134,8 @@ class ListingCloud {
           );
           cloud[CloudPaths.photoCount] = count;
           cloud[CloudPaths.thumb] = Blob(thumb);
-          local.addAll({'photo_count': count, 'thumb': thumb, 'image': photos.first});
+          local.addAll(
+              {'photo_count': count, 'thumb': thumb, 'image': photos.first});
         }
         await _set(id, cloud);
         await _local(id, local);

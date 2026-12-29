@@ -19,6 +19,8 @@ import 'animal_details_screen.dart';
 import 'animals_in_need_screen.dart';
 import 'package:petnet_mobdev_project/features/messages/logic/messages_cubit.dart';
 import 'package:petnet_mobdev_project/features/messages/logic/messages_state.dart';
+import 'package:petnet_mobdev_project/features/messages/logic/notifications_cubit.dart';
+import 'package:petnet_mobdev_project/features/messages/logic/notifications_state.dart';
 import 'package:petnet_mobdev_project/features/messages/presentation/screens/messages_screen.dart';
 import 'package:petnet_mobdev_project/features/messages/presentation/screens/notifications_screen.dart';
 import 'search_screen.dart';
@@ -157,14 +159,59 @@ class _HomeScreenState extends State<HomeScreen> {
                         },
                       ),
                       const SizedBox(width: 8),
-                      RoundIconButton(
-                        icon: Icons.notifications_none,
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const NotificationsScreen(),
-                          ),
-                        ),
+                      BlocSelector<NotificationsCubit, NotificationsState, int>(
+                        selector: (s) => s.unreadCount,
+                        builder: (context, unreadCount) {
+                          final badgeText =
+                              unreadCount > 99 ? '99+' : '$unreadCount';
+                          return Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              RoundIconButton(
+                                icon: Icons.notifications_none,
+                                onTap: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        const NotificationsScreen(),
+                                  ),
+                                ),
+                              ),
+                              if (unreadCount > 0)
+                                PositionedDirectional(
+                                  top: -4,
+                                  end: -4,
+                                  child: IgnorePointer(
+                                    child: Container(
+                                      constraints:
+                                          const BoxConstraints(minWidth: 18),
+                                      height: 18,
+                                      padding:
+                                          const EdgeInsetsDirectional.symmetric(
+                                        horizontal: 4,
+                                      ),
+                                      alignment: AlignmentDirectional.center,
+                                      decoration: BoxDecoration(
+                                        color: AppColors.primary,
+                                        borderRadius: BorderRadius.circular(
+                                          AppRadius.pill,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        badgeText,
+                                        style: theme.textTheme.labelSmall
+                                            ?.copyWith(
+                                          color: AppColors.white,
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          );
+                        },
                       ),
                     ],
                   ),
