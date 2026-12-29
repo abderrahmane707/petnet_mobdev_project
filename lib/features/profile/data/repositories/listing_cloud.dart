@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:petnet_mobdev_project/core/constants/cloud_paths.dart';
 import 'package:petnet_mobdev_project/core/database/db_helper.dart';
@@ -64,42 +65,54 @@ class ListingCloud {
       _run('Marked as adopted', () async {
         await _set(id, {CloudPaths.status: 'adopted'});
         await _local(id, {'status': 'adopted'});
-
-        final snap = await _doc(id).get().timeout(_wait);
-        final animalName =
-            (snap.data()?[CloudPaths.name] as String?)?.trim() ?? 'An animal';
-
-        final reqSnap = await _db
-            .collection(CloudPaths.requests)
-            .where(CloudPaths.animalId, isEqualTo: id)
-            .get()
-            .timeout(_wait);
-
-        final requesterIds = <String>{};
-        for (final doc in reqSnap.docs) {
-          final status = (doc.data()[CloudPaths.status] as String?) ?? '';
-          final uid =
-              (doc.data()[CloudPaths.requesterId] as String?)?.trim() ?? '';
-          if (uid.isNotEmpty && status != 'cancelled') {
-            requesterIds.add(uid);
-          }
-        }
-
-        final notificationsRepo = GetIt.I.isRegistered<NotificationsRepository>()
-            ? GetIt.I<NotificationsRepository>()
-            : NotificationsRepository();
-        for (final uid in requesterIds) {
-          unawaited(
-            notificationsRepo.notify(
-              toUid: uid,
-              kind: 'adopted',
-              title: 'Animal adopted',
-              body: '$animalName has been marked as adopted.',
-              animalId: id,
-            ),
-          );
-        }
+        await _notifyRequesters(id);
       });
+
+  /// Tells everyone who asked for this animal. A failure here is only logged:
+  /// the animal is already marked as adopted.
+  Future<void> _notifyRequesters(String id) async {
+    try {
+      final ownerId = FirebaseAuth.instance.currentUser?.uid;
+      if (ownerId == null) return;
+
+      final snap = await _doc(id).get().timeout(_wait);
+      final animalName =
+          (snap.data()?[CloudPaths.name] as String?)?.trim() ?? 'An animal';
+
+      // The rules only allow this query when it is limited to my own requests.
+      final requests = await _db
+          .collection(CloudPaths.requests)
+          .where(CloudPaths.ownerId, isEqualTo: ownerId)
+          .where(CloudPaths.animalId, isEqualTo: id)
+          .get()
+          .timeout(_wait);
+
+      final requesterIds = <String>{};
+      for (final doc in requests.docs) {
+        final status = (doc.data()[CloudPaths.status] as String?) ?? '';
+        final uid =
+            (doc.data()[CloudPaths.requesterId] as String?)?.trim() ?? '';
+        if (uid.isNotEmpty && status != 'cancelled') requesterIds.add(uid);
+      }
+
+      final repository = GetIt.I.isRegistered<NotificationsRepository>()
+          ? GetIt.I<NotificationsRepository>()
+          : NotificationsRepository();
+      for (final uid in requesterIds) {
+        unawaited(
+          repository.notify(
+            toUid: uid,
+            kind: 'adopted',
+            title: 'Animal adopted',
+            body: '$animalName has been marked as adopted.',
+            animalId: id,
+          ),
+        );
+      }
+    } catch (e) {
+      debugPrint('[adopted] could not notify requesters: $e');
+    }
+  }
 
   /// [photos] empty means: keep the current photos.
   Future<ReturnResult> edit(
