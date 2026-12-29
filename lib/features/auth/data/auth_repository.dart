@@ -35,6 +35,27 @@ class AuthRepository {
   bool get currentNeedsVerification =>
       userNeedsEmailVerification(_auth.currentUser);
 
+  /// Saves the device FCM token into users/{uid}/private/account.
+  Future<void> syncFcmToken(String? token) async {
+    final uid = _auth.currentUser?.uid;
+    final clean = token?.trim() ?? '';
+    if (uid == null || uid.isEmpty || clean.isEmpty) return;
+    try {
+      await _firestore
+          .collection(CloudPaths.users)
+          .doc(uid)
+          .collection(CloudPaths.privateSub)
+          .doc(CloudPaths.privateAccountDoc)
+          .set(
+        {
+          CloudPaths.fcmToken: clean,
+          CloudPaths.updatedAt: FieldValue.serverTimestamp(),
+        },
+        SetOptions(merge: true),
+      );
+    } catch (_) {}
+  }
+
   Future<UserModel?> loadLocalUser(String uid) async {
     if (uid.isEmpty) return null;
     try {
@@ -422,9 +443,6 @@ class AuthRepository {
   }
 
   /// Sends a password reset email in the app's active language (`en`/`fr`/`ar`).
-  ///
-  /// Returns the same generic success message when Firebase reports
-  /// `user-not-found` so account existence is never revealed.
   Future<ReturnResult> sendPasswordReset(
     String email, {
     String? languageCode,

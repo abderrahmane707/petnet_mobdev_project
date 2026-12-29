@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:petnet_mobdev_project/core/config/plan_config.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_button.dart';
@@ -104,7 +105,6 @@ class ChoosePlanScreen extends StatelessWidget {
                   _feature(theme, l10n.plans_free_feat2),
                   _feature(theme, l10n.plans_free_feat3),
                   const SizedBox(height: 6),
-                  // "Current plan": no action
                   CustomButton(
                     label: l10n.plans_current_plan,
                     kind: ButtonKind.secondary,
@@ -141,7 +141,7 @@ class ChoosePlanScreen extends StatelessWidget {
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            Text('1,200 DA',
+                            Text(PlanConfig.formattedPriceDa,
                                 style: theme.textTheme.headlineSmall
                                     ?.copyWith(color: _orange)),
                             const SizedBox(width: 4),

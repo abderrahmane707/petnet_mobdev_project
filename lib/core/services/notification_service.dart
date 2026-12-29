@@ -4,14 +4,14 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:get_it/get_it.dart';
+import 'package:petnet_mobdev_project/features/auth/data/auth_repository.dart';
 import 'package:petnet_mobdev_project/features/messages/data/notifications_repository.dart';
 import 'package:petnet_mobdev_project/features/settings/data/repositories/settings_repository.dart';
 import 'package:petnet_mobdev_project/firebase_options.dart';
 
 /// Runs in its own isolate when a data message arrives while the app is in the
 /// background or closed. It must be a top-level function.
-/// (Messages that carry a "notification" block are shown by Android itself in
-/// that case; they are saved when the user taps them, see _store below.)
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   try {
@@ -51,8 +51,14 @@ class NotificationService {
   /// Fires every time a message was written to the notifications table.
   Stream<void> get onSaved => _saved.stream;
 
-  /// Call once after Firebase.initializeApp. Never throws: a problem here
-  /// (no Google services, no network) must not stop the app from starting.
+  Future<void> _persistToken(String? token) async {
+    if (token == null || token.trim().isEmpty) return;
+    if (GetIt.I.isRegistered<AuthRepository>()) {
+      await GetIt.I<AuthRepository>().syncFcmToken(token);
+    }
+  }
+
+  /// Call once after Firebase.initializeApp. Never throws.
   Future<void> init() async {
     if (_started) return;
     _started = true;
@@ -72,10 +78,14 @@ class NotificationService {
               AndroidFlutterLocalNotificationsPlugin>()
           ?.createNotificationChannel(_channel);
 
-      // 3. Token: copy it from the console to send a test message.
+      // 3. Token: save in private account document and refresh listener.
       final token = await _messaging.getToken();
       debugPrint('FCM token: $token');
-      _messaging.onTokenRefresh.listen((t) => debugPrint('FCM token: $t'));
+      await _persistToken(token);
+      _messaging.onTokenRefresh.listen((t) {
+        debugPrint('FCM token: $t');
+        unawaited(_persistToken(t));
+      });
 
       // 4. Handlers.
       FirebaseMessaging.onMessage.listen(_onForeground);
@@ -131,8 +141,7 @@ class NotificationService {
     _saved.add(null);
   }
 
-  /// Shows a phone notification for an event from Firestore, following the
-  /// push and preview settings. Never throws.
+  /// Shows a phone notification for an event from Firestore. Never throws.
   Future<void> showLocal({
     required int id,
     required String title,

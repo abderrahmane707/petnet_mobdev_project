@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 
+import 'package:petnet_mobdev_project/core/config/plan_config.dart';
 import 'package:petnet_mobdev_project/core/services/image_storage_service.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/utils/return_result.dart';
@@ -15,6 +19,7 @@ import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'package:petnet_mobdev_project/features/animals/data/animals_repository.dart';
 import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
 import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
+import 'package:petnet_mobdev_project/features/messages/data/notifications_repository.dart';
 import 'package:petnet_mobdev_project/features/profile/data/repositories/my_animals_repository.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/my_animals_cubit.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/profile_cubit.dart';
@@ -29,7 +34,7 @@ class PostAnimalScreen extends StatefulWidget {
 }
 
 class _PostAnimalScreenState extends State<PostAnimalScreen> {
-  static const int _maxPhotos = 3;
+  static const int _maxPhotos = PlanConfig.maxPhotos;
 
   final nameController = TextEditingController();
   final ageController = TextEditingController();
@@ -57,7 +62,7 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
       final myAnimals = context.read<MyAnimalsCubit>();
       await myAnimals.load();
       if (!mounted) return;
-      if (myAnimals.state.items.length >= MyAnimalsRepository.ownerLimit) {
+      if (myAnimals.state.items.length >= PlanConfig.ownerLimit) {
         showOwnerLimitSheet(context);
       }
     });
@@ -117,10 +122,10 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
     // Check the limit in the database before uploading anything.
     final myCount = await MyAnimalsRepository().countMine(user.id);
     if (!mounted) return const ReturnResult.fail('');
-    if (myCount >= MyAnimalsRepository.ownerLimit) {
+    if (myCount >= PlanConfig.ownerLimit) {
       showOwnerLimitSheet(context);
       return const ReturnResult.fail(
-        'You reached ${MyAnimalsRepository.ownerLimit} animals',
+        'You reached ${PlanConfig.ownerLimit} animals',
       );
     }
 
@@ -138,7 +143,6 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
       ageLabel: ageController.text.trim(),
       distanceKm: 1,
       image: _photos.first,
-      // Empty: the repository fills it with the owner's name.
       shelterName: (user.role == 'shelter' && user.orgName.isNotEmpty)
           ? user.orgName
           : '',
@@ -163,9 +167,25 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
     if (!result.state) return result;
     await repository.saveCloudFields(animal.id);
 
+    // 3. Notify owner that the listing is live.
+    if (user.id.isNotEmpty) {
+      final notificationsRepo = GetIt.I.isRegistered<NotificationsRepository>()
+          ? GetIt.I<NotificationsRepository>()
+          : NotificationsRepository();
+      unawaited(
+        notificationsRepo.notify(
+          toUid: user.id,
+          kind: 'listing',
+          title: 'Your listing is live',
+          body: '${animal.name} is now visible on PetNet.',
+          animalId: animal.id,
+        ),
+      );
+    }
+
     if (mounted) {
       _posted = true;
-      animalsCubit.load(); // Home and Search show it without a restart
+      animalsCubit.load();
       navigator.pushReplacement(
         MaterialPageRoute(
           builder: (_) => ListingPublishedScreen(animal: animal),
@@ -272,8 +292,7 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
                             size: 12, color: AppColors.primary),
                         const SizedBox(width: 4),
                         Text(
-                          l10n.post_quota_used(
-                              used, MyAnimalsRepository.ownerLimit),
+                          l10n.post_quota_used(used, PlanConfig.ownerLimit),
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: AppColors.primary,
                             fontWeight: FontWeight.w700,

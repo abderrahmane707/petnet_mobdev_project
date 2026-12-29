@@ -5,6 +5,7 @@ import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:petnet_mobdev_project/features/requests/data/models/request_item.dart';
 import 'package:petnet_mobdev_project/features/requests/logic/requests_cubit.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
+import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/widgets/animal_card.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
@@ -12,6 +13,8 @@ import 'package:petnet_mobdev_project/features/requests/presentation/widgets/req
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
 import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/screens/animal_details_screen.dart';
+import 'package:petnet_mobdev_project/features/messages/logic/notifications_cubit.dart';
+import 'package:petnet_mobdev_project/features/messages/logic/notifications_state.dart';
 import 'package:petnet_mobdev_project/features/plans/presentation/screens/choose_plan_screen.dart';
 import 'package:petnet_mobdev_project/features/plans/presentation/screens/free_plan_limit_sheet.dart';
 import 'incoming_requests_screen.dart';
@@ -46,8 +49,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
     MySnackBar.showOn(messenger, result.message, isError: !result.state);
   }
 
-  // Answered requests disappear from this list because the cubit is shared
-  // with the Requests page.
   void _openRequests() {
     Navigator.push(
       context,
@@ -110,14 +111,56 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ],
                   ),
                 ),
-                RoundIconButton(
-                  icon: Icons.notifications_none,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const NotificationsScreen(),
-                    ),
-                  ),
+                BlocSelector<NotificationsCubit, NotificationsState, int>(
+                  selector: (s) => s.unreadCount,
+                  builder: (context, unreadCount) {
+                    final badgeText =
+                        unreadCount > 99 ? '99+' : '$unreadCount';
+                    return Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        RoundIconButton(
+                          icon: Icons.notifications_none,
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const NotificationsScreen(),
+                            ),
+                          ),
+                        ),
+                        if (unreadCount > 0)
+                          PositionedDirectional(
+                            top: -4,
+                            end: -4,
+                            child: IgnorePointer(
+                              child: Container(
+                                constraints:
+                                    const BoxConstraints(minWidth: 18),
+                                height: 18,
+                                padding: const EdgeInsetsDirectional.symmetric(
+                                  horizontal: 4,
+                                ),
+                                alignment: AlignmentDirectional.center,
+                                decoration: BoxDecoration(
+                                  color: AppColors.primary,
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.pill,
+                                  ),
+                                ),
+                                child: Text(
+                                  badgeText,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: AppColors.white,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    );
+                  },
                 ),
               ],
             ),
@@ -214,8 +257,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
     );
   }
-
-  // ---------- plan cards ----------
 
   Widget _freeCard(ThemeData theme, AppLocalizations l10n) {
     return Container(
