@@ -1,3 +1,6 @@
+import 'package:petnet_mobdev_project/core/config/posting_limits.dart';
+import 'package:petnet_mobdev_project/features/plans/presentation/screens/free_plan_limit_sheet.dart';
+import 'package:petnet_mobdev_project/features/settings/logic/settings_cubit.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -62,10 +65,25 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
       final myAnimals = context.read<MyAnimalsCubit>();
       await myAnimals.load();
       if (!mounted) return;
-      if (myAnimals.state.items.length >= PlanConfig.ownerLimit) {
-        showOwnerLimitSheet(context);
-      }
+      final user = context.read<ProfileCubit>().state.user;
+      final count = await MyAnimalsRepository().countMine(user.id);
+      if (!mounted) return;
+      if (!_allowed(user.role, count)) _showLimit(user.role);
     });
+  }
+
+  bool _allowed(String role, int activeCount) => canPost(
+        role: role,
+        hasPlus: context.read<SettingsCubit>().state.hasPlus,
+        activeCount: activeCount,
+      );
+
+  void _showLimit(String role) {
+    if (role == 'shelter') {
+      showFreePlanLimitSheet(context);
+    } else {
+      showOwnerLimitSheet(context);
+    }
   }
 
   @override
@@ -122,11 +140,9 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
     // Check the limit in the database before uploading anything.
     final myCount = await MyAnimalsRepository().countMine(user.id);
     if (!mounted) return const ReturnResult.fail('');
-    if (myCount >= PlanConfig.ownerLimit) {
-      showOwnerLimitSheet(context);
-      return const ReturnResult.fail(
-        'You reached ${PlanConfig.ownerLimit} animals',
-      );
+    if (!_allowed(user.role, myCount)) {
+      _showLimit(user.role);
+      return ReturnResult.fail(l10n.limit_sheet_title);
     }
 
     final ownerDisplayName =
@@ -229,7 +245,17 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final used = context.watch<MyAnimalsCubit>().state.items.length;
+    // Adopted animals free their slot, so they are not counted.
+    final used = context
+        .watch<MyAnimalsCubit>()
+        .state
+        .items
+        .where((a) => a.status.toLowerCase() != 'adopted')
+        .length;
+    final limit = activeListingLimit(
+      role: context.watch<ProfileCubit>().state.user.role,
+      hasPlus: context.watch<SettingsCubit>().state.hasPlus,
+    );
 
     return Scaffold(
       backgroundColor: _bg,
@@ -278,6 +304,7 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
                       style: theme.textTheme.bodySmall,
                     ),
                   ),
+                  if (limit != null)
                   Container(
                     padding: const EdgeInsets.symmetric(
                         horizontal: 10, vertical: 4),
@@ -292,7 +319,7 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
                             size: 12, color: AppColors.primary),
                         const SizedBox(width: 4),
                         Text(
-                          l10n.post_quota_used(used, PlanConfig.ownerLimit),
+                          l10n.post_quota_used(used, limit),
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: AppColors.primary,
                             fontWeight: FontWeight.w700,

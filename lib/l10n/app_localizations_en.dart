@@ -871,7 +871,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboard_free_plan_usage => '2 of 2 free animals used';
 
   @override
-  String get dashboard_subscribe_cta => 'Subscribe for 3 or more animals';
+  String dashboard_subscribe_cta(int count) {
+    return 'Subscribe for $count or more animals';
+  }
 
   @override
   String get dashboard_plus_badge => 'COMMUNITY PLUS';
@@ -906,7 +908,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plans_per_month => '/ month';
 
   @override
-  String get plans_free_feat1 => 'Up to 5 active listings';
+  String plans_free_feat1(int count) {
+    return 'Up to $count active listings';
+  }
 
   @override
   String get plans_free_feat2 => 'Receive adoption requests';
@@ -945,8 +949,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get limit_sheet_title => 'Free plan limit reached';
 
   @override
-  String get limit_sheet_body =>
-      'Subscribe to post 3 or more animals and manage all requests.';
+  String limit_sheet_body(int count) {
+    return 'Subscribe to post $count or more animals and manage all requests.';
+  }
 
   @override
   String get limit_sheet_per_month => 'per month';
@@ -1231,4 +1236,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get verify_email_sign_out_msg => 'Are you sure you want to sign out?';
+
+  @override
+  String dashboard_plus_renews(String date) {
+    return 'Unlimited animals · Renews $date';
+  }
+
+  @override
+  String get manage_title => 'Manage subscription';
+
+  @override
+  String get manage_status_active => 'Active';
+
+  @override
+  String get manage_status_pending => 'Request waiting for approval';
+
+  @override
+  String get manage_status_expired => 'Expired';
+
+  @override
+  String get manage_status_rejected => 'Request rejected';
+
+  @override
+  String get manage_status_none => 'No subscription';
+
+  @override
+  String manage_renews_on(String date) {
+    return 'Renews on $date';
+  }
+
+  @override
+  String manage_ended_on(String date) {
+    return 'Ended on $date';
+  }
+
+  @override
+  String get manage_renew => 'Renew subscription';
 }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:petnet_mobdev_project/core/services/sync/subscription_sync.dart';
 import 'package:petnet_mobdev_project/core/services/sync/sync_controller.dart';
 import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'package:petnet_mobdev_project/features/settings/logic/settings_state.dart';
@@ -123,10 +124,14 @@ class _SessionReloader extends StatefulWidget {
 
 class _SessionReloaderState extends State<_SessionReloader> {
   StreamSubscription<void>? _sub;
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: SubscriptionSync.instance.recheck,
+    );
     _sub = SyncController.instance.sessionReset.listen((_) {
       if (!mounted) return;
       context.read<SavedCubit>().load();
@@ -140,6 +145,7 @@ class _SessionReloaderState extends State<_SessionReloader> {
   @override
   void dispose() {
     _sub?.cancel();
+    _lifecycle.dispose();
     super.dispose();
   }
 

@@ -879,7 +879,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboard_free_plan_usage => '2 animaux gratuits sur 2 utilisés';
 
   @override
-  String get dashboard_subscribe_cta => 'Abonnez-vous pour 3 animaux ou plus';
+  String dashboard_subscribe_cta(int count) {
+    return 'Abonnez-vous pour $count animaux ou plus';
+  }
 
   @override
   String get dashboard_plus_badge => 'COMMUNITY PLUS';
@@ -914,7 +916,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get plans_per_month => '/ mois';
 
   @override
-  String get plans_free_feat1 => 'Jusqu\'à 5 annonces actives';
+  String plans_free_feat1(int count) {
+    return 'Jusqu\'à $count annonces actives';
+  }
 
   @override
   String get plans_free_feat2 => 'Recevoir des demandes d\'adoption';
@@ -953,8 +957,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get limit_sheet_title => 'Limite du forfait gratuit atteinte';
 
   @override
-  String get limit_sheet_body =>
-      'Abonnez-vous pour publier 3 animaux ou plus et gérer toutes les demandes.';
+  String limit_sheet_body(int count) {
+    return 'Abonnez-vous pour publier $count animaux ou plus et gérer toutes les demandes.';
+  }
 
   @override
   String get limit_sheet_per_month => 'par mois';
@@ -1243,4 +1248,40 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get verify_email_sign_out_msg =>
       'Voulez-vous vraiment vous déconnecter ?';
+
+  @override
+  String dashboard_plus_renews(String date) {
+    return 'Animaux illimités · Renouvellement le $date';
+  }
+
+  @override
+  String get manage_title => 'Gérer l\'abonnement';
+
+  @override
+  String get manage_status_active => 'Actif';
+
+  @override
+  String get manage_status_pending => 'Demande en attente d\'approbation';
+
+  @override
+  String get manage_status_expired => 'Expiré';
+
+  @override
+  String get manage_status_rejected => 'Demande refusée';
+
+  @override
+  String get manage_status_none => 'Aucun abonnement';
+
+  @override
+  String manage_renews_on(String date) {
+    return 'Renouvellement le $date';
+  }
+
+  @override
+  String manage_ended_on(String date) {
+    return 'Terminé le $date';
+  }
+
+  @override
+  String get manage_renew => 'Renouveler l\'abonnement';
 }

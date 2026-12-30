@@ -70,12 +70,6 @@ class Day4CheckScreen extends StatelessWidget {
             kind: ButtonKind.secondary,
             onPressed: () => settings.setPush(!settings.state.push),
           ),
-          const SizedBox(height: 8),
-          MyProgressButton(
-            label: 'Toggle has_plus',
-            kind: ButtonKind.secondary,
-            onPressed: () => settings.setHasPlus(!settings.state.hasPlus),
-          ),
           const Divider(height: 32),
           BlocBuilder<RequestsCubit, RequestsState>(
             builder: (_, s) => Column(

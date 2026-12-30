@@ -101,7 +101,7 @@ class ChoosePlanScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  _feature(theme, l10n.plans_free_feat1),
+                  _feature(theme, l10n.plans_free_feat1(PlanConfig.freeShelterLimit)),
                   _feature(theme, l10n.plans_free_feat2),
                   _feature(theme, l10n.plans_free_feat3),
                   const SizedBox(height: 6),

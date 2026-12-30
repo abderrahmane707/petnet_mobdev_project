@@ -867,7 +867,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dashboard_free_plan_usage => 'تم استخدام 2 من 2 حيوانات مجانية';
 
   @override
-  String get dashboard_subscribe_cta => 'اشترك لنشر 3 حيوانات أو أكثر';
+  String dashboard_subscribe_cta(int count) {
+    return 'اشترك لنشر $count حيوانات أو أكثر';
+  }
 
   @override
   String get dashboard_plus_badge => 'باقة بلس المجتمعية';
@@ -901,7 +903,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get plans_per_month => '/ شهر';
 
   @override
-  String get plans_free_feat1 => 'حتى 5 إعلانات نشطة';
+  String plans_free_feat1(int count) {
+    return 'حتى $count إعلانات نشطة';
+  }
 
   @override
   String get plans_free_feat2 => 'استقبال طلبات التبني';
@@ -940,8 +944,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get limit_sheet_title => 'تم الوصول إلى حد الباقة المجانية';
 
   @override
-  String get limit_sheet_body =>
-      'اشترك لنشر 3 حيوانات أو أكثر وإدارة جميع الطلبات.';
+  String limit_sheet_body(int count) {
+    return 'اشترك لنشر $count حيوانات أو أكثر وإدارة جميع الطلبات.';
+  }
 
   @override
   String get limit_sheet_per_month => 'شهرياً';
@@ -1225,4 +1230,40 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get verify_email_sign_out_msg =>
       'هل أنت متأكد من رغبتك في تسجيل الخروج؟';
+
+  @override
+  String dashboard_plus_renews(String date) {
+    return 'عدد غير محدود من الحيوانات · يتجدد في $date';
+  }
+
+  @override
+  String get manage_title => 'إدارة الاشتراك';
+
+  @override
+  String get manage_status_active => 'نشط';
+
+  @override
+  String get manage_status_pending => 'الطلب في انتظار الموافقة';
+
+  @override
+  String get manage_status_expired => 'منتهي الصلاحية';
+
+  @override
+  String get manage_status_rejected => 'تم رفض الطلب';
+
+  @override
+  String get manage_status_none => 'لا يوجد اشتراك';
+
+  @override
+  String manage_renews_on(String date) {
+    return 'يتجدد في $date';
+  }
+
+  @override
+  String manage_ended_on(String date) {
+    return 'انتهى في $date';
+  }
+
+  @override
+  String get manage_renew => 'تجديد الاشتراك';
 }

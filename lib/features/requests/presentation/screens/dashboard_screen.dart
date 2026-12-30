@@ -16,14 +16,16 @@ import 'package:petnet_mobdev_project/features/animals/presentation/screens/anim
 import 'package:petnet_mobdev_project/features/messages/logic/notifications_cubit.dart';
 import 'package:petnet_mobdev_project/features/messages/logic/notifications_state.dart';
 import 'package:petnet_mobdev_project/features/plans/presentation/screens/choose_plan_screen.dart';
-import 'package:petnet_mobdev_project/features/plans/presentation/screens/free_plan_limit_sheet.dart';
+import 'package:petnet_mobdev_project/features/plans/presentation/screens/manage_subscription_screen.dart';
+import 'package:petnet_mobdev_project/features/settings/logic/settings_cubit.dart';
+import 'package:petnet_mobdev_project/core/config/plan_config.dart';
+import 'package:petnet_mobdev_project/core/services/sync/subscription_sync.dart';
 import 'incoming_requests_screen.dart';
 import 'package:petnet_mobdev_project/features/messages/presentation/screens/notifications_screen.dart';
 
 /// Page 23 (plus = false) and page 24 (plus = true) - Shelter dashboard
 class DashboardScreen extends StatefulWidget {
-  final bool plus;
-  const DashboardScreen({super.key, this.plus = false});
+  const DashboardScreen({super.key});
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -63,18 +65,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  void _post() {
-    if (widget.plus) {
-      navigateToPost(context);
-    } else {
-      showFreePlanLimitSheet(context); // page 26
-    }
+  // Checks the free limit itself and opens the limit sheet (page 26).
+  void _post() => navigateToPost(context);
+
+  void _openManage() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const ManageSubscriptionScreen()),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
+    final plus = context.watch<SettingsCubit>().state.hasPlus;
     final animals = kAnimals.take(4).toList();
     final requests = context.watch<RequestsCubit>().state.received;
     final pending = requests.where(_isPending).toList();
@@ -167,7 +172,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             const SizedBox(height: 16),
 
             // Plan card
-            widget.plus ? _plusCard(theme, l10n) : _freeCard(theme, l10n),
+            plus ? _plusCard(theme, l10n) : _freeCard(theme, l10n),
             const SizedBox(height: 12),
 
             // Counters
@@ -224,7 +229,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
                 TextButton.icon(
                   onPressed: _post,
-                  icon: widget.plus
+                  icon: plus
                       ? const SizedBox.shrink()
                       : const Icon(Icons.lock_outline, size: 14),
                   label: Text(l10n.dashboard_post_animal),
@@ -297,7 +302,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(l10n.dashboard_subscribe_cta,
+                  Text(l10n.dashboard_subscribe_cta(PlanConfig.freeShelterLimit + 1),
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.w700,
@@ -312,6 +317,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
     );
   }
+
+  String _date(BuildContext context, DateTime? date) => date == null
+      ? ''
+      : MaterialLocalizations.of(context).formatMediumDate(date);
 
   Widget _plusCard(ThemeData theme, AppLocalizations l10n) {
     return Container(
@@ -360,11 +369,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
           Text(l10n.dashboard_plus_title,
               style: theme.textTheme.titleLarge?.copyWith(color: Colors.white)),
           const SizedBox(height: 2),
-          Text(l10n.dashboard_plus_subtitle,
+          Text(
+              l10n.dashboard_plus_renews(
+                  _date(context, SubscriptionSync.instance.info.planUntil)),
               style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70)),
           const SizedBox(height: 10),
           GestureDetector(
-            onTap: _openPlans,
+            onTap: _openManage,
             child: Text(l10n.dashboard_manage_sub,
                 style: theme.textTheme.labelMedium?.copyWith(
                   color: _orange,

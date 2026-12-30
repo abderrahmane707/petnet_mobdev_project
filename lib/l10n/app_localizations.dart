@@ -1759,8 +1759,8 @@ abstract class AppLocalizations {
   /// No description provided for @dashboard_subscribe_cta.
   ///
   /// In en, this message translates to:
-  /// **'Subscribe for 3 or more animals'**
-  String get dashboard_subscribe_cta;
+  /// **'Subscribe for {count} or more animals'**
+  String dashboard_subscribe_cta(int count);
 
   /// No description provided for @dashboard_plus_badge.
   ///
@@ -1825,8 +1825,8 @@ abstract class AppLocalizations {
   /// No description provided for @plans_free_feat1.
   ///
   /// In en, this message translates to:
-  /// **'Up to 5 active listings'**
-  String get plans_free_feat1;
+  /// **'Up to {count} active listings'**
+  String plans_free_feat1(int count);
 
   /// No description provided for @plans_free_feat2.
   ///
@@ -1903,8 +1903,8 @@ abstract class AppLocalizations {
   /// No description provided for @limit_sheet_body.
   ///
   /// In en, this message translates to:
-  /// **'Subscribe to post 3 or more animals and manage all requests.'**
-  String get limit_sheet_body;
+  /// **'Subscribe to post {count} or more animals and manage all requests.'**
+  String limit_sheet_body(int count);
 
   /// No description provided for @limit_sheet_per_month.
   ///
@@ -2433,6 +2433,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Are you sure you want to sign out?'**
   String get verify_email_sign_out_msg;
+
+  /// No description provided for @dashboard_plus_renews.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited animals · Renews {date}'**
+  String dashboard_plus_renews(String date);
+
+  /// No description provided for @manage_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage subscription'**
+  String get manage_title;
+
+  /// No description provided for @manage_status_active.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get manage_status_active;
+
+  /// No description provided for @manage_status_pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Request waiting for approval'**
+  String get manage_status_pending;
+
+  /// No description provided for @manage_status_expired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get manage_status_expired;
+
+  /// No description provided for @manage_status_rejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Request rejected'**
+  String get manage_status_rejected;
+
+  /// No description provided for @manage_status_none.
+  ///
+  /// In en, this message translates to:
+  /// **'No subscription'**
+  String get manage_status_none;
+
+  /// No description provided for @manage_renews_on.
+  ///
+  /// In en, this message translates to:
+  /// **'Renews on {date}'**
+  String manage_renews_on(String date);
+
+  /// No description provided for @manage_ended_on.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended on {date}'**
+  String manage_ended_on(String date);
+
+  /// No description provided for @manage_renew.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew subscription'**
+  String get manage_renew;
 }
 
 class _AppLocalizationsDelegate

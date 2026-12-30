@@ -184,7 +184,6 @@ const kMockConversations = [
 
 int ownerPostedCount = 4;       // demo: the next post hits the limit
 const int ownerLimit = 5;
-bool shelterHasPlus = false;   // set to true by the Subscription request page
 
 /// Requests shown on the Dashboard and on Incoming requests (Received tab).
 /// Accept / Decline remove items from this list (in memory only).

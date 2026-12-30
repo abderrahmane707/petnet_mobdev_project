@@ -14,6 +14,7 @@ import 'package:sqflite/sqflite.dart';
 import 'notifications_sync.dart';
 import 'profile_sync.dart';
 import 'requests_sync.dart';
+import 'subscription_sync.dart';
 import 'sync_listener.dart';
 
 List<SyncListener> _buildDefaultListeners() => [
@@ -27,7 +28,7 @@ List<SyncListener> _buildDefaultListeners() => [
       RequestsSync.instance,
       NotificationsSync.instance,
       ProfileSync.instance,
-      // SubscriptionSync(),
+      SubscriptionSync.instance,
     ];
 
 /// Coordinates all registered [SyncListener] instances and enforces session

@@ -522,7 +522,7 @@ class _ShelterProfileScreenState extends State<ShelterProfileScreen> {
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => DashboardScreen(plus: false),
+                      builder: (_) => const DashboardScreen(),
                     ),
                   ),
                 ),

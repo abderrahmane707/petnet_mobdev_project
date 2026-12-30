@@ -2,7 +2,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:petnet_mobdev_project/core/database/mock_data.dart';
+import 'package:petnet_mobdev_project/core/config/posting_limits.dart';
+import 'package:petnet_mobdev_project/features/profile/data/repositories/my_animals_repository.dart';
+import 'package:petnet_mobdev_project/features/settings/logic/settings_cubit.dart';
 import 'package:petnet_mobdev_project/features/auth/logic/auth_cubit.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/profile_cubit.dart';
 import 'package:petnet_mobdev_project/features/plans/presentation/screens/free_plan_limit_sheet.dart';
@@ -36,7 +38,7 @@ bool showPostForRole([String? role]) {
 }
 
 /// Opens the Post an animal page.
-void navigateToPost(BuildContext context) {
+Future<void> navigateToPost(BuildContext context) async {
   final user = context.read<ProfileCubit>().state.user;
   final role = context.read<AuthCubit>().state.role.trim().toLowerCase();
 
@@ -53,10 +55,16 @@ void navigateToPost(BuildContext context) {
     return;
   }
 
-  // Keep the shelter subscription restriction.
-  if (role == 'shelter' && !shelterHasPlus) {
-    showFreePlanLimitSheet(context);
-    return;
+  // Free shelters may post up to the limit; Plus removes it. The owner limit
+  // is checked by PostAnimalScreen itself.
+  if (role == 'shelter') {
+    final hasPlus = context.read<SettingsCubit>().state.hasPlus;
+    final count = await MyAnimalsRepository().countMine(user.id);
+    if (!context.mounted) return;
+    if (!canPost(role: role, hasPlus: hasPlus, activeCount: count)) {
+      showFreePlanLimitSheet(context);
+      return;
+    }
   }
 
   Navigator.push(

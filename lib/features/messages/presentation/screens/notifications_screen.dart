@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:petnet_mobdev_project/features/plans/presentation/screens/manage_subscription_screen.dart';
 import 'package:petnet_mobdev_project/core/router/chat_launcher.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
@@ -35,6 +36,15 @@ class NotificationsScreen extends StatelessWidget {
     context.read<NotificationsCubit>().markRead(notification.id);
 
     switch (notification.kind) {
+      case NotificationKind.plan:
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const ManageSubscriptionScreen(),
+          ),
+        );
+        break;
+
       case NotificationKind.request:
         Navigator.push(
           context,

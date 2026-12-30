@@ -103,7 +103,7 @@ int? _asOptionalInt(Object? value) {
   return null;
 }
 
-enum NotificationKind { request, message, listing, adopted }
+enum NotificationKind { request, message, listing, adopted, plan }
 
 class AppNotification {
   final String id;
@@ -145,6 +145,8 @@ class AppNotification {
         return NotificationKind.message;
       case 'listing':
         return NotificationKind.listing;
+      case 'plan':
+        return NotificationKind.plan;
       case 'adopted':
         return NotificationKind.adopted;
       case 'request':
