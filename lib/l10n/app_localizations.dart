@@ -2433,6 +2433,354 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Are you sure you want to sign out?'**
   String get verify_email_sign_out_msg;
+
+  /// No description provided for @delete_account_error_wrong_password.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong password. Please try again.'**
+  String get delete_account_error_wrong_password;
+
+  /// No description provided for @delete_account_error_offline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Please try again when online.'**
+  String get delete_account_error_offline;
+
+  /// No description provided for @delete_account_error_recent_login.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in again to delete your account.'**
+  String get delete_account_error_recent_login;
+
+  /// No description provided for @delete_account_error_too_many.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait and try again.'**
+  String get delete_account_error_too_many;
+
+  /// No description provided for @delete_account_error_generic.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete your account. Please try again.'**
+  String get delete_account_error_generic;
+
+  /// No description provided for @directory_load_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the directory.'**
+  String get directory_load_error;
+
+  /// No description provided for @directory_no_phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number not available.'**
+  String get directory_no_phone;
+
+  /// No description provided for @offline_banner.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline'**
+  String get offline_banner;
+
+  /// No description provided for @age_unit_months.
+  ///
+  /// In en, this message translates to:
+  /// **'Months'**
+  String get age_unit_months;
+
+  /// No description provided for @age_unit_years.
+  ///
+  /// In en, this message translates to:
+  /// **'Years'**
+  String get age_unit_years;
+
+  /// No description provided for @age_months_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month} other{{count} months}}'**
+  String age_months_count(int count);
+
+  /// No description provided for @age_years_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 year} other{{count} years}}'**
+  String age_years_count(int count);
+
+  /// No description provided for @age_months_decimal.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} months'**
+  String age_months_decimal(String value);
+
+  /// No description provided for @age_years_decimal.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} years'**
+  String age_years_decimal(String value);
+
+  /// No description provided for @age_error_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the age.'**
+  String get age_error_required;
+
+  /// No description provided for @age_error_invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid positive number (max 1 decimal).'**
+  String get age_error_invalid;
+
+  /// No description provided for @age_error_out_of_range.
+  ///
+  /// In en, this message translates to:
+  /// **'Age must be between 1–99 months or up to 30 years.'**
+  String get age_error_out_of_range;
+
+  /// No description provided for @splash_tagline.
+  ///
+  /// In en, this message translates to:
+  /// **'One Network,\nCountless Second Chances'**
+  String get splash_tagline;
+
+  /// No description provided for @splash_tap_to_continue.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap anywhere to continue'**
+  String get splash_tap_to_continue;
+
+  /// No description provided for @urgent_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Animals in need of help'**
+  String get urgent_title;
+
+  /// No description provided for @urgent_waiting_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No animals are waiting right now} =1{1 animal is waiting for you} other{{count} animals are waiting for you}}'**
+  String urgent_waiting_count(int count);
+
+  /// No description provided for @urgent_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No animals in this category.'**
+  String get urgent_empty;
+
+  /// No description provided for @urgent_chip_injured.
+  ///
+  /// In en, this message translates to:
+  /// **'Injured'**
+  String get urgent_chip_injured;
+
+  /// No description provided for @card_waiting_days.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Waiting since today} =1{Waiting 1 day} other{Waiting {count} days}}'**
+  String card_waiting_days(int count);
+
+  /// No description provided for @card_help_now.
+  ///
+  /// In en, this message translates to:
+  /// **'Help now'**
+  String get card_help_now;
+
+  /// No description provided for @status_available.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get status_available;
+
+  /// No description provided for @status_pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get status_pending;
+
+  /// No description provided for @status_urgent.
+  ///
+  /// In en, this message translates to:
+  /// **'Urgent'**
+  String get status_urgent;
+
+  /// No description provided for @status_adopted.
+  ///
+  /// In en, this message translates to:
+  /// **'Adopted'**
+  String get status_adopted;
+
+  /// No description provided for @condition_injured.
+  ///
+  /// In en, this message translates to:
+  /// **'Injured'**
+  String get condition_injured;
+
+  /// No description provided for @condition_abandoned.
+  ///
+  /// In en, this message translates to:
+  /// **'Abandoned'**
+  String get condition_abandoned;
+
+  /// No description provided for @shelter_verified_shelter.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified shelter'**
+  String get shelter_verified_shelter;
+
+  /// No description provided for @shelter_verified_vet.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified vet'**
+  String get shelter_verified_vet;
+
+  /// No description provided for @shelter_verified_store.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified store'**
+  String get shelter_verified_store;
+
+  /// No description provided for @shelter_message_shelter.
+  ///
+  /// In en, this message translates to:
+  /// **'Message shelter'**
+  String get shelter_message_shelter;
+
+  /// No description provided for @shelter_message_clinic.
+  ///
+  /// In en, this message translates to:
+  /// **'Message clinic'**
+  String get shelter_message_clinic;
+
+  /// No description provided for @shelter_message_store.
+  ///
+  /// In en, this message translates to:
+  /// **'Message store'**
+  String get shelter_message_store;
+
+  /// No description provided for @shelter_phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get shelter_phone;
+
+  /// No description provided for @shelter_not_shared.
+  ///
+  /// In en, this message translates to:
+  /// **'Not shared'**
+  String get shelter_not_shared;
+
+  /// No description provided for @shelter_hours.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours'**
+  String get shelter_hours;
+
+  /// No description provided for @shelter_not_set.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get shelter_not_set;
+
+  /// No description provided for @shelter_about_us.
+  ///
+  /// In en, this message translates to:
+  /// **'About us'**
+  String get shelter_about_us;
+
+  /// No description provided for @shelter_no_description.
+  ///
+  /// In en, this message translates to:
+  /// **'No description yet.'**
+  String get shelter_no_description;
+
+  /// No description provided for @shelter_animals_in_care.
+  ///
+  /// In en, this message translates to:
+  /// **'Animals in our care'**
+  String get shelter_animals_in_care;
+
+  /// No description provided for @shelter_listings_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{0 listings} =1{1 listing} other{{count} listings}}'**
+  String shelter_listings_count(int count);
+
+  /// No description provided for @shelter_no_animals.
+  ///
+  /// In en, this message translates to:
+  /// **'No animals listed right now.'**
+  String get shelter_no_animals;
+
+  /// No description provided for @notifications_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications_title;
+
+  /// No description provided for @notifications_mark_all_read.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all read'**
+  String get notifications_mark_all_read;
+
+  /// No description provided for @notifications_load_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load notifications'**
+  String get notifications_load_error;
+
+  /// No description provided for @notifications_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet'**
+  String get notifications_empty;
+
+  /// No description provided for @notifications_today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get notifications_today;
+
+  /// No description provided for @notifications_earlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier'**
+  String get notifications_earlier;
+
+  /// No description provided for @notifications_footer_title.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s all for now'**
+  String get notifications_footer_title;
+
+  /// No description provided for @notifications_footer_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This little one is keeping watch.'**
+  String get notifications_footer_subtitle;
+
+  /// No description provided for @chat_attachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments'**
+  String get chat_attachments;
+
+  /// No description provided for @coming_soon_generic.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get coming_soon_generic;
+
+  /// No description provided for @coming_soon_feature.
+  ///
+  /// In en, this message translates to:
+  /// **'{feature} - coming soon'**
+  String coming_soon_feature(String feature);
+
+  /// No description provided for @animals_load_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load animals.'**
+  String get animals_load_error;
 }
 
 class _AppLocalizationsDelegate

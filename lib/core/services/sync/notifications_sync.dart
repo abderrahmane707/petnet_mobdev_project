@@ -56,6 +56,9 @@ class NotificationsSync extends SyncListener {
               '${at.minute.toString().padLeft(2, '0')}',
           'unread': data[CloudPaths.read] == true ? 0 : 1,
           'animal_id': data[CloudPaths.animalId],
+          'conversation_id': data[CloudPaths.conversationId] is String
+              ? data[CloudPaths.conversationId] as String
+              : null,
           'is_today': at.year == now.year &&
                   at.month == now.month &&
                   at.day == now.day

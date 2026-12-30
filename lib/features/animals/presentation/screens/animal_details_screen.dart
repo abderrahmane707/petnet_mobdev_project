@@ -3,12 +3,14 @@ import 'dart:io';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 
 import 'package:petnet_mobdev_project/core/database/db_helper.dart';
 import 'package:petnet_mobdev_project/core/router/chat_launcher.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
 import 'package:petnet_mobdev_project/features/animals/logic/animals_state.dart';
+import 'package:petnet_mobdev_project/features/animals/presentation/widgets/animal_age_text.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/widgets/animal_distance_text.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/widgets/animal_image.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/widgets/owner_avatar.dart';
@@ -117,9 +119,27 @@ class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
     }
   }
 
+  String _speciesLabel(AppLocalizations l10n, String species) =>
+      switch (species.trim().toLowerCase()) {
+        'cat' => l10n.post_species_cat,
+        'dog' => l10n.post_species_dog,
+        'bird' => l10n.post_species_bird,
+        'rabbit' => l10n.post_species_rabbit,
+        'other' => l10n.post_species_other,
+        _ => species,
+      };
+
+  String _conditionLabel(AppLocalizations l10n, String condition) =>
+      switch (condition.trim().toLowerCase()) {
+        'injured' => l10n.condition_injured,
+        'abandoned' => l10n.condition_abandoned,
+        _ => condition,
+      };
+
   String _sexLabel(AppLocalizations l10n, String sex) => switch (sex.toLowerCase()) {
         'male' => l10n.filters_sex_male,
         'female' => l10n.filters_sex_female,
+        'unknown' => l10n.post_sex_unknown,
         _ => sex,
       };
 
@@ -258,7 +278,7 @@ class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
                               ),
                               const SizedBox(width: 5),
                               Text(
-                                '$displayPage / $photoCount',
+                                '${NumberFormat.decimalPattern(Localizations.localeOf(context).toLanguageTag()).format(displayPage)} / ${NumberFormat.decimalPattern(Localizations.localeOf(context).toLanguageTag()).format(photoCount)}',
                                 style: theme.textTheme.labelSmall?.copyWith(
                                   color: AppColors.white,
                                 ),
@@ -282,7 +302,10 @@ class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
                   ),
                   const SizedBox(width: 8),
                   if (a.condition != null) ...[
-                    StatusBadge(BadgeKind.condition, label: a.condition),
+                    StatusBadge(
+                      BadgeKind.condition,
+                      label: _conditionLabel(l10n, a.condition!),
+                    ),
                     const SizedBox(width: 6),
                   ],
                   StatusBadge(_statusKind(a)),
@@ -328,9 +351,9 @@ class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  AppChip(label: a.species, selected: true),
+                  AppChip(label: _speciesLabel(l10n, a.species), selected: true),
                   AppChip(label: _sexLabel(l10n, a.sex)),
-                  AppChip(label: a.ageLabel),
+                  AppChip(label: animalAgeText(context, a.ageLabel)),
                   AppChip(label: _sizeLabel(l10n, a.size)),
                 ],
               ),

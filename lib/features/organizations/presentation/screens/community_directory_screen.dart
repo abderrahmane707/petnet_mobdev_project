@@ -1,20 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:petnet_mobdev_project/core/router/chat_launcher.dart';
+import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'package:petnet_mobdev_project/core/services/external_launcher.dart';
-import 'package:petnet_mobdev_project/core/widgets/coming_soon.dart';
-import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
-import 'package:petnet_mobdev_project/features/organizations/data/organization_data.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_text_field.dart';
-import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
+import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
+import 'package:petnet_mobdev_project/core/widgets/state_views.dart';
 import 'package:petnet_mobdev_project/core/widgets/status_badge.dart';
+import 'package:petnet_mobdev_project/features/organizations/data/organization_data.dart';
+import 'package:petnet_mobdev_project/features/organizations/logic/directory_cubit.dart';
+import 'package:petnet_mobdev_project/features/organizations/logic/directory_state.dart';
 import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'shelter_details_screen.dart';
 
-/// Page 10 - Community directory
+/// Page 10 - Community directory (reads strictly from local SQLite
+/// `organizations`, kept fresh by `DirectorySync`).
 class CommunityDirectoryScreen extends StatefulWidget {
   const CommunityDirectoryScreen({super.key});
 
@@ -36,6 +41,10 @@ class _CommunityDirectoryScreenState extends State<CommunityDirectoryScreen> {
         setState(() => _query = _searchCtrl.text);
       }
     });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<DirectoryCubit>().load();
+    });
   }
 
   @override
@@ -44,13 +53,14 @@ class _CommunityDirectoryScreenState extends State<CommunityDirectoryScreen> {
     super.dispose();
   }
 
-  List<Organization> get _entries {
+  List<Organization> _filter(List<Organization> organizations) {
     final q = _query.trim().toLowerCase();
-
-    return kAllOrganizations.where((org) {
+    return organizations.where((org) {
       if (org.kind != _selectedKind) return false;
       if (q.isEmpty) return true;
-      return '${org.name} ${org.subtitle}'.toLowerCase().contains(q);
+      return '${org.name} ${org.location} ${org.subtitle}'
+          .toLowerCase()
+          .contains(q);
     }).toList();
   }
 
@@ -58,7 +68,6 @@ class _CommunityDirectoryScreenState extends State<CommunityDirectoryScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final entries = _entries;
     final tabs = [
       (OrganizationKind.shelter, l10n.directory_tab_shelters),
       (OrganizationKind.vet, l10n.directory_tab_vets),
@@ -172,63 +181,80 @@ class _CommunityDirectoryScreenState extends State<CommunityDirectoryScreen> {
 
             // List + trusted community banner
             Expanded(
-              child: ListView(
-                padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 20),
-                children: [
-                  if (entries.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 28),
-                      child: Center(
-                        child: Text(
-                          l10n.directory_empty,
-                          style: theme.textTheme.bodySmall,
-                        ),
-                      ),
-                    )
-                  else
-                    for (final org in entries) ...[
-                      _OrganizationCard(
-                        org: org,
-                        verifiedLabel: l10n.directory_verified,
-                      ),
-                      const SizedBox(height: 12),
-                    ],
-                  const SizedBox(height: 6),
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: AppColors.trustBox,
-                      borderRadius: BorderRadius.circular(AppRadius.lg),
-                      border: Border.all(color: AppColors.greenBorder),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.verified_user_outlined,
-                          color: AppColors.green,
-                          size: 22,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                l10n.directory_trusted_title,
-                                style: theme.textTheme.titleSmall,
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                l10n.directory_trusted_subtitle,
-                                style: theme.textTheme.bodySmall,
-                              ),
-                            ],
+              child: BlocBuilder<DirectoryCubit, DirectoryState>(
+                builder: (context, state) {
+                  if (state.status == DirectoryStatus.loading &&
+                      state.organizations.isEmpty) {
+                    return const LoadingStateView();
+                  }
+
+                  if (state.status == DirectoryStatus.error &&
+                      state.organizations.isEmpty) {
+                    return ErrorStateView(
+                      message: state.message.isEmpty
+                          ? l10n.directory_load_error
+                          : state.message,
+                      retryLabel: l10n.messages_retry,
+                      onRetry: () => context.read<DirectoryCubit>().load(),
+                    );
+                  }
+
+                  final entries = _filter(state.organizations);
+                  return ListView(
+                    padding:
+                        const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 20),
+                    children: [
+                      if (entries.isEmpty)
+                        EmptyStateView(
+                          icon: Icons.storefront_outlined,
+                          title: l10n.directory_empty,
+                        )
+                      else
+                        for (final org in entries) ...[
+                          _OrganizationCard(
+                            org: org,
+                            verifiedLabel: l10n.directory_verified,
                           ),
+                          const SizedBox(height: 12),
+                        ],
+                      const SizedBox(height: 6),
+                      Container(
+                        padding: const EdgeInsetsDirectional.all(14),
+                        decoration: BoxDecoration(
+                          color: AppColors.trustBox,
+                          borderRadius: BorderRadius.circular(AppRadius.lg),
+                          border: Border.all(color: AppColors.greenBorder),
                         ),
-                      ],
-                    ),
-                  ),
-                ],
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.verified_user_outlined,
+                              color: AppColors.green,
+                              size: 22,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l10n.directory_trusted_title,
+                                    style: theme.textTheme.titleSmall,
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    l10n.directory_trusted_subtitle,
+                                    style: theme.textTheme.bodySmall,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
             ),
           ],
@@ -250,17 +276,23 @@ class _OrganizationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final hasPhone = org.phone.trim().isNotEmpty;
+    final canChat = org.kind == OrganizationKind.shelter && org.hasAccount;
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (_) => ShelterDetailsScreen(organization: org),
+          builder: (_) => ShelterDetailsScreen(
+            organization: org,
+            ownerId: org.ownerUid,
+          ),
         ),
       ),
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsetsDirectional.all(14),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(AppRadius.lg),
@@ -271,7 +303,7 @@ class _OrganizationCard extends StatelessWidget {
             Container(
               width: 56,
               height: 56,
-              alignment: Alignment.center,
+              alignment: AlignmentDirectional.center,
               decoration: BoxDecoration(
                 color: AppColors.background,
                 borderRadius: BorderRadius.circular(AppRadius.md),
@@ -292,27 +324,31 @@ class _OrganizationCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 3),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.location_on_outlined,
-                        size: 13,
-                        color: AppColors.textSecondary,
-                      ),
-                      const SizedBox(width: 3),
-                      Expanded(
-                        child: Text(
-                          org.subtitle,
-                          style: theme.textTheme.bodySmall,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                  if (org.location.isNotEmpty) ...[
+                    const SizedBox(height: 3),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.location_on_outlined,
+                          size: 13,
+                          color: AppColors.textSecondary,
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  StatusBadge(BadgeKind.available, label: verifiedLabel),
+                        const SizedBox(width: 3),
+                        Expanded(
+                          child: Text(
+                            org.location,
+                            style: theme.textTheme.bodySmall,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                  if (org.isVerified) ...[
+                    const SizedBox(height: 6),
+                    StatusBadge(BadgeKind.available, label: verifiedLabel),
+                  ],
                 ],
               ),
             ),
@@ -323,6 +359,10 @@ class _OrganizationCard extends StatelessWidget {
                 _ActionIcon(
                   icon: Icons.phone_outlined,
                   onTap: () async {
+                    if (!hasPhone) {
+                      MySnackBar.error(context, l10n.directory_no_phone);
+                      return;
+                    }
                     final result = await callNumber(org.phone);
                     if (!result.state && context.mounted) {
                       MySnackBar.error(context, result.message);
@@ -331,13 +371,30 @@ class _OrganizationCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 _ActionIcon(
-                  icon: Icons.chat_bubble_outline,
-                  onTap: () {
-                    // Mock directory entries do not carry a real account uid
-                    // yet (Day 6 replaces shelters with synced user accounts).
-                    comingSoon(context, 'Chat');
+                  icon: Icons.chat_outlined,
+                  color: AppColors.green,
+                  onTap: () async {
+                    if (!hasPhone) {
+                      MySnackBar.error(context, l10n.directory_no_phone);
+                      return;
+                    }
+                    final result = await openWhatsApp(org.phone);
+                    if (!result.state && context.mounted) {
+                      MySnackBar.error(context, result.message);
+                    }
                   },
                 ),
+                if (canChat) ...[
+                  const SizedBox(height: 8),
+                  _ActionIcon(
+                    icon: Icons.chat_bubble_outline,
+                    onTap: () => openChatWith(
+                      context,
+                      peerUid: org.ownerUid!.trim(),
+                      peerName: org.name,
+                    ),
+                  ),
+                ],
               ],
             ),
           ],
@@ -350,8 +407,13 @@ class _OrganizationCard extends StatelessWidget {
 class _ActionIcon extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
+  final Color color;
 
-  const _ActionIcon({required this.icon, required this.onTap});
+  const _ActionIcon({
+    required this.icon,
+    required this.onTap,
+    this.color = AppColors.brown,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -367,7 +429,7 @@ class _ActionIcon extends StatelessWidget {
         child: SizedBox(
           width: 34,
           height: 34,
-          child: Icon(icon, size: 17, color: AppColors.brown),
+          child: Icon(icon, size: 17, color: color),
         ),
       ),
     );

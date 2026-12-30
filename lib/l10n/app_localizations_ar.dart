@@ -1225,4 +1225,252 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get verify_email_sign_out_msg =>
       'هل أنت متأكد من رغبتك في تسجيل الخروج؟';
+
+  @override
+  String get delete_account_error_wrong_password =>
+      'كلمة المرور غير صحيحة. يرجى المحاولة مجدداً.';
+
+  @override
+  String get delete_account_error_offline =>
+      'لا يوجد اتصال بالإنترنت. يرجى المحاولة عند عودة الاتصال.';
+
+  @override
+  String get delete_account_error_recent_login =>
+      'يرجى تسجيل الدخول مجدداً لحذف حسابك.';
+
+  @override
+  String get delete_account_error_too_many =>
+      'محاولات كثيرة جداً. يرجى الانتظار ثم المحاولة مجدداً.';
+
+  @override
+  String get delete_account_error_generic =>
+      'تعذّر حذف حسابك. يرجى المحاولة مجدداً.';
+
+  @override
+  String get directory_load_error => 'تعذّر تحميل الدليل.';
+
+  @override
+  String get directory_no_phone => 'رقم الهاتف غير متاح.';
+
+  @override
+  String get offline_banner => 'أنت غير متصل بالإنترنت';
+
+  @override
+  String get age_unit_months => 'أشهر';
+
+  @override
+  String get age_unit_years => 'سنوات';
+
+  @override
+  String age_months_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شهر',
+      many: '$count شهراً',
+      few: '$count أشهر',
+      two: 'شهران',
+      one: 'شهر واحد',
+      zero: 'أقل من شهر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String age_years_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سنة',
+      many: '$count سنة',
+      few: '$count سنوات',
+      two: 'سنتان',
+      one: 'سنة واحدة',
+      zero: 'أقل من سنة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String age_months_decimal(String value) {
+    return '$value شهر';
+  }
+
+  @override
+  String age_years_decimal(String value) {
+    return '$value سنة';
+  }
+
+  @override
+  String get age_error_required => 'يرجى إدخال العمر.';
+
+  @override
+  String get age_error_invalid =>
+      'أدخل رقماً موجباً صحيحاً (بحد أقصى رقم عشري واحد).';
+
+  @override
+  String get age_error_out_of_range =>
+      'يجب أن يكون العمر بين 1 و99 شهراً أو حتى 30 سنة.';
+
+  @override
+  String get splash_tagline => 'شبكة واحدة،\nفرص ثانية لا تُحصى';
+
+  @override
+  String get splash_tap_to_continue => 'اضغط في أي مكان للمتابعة';
+
+  @override
+  String get urgent_title => 'حيوانات بحاجة إلى مساعدة';
+
+  @override
+  String urgent_waiting_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حيوان بانتظارك',
+      many: '$count حيواناً بانتظارك',
+      few: '$count حيوانات بانتظارك',
+      two: 'حيوانان بانتظارك',
+      one: 'حيوان واحد بانتظارك',
+      zero: 'لا توجد حيوانات بانتظار المساعدة حالياً',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get urgent_empty => 'لا توجد حيوانات في هذه الفئة.';
+
+  @override
+  String get urgent_chip_injured => 'مصاب';
+
+  @override
+  String card_waiting_days(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ينتظر منذ $count يوم',
+      many: 'ينتظر منذ $count يوماً',
+      few: 'ينتظر منذ $count أيام',
+      two: 'ينتظر منذ يومين',
+      one: 'ينتظر منذ يوم واحد',
+      zero: 'ينتظر منذ اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get card_help_now => 'ساعد الآن';
+
+  @override
+  String get status_available => 'متاح';
+
+  @override
+  String get status_pending => 'قيد الانتظار';
+
+  @override
+  String get status_urgent => 'عاجل';
+
+  @override
+  String get status_adopted => 'تم التبني';
+
+  @override
+  String get condition_injured => 'مصاب';
+
+  @override
+  String get condition_abandoned => 'مهجور';
+
+  @override
+  String get shelter_verified_shelter => 'ملجأ موثّق';
+
+  @override
+  String get shelter_verified_vet => 'طبيب بيطري موثّق';
+
+  @override
+  String get shelter_verified_store => 'متجر موثّق';
+
+  @override
+  String get shelter_message_shelter => 'مراسلة الملجأ';
+
+  @override
+  String get shelter_message_clinic => 'مراسلة العيادة';
+
+  @override
+  String get shelter_message_store => 'مراسلة المتجر';
+
+  @override
+  String get shelter_phone => 'الهاتف';
+
+  @override
+  String get shelter_not_shared => 'غير متاح';
+
+  @override
+  String get shelter_hours => 'ساعات العمل';
+
+  @override
+  String get shelter_not_set => 'غير محددة';
+
+  @override
+  String get shelter_about_us => 'من نحن';
+
+  @override
+  String get shelter_no_description => 'لا يوجد وصف بعد.';
+
+  @override
+  String get shelter_animals_in_care => 'حيوانات في رعايتنا';
+
+  @override
+  String shelter_listings_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count إعلان',
+      many: '$count إعلاناً',
+      few: '$count إعلانات',
+      two: 'إعلانان',
+      one: 'إعلان واحد',
+      zero: '0 إعلان',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shelter_no_animals => 'لا توجد حيوانات معروضة حالياً.';
+
+  @override
+  String get notifications_title => 'الإشعارات';
+
+  @override
+  String get notifications_mark_all_read => 'تحديد الكل كمقروء';
+
+  @override
+  String get notifications_load_error => 'تعذّر تحميل الإشعارات';
+
+  @override
+  String get notifications_empty => 'لا توجد إشعارات بعد';
+
+  @override
+  String get notifications_today => 'اليوم';
+
+  @override
+  String get notifications_earlier => 'سابقاً';
+
+  @override
+  String get notifications_footer_title => 'هذا كل شيء حالياً';
+
+  @override
+  String get notifications_footer_subtitle =>
+      'هذا الصغير يراقب الإشعارات نيابةً عنك.';
+
+  @override
+  String get chat_attachments => 'مرفقات';
+
+  @override
+  String get coming_soon_generic => 'قريباً';
+
+  @override
+  String coming_soon_feature(String feature) {
+    return '$feature - قريباً';
+  }
+
+  @override
+  String get animals_load_error => 'تعذّر تحميل الحيوانات.';
 }

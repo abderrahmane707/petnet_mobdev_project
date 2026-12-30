@@ -12,6 +12,7 @@ import 'package:petnet_mobdev_project/core/widgets/custom_text_field.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/widgets/removable_chip.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
+import 'package:petnet_mobdev_project/core/widgets/state_views.dart';
 import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'animal_details_screen.dart';
 import 'filters_screen.dart';
@@ -71,6 +72,11 @@ class _SearchScreenState extends State<SearchScreen> {
           'Senior' => l10n.filters_age_senior,
           _ => chip.label,
         };
+      case 'ageRange':
+        final parts = chip.label.split('-');
+        final min = parts.isNotEmpty ? (int.tryParse(parts[0]) ?? 0) : 0;
+        final max = parts.length > 1 ? (int.tryParse(parts[1]) ?? 15) : 15;
+        return l10n.filters_age_range_value(min, max);
       default:
         return chip.label;
     }
@@ -334,89 +340,39 @@ class _SearchScreenState extends State<SearchScreen> {
                 Expanded(
                   child: state.status == AnimalsStatus.loading &&
                           state.animals.isEmpty
-                      ? const Center(
-                          child: CircularProgressIndicator(
-                            color: AppColors.primary,
-                          ),
-                        )
+                      ? const LoadingStateView()
                       : state.status == AnimalsStatus.error &&
                               state.animals.isEmpty
-                          ? Center(
-                              child: Padding(
-                                padding: const EdgeInsets.all(24),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      state.message,
-                                      textAlign: TextAlign.center,
-                                      style: theme.textTheme.bodyMedium,
-                                    ),
-                                    const SizedBox(height: 12),
-                                    ElevatedButton(
-                                      onPressed: () =>
-                                          context.read<AnimalsCubit>().load(),
-                                      child: Text(l10n.search_retry),
-                                    ),
-                                  ],
-                                ),
-                              ),
+                          ? ErrorStateView(
+                              message: state.message.isEmpty
+                                  ? l10n.animals_load_error
+                                  : state.message,
+                              retryLabel: l10n.search_retry,
+                              onRetry: () =>
+                                  context.read<AnimalsCubit>().load(),
                             )
                           : state.isSearching && results.isEmpty
-                              ? const Center(
-                                  child: CircularProgressIndicator(
-                                    color: AppColors.primary,
-                                  ),
-                                )
+                              ? const LoadingStateView()
                               : results.isEmpty
-                                  ? Center(
-                                      child: Padding(
-                                        padding: const EdgeInsetsDirectional
-                                            .symmetric(horizontal: 32),
-                                        child: Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            const Icon(
-                                              Icons.pets,
-                                              size: 44,
-                                              color: AppColors.textHint,
-                                            ),
-                                            const SizedBox(height: 10),
-                                            Text(
-                                              l10n.search_empty_title,
-                                              style:
-                                                  theme.textTheme.titleMedium,
-                                              textAlign: TextAlign.center,
-                                            ),
-                                            const SizedBox(height: 4),
-                                            Text(
-                                              l10n.search_empty_subtitle,
-                                              style: theme.textTheme.bodySmall,
-                                              textAlign: TextAlign.center,
-                                            ),
-                                            if (filters.activeCount > 0 ||
-                                                state.searchQuery
-                                                    .isNotEmpty) ...[
-                                              const SizedBox(height: 10),
-                                              TextButton(
-                                                onPressed: () {
-                                                  _suppressSearchListener =
-                                                      true;
-                                                  _searchCtrl.clear();
-                                                  _suppressSearchListener =
-                                                      false;
-                                                  context
-                                                      .read<AnimalsCubit>()
-                                                      .resetSearch();
-                                                },
-                                                child: Text(
-                                                  l10n.search_clear_filters,
-                                                ),
-                                              ),
-                                            ],
-                                          ],
-                                        ),
-                                      ),
+                                  ? EmptyStateView(
+                                      icon: Icons.pets,
+                                      title: l10n.search_empty_title,
+                                      subtitle: l10n.search_empty_subtitle,
+                                      actionLabel: (filters.activeCount > 0 ||
+                                              state.searchQuery.isNotEmpty)
+                                          ? l10n.search_clear_filters
+                                          : null,
+                                      onAction: (filters.activeCount > 0 ||
+                                              state.searchQuery.isNotEmpty)
+                                          ? () {
+                                              _suppressSearchListener = true;
+                                              _searchCtrl.clear();
+                                              _suppressSearchListener = false;
+                                              context
+                                                  .read<AnimalsCubit>()
+                                                  .resetSearch();
+                                            }
+                                          : null,
                                     )
                                   : ListView.separated(
                                       padding:

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 
 import 'package:petnet_mobdev_project/features/animals/data/models/search_filters.dart';
 import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
@@ -89,6 +90,10 @@ class _FiltersScreenState extends State<FiltersScreen> {
         'size' => _sizeLabel(l10n, chip.label),
         'sex' => _sexLabel(l10n, chip.label),
         'ageGroup' => _ageLabel(l10n, chip.label),
+        'ageRange' => l10n.filters_age_range_value(
+            _filters.ageMin.round(),
+            _filters.ageMax.round(),
+          ),
         _ => chip.label,
       };
 
@@ -292,7 +297,7 @@ class _FiltersScreenState extends State<FiltersScreen> {
 
                         const Divider(height: 32),
 
-                        // Age (visual only)
+                        // Age (locale-independent)
                         _SectionTitle(
                           icon: Icons.schedule,
                           title: l10n.filters_age_title,
@@ -360,7 +365,12 @@ class _FiltersScreenState extends State<FiltersScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text('0', style: theme.textTheme.labelSmall),
+                            Text(
+                              NumberFormat.decimalPattern(
+                                Localizations.localeOf(context).toLanguageTag(),
+                              ).format(0),
+                              style: theme.textTheme.labelSmall,
+                            ),
                             Text(
                               l10n.filters_age_max_label,
                               style: theme.textTheme.labelSmall,

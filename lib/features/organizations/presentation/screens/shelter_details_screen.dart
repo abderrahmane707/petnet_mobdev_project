@@ -5,9 +5,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:petnet_mobdev_project/core/constants/cloud_paths.dart';
 import 'package:petnet_mobdev_project/core/router/chat_launcher.dart';
 import 'package:petnet_mobdev_project/core/services/external_launcher.dart';
-import 'package:petnet_mobdev_project/core/widgets/coming_soon.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
+import 'package:petnet_mobdev_project/features/animals/logic/animals_state.dart';
 import 'package:petnet_mobdev_project/features/organizations/data/organization_data.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
@@ -16,8 +16,10 @@ import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_button.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
+import 'package:petnet_mobdev_project/core/widgets/state_views.dart';
 import 'package:petnet_mobdev_project/core/widgets/status_badge.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/screens/animal_details_screen.dart';
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 
 /// Page 11 - Shelter profile (public view from Animal details & Community directory)
 class ShelterDetailsScreen extends StatelessWidget {
@@ -32,24 +34,30 @@ class ShelterDetailsScreen extends StatelessWidget {
     this.ownerId,
   });
 
-  String get _verifiedLabel => switch (organization.kind) {
-        OrganizationKind.shelter => 'Verified shelter',
-        OrganizationKind.vet => 'Verified vet',
-        OrganizationKind.petStore => 'Verified store',
+  String _verifiedLabel(AppLocalizations l10n) => switch (organization.kind) {
+        OrganizationKind.shelter => l10n.shelter_verified_shelter,
+        OrganizationKind.vet => l10n.shelter_verified_vet,
+        OrganizationKind.petStore => l10n.shelter_verified_store,
       };
 
-  String get _messageLabel => switch (organization.kind) {
-        OrganizationKind.shelter => 'Message shelter',
-        OrganizationKind.vet => 'Message clinic',
-        OrganizationKind.petStore => 'Message store',
+  String _messageLabel(AppLocalizations l10n) => switch (organization.kind) {
+        OrganizationKind.shelter => l10n.shelter_message_shelter,
+        OrganizationKind.vet => l10n.shelter_message_clinic,
+        OrganizationKind.petStore => l10n.shelter_message_store,
       };
 
   @override
   Widget build(BuildContext context) {
-    return _OwnerDoc(ownerId: ownerId, builder: _page);
+    final effectiveOwnerId = ownerId?.trim().isNotEmpty == true
+        ? ownerId!.trim()
+        : organization.ownerUid?.trim();
+    return _OwnerDoc(ownerId: effectiveOwnerId, builder: _page);
   }
 
   Widget _page(BuildContext context, Map<String, dynamic>? data) {
+    final effectiveOwnerId = ownerId?.trim().isNotEmpty == true
+        ? ownerId!.trim()
+        : (organization.ownerUid?.trim() ?? '');
     // Use the account only if it is the one named on the page (demo animals
     // belong to the account that seeded them, not to the shelter shown).
     final orgName = (data?[CloudPaths.orgName] as String?) ?? '';
@@ -71,18 +79,22 @@ class ShelterDetailsScreen extends StatelessWidget {
         ? organization.isVerified
         : user[CloudPaths.verified] == true;
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final topInset = MediaQuery.paddingOf(context).top;
-    final allAnimals = context.watch<AnimalsCubit>().state.listed;
+    final animalsState = context.watch<AnimalsCubit>().state;
+    final allAnimals = animalsState.listed;
     final careAnimals = allAnimals
         .where(
-          (a) => user != null
-              ? a.ownerId == ownerId
+          (a) => effectiveOwnerId.isNotEmpty
+              ? a.ownerId == effectiveOwnerId
               : a.shelterName.toLowerCase() == organization.name.toLowerCase(),
         )
         .toList();
     final listingCount = user == null && organization.animalsCount > 0
         ? organization.animalsCount
         : careAnimals.length;
+    final canChat = organization.kind == OrganizationKind.shelter &&
+        effectiveOwnerId.isNotEmpty;
 
     return Scaffold(
       bottomNavigationBar: PetNetBottomNavBar(
@@ -104,18 +116,23 @@ class ShelterDetailsScreen extends StatelessWidget {
                   height: topInset + 108,
                   width: double.infinity,
                   color: AppColors.brown,
-                  padding: EdgeInsets.fromLTRB(20, topInset + 12, 20, 16),
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    20,
+                    topInset + 12,
+                    20,
+                    16,
+                  ),
                   child: Stack(
                     children: [
                       Align(
-                        alignment: Alignment.topLeft,
+                        alignment: AlignmentDirectional.topStart,
                         child: RoundIconButton(
                           icon: Icons.chevron_left,
                           onTap: () => Navigator.maybePop(context),
                         ),
                       ),
-                      Positioned(
-                        right: -4,
+                      PositionedDirectional(
+                        end: -4,
                         top: -6,
                         child: Icon(
                           Icons.pets,
@@ -126,8 +143,8 @@ class ShelterDetailsScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                Positioned(
-                  left: 20,
+                PositionedDirectional(
+                  start: 20,
                   bottom: -38,
                   child: Container(
                     width: 76,
@@ -188,7 +205,7 @@ class ShelterDetailsScreen extends StatelessWidget {
                         const SizedBox(width: 8),
                         StatusBadge(
                           BadgeKind.available,
-                          label: _verifiedLabel,
+                          label: _verifiedLabel(l10n),
                         ),
                       ],
                     ],
@@ -219,12 +236,12 @@ class ShelterDetailsScreen extends StatelessWidget {
                     children: [
                       Expanded(
                         child: _InfoCard(
-                          label: 'Phone',
-                          value: phone.isEmpty ? 'Not shared' : phone,
+                          label: l10n.shelter_phone,
+                          value:
+                              phone.isEmpty ? l10n.shelter_not_shared : phone,
                           onTap: () async {
                             if (phone.isEmpty) return;
-                            final result =
-                                await callNumber(phone);
+                            final result = await callNumber(phone);
                             if (!result.state && context.mounted) {
                               MySnackBar.error(context, result.message);
                             }
@@ -234,8 +251,10 @@ class ShelterDetailsScreen extends StatelessWidget {
                       const SizedBox(width: 12),
                       Expanded(
                         child: _InfoCard(
-                          label: 'Hours',
-                          value: user == null ? organization.hours : 'Not set',
+                          label: l10n.shelter_hours,
+                          value: user == null
+                              ? organization.hours
+                              : l10n.shelter_not_set,
                         ),
                       ),
                     ],
@@ -245,32 +264,26 @@ class ShelterDetailsScreen extends StatelessWidget {
                   // Message shelter CTA + WhatsApp icon button
                   Row(
                     children: [
-                      Expanded(
-                        child: CustomButton(
-                          label: _messageLabel,
-                          icon: Icons.chat_bubble_outline,
-                          onPressed: () {
-                            final uid = ownerId?.trim() ?? '';
-                            if (user != null && uid.isNotEmpty) {
+                      if (canChat) ...[
+                        Expanded(
+                          child: CustomButton(
+                            label: _messageLabel(l10n),
+                            icon: Icons.chat_bubble_outline,
+                            onPressed: () {
                               final linkedAnimal = careAnimals.isNotEmpty
                                   ? careAnimals.first
                                   : null;
                               openChatWith(
                                 context,
-                                peerUid: uid,
+                                peerUid: effectiveOwnerId,
                                 peerName: organization.name,
                                 animal: linkedAnimal,
                               );
-                            } else {
-                              // Directory organizations without a matched user
-                              // account uid cannot open a Firestore chat yet
-                              // (Day 6 builds the directory from accounts).
-                              comingSoon(context, _messageLabel);
-                            }
-                          },
+                            },
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 10),
+                        const SizedBox(width: 10),
+                      ],
                       Material(
                         color: AppColors.surface,
                         shape: RoundedRectangleBorder(
@@ -302,10 +315,10 @@ class ShelterDetailsScreen extends StatelessWidget {
                   const SizedBox(height: 22),
 
                   // About us
-                  Text('About us', style: theme.textTheme.titleLarge),
+                  Text(l10n.shelter_about_us, style: theme.textTheme.titleLarge),
                   const SizedBox(height: 6),
                   Text(
-                    about.isEmpty ? 'No description yet.' : about,
+                    about.isEmpty ? l10n.shelter_no_description : about,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: AppColors.textSecondary,
                     ),
@@ -318,12 +331,12 @@ class ShelterDetailsScreen extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            'Animals in our care',
+                            l10n.shelter_animals_in_care,
                             style: theme.textTheme.titleLarge,
                           ),
                         ),
                         Text(
-                          '$listingCount ${listingCount == 1 ? 'listing' : 'listings'}',
+                          l10n.shelter_listings_count(listingCount),
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: AppColors.primary,
                           ),
@@ -331,10 +344,22 @@ class ShelterDetailsScreen extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 12),
-                    if (careAnimals.isEmpty)
-                      Text(
-                        'No animals listed right now.',
-                        style: theme.textTheme.bodySmall,
+                    if (animalsState.status == AnimalsStatus.loading &&
+                        animalsState.animals.isEmpty)
+                      const LoadingStateView()
+                    else if (animalsState.status == AnimalsStatus.error &&
+                        animalsState.animals.isEmpty)
+                      ErrorStateView(
+                        message: animalsState.message.isEmpty
+                            ? l10n.animals_load_error
+                            : animalsState.message,
+                        retryLabel: l10n.home_retry_button,
+                        onRetry: () => context.read<AnimalsCubit>().load(),
+                      )
+                    else if (careAnimals.isEmpty)
+                      EmptyStateView(
+                        icon: Icons.pets,
+                        title: l10n.shelter_no_animals,
                       )
                     else
                       GridView.builder(

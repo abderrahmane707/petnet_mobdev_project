@@ -113,6 +113,7 @@ class AppNotification {
   final String time;
   final bool unread;
   final String? animalId;
+  final String? conversationId;
   final bool isToday;
 
   const AppNotification({
@@ -123,6 +124,7 @@ class AppNotification {
     required this.time,
     required this.unread,
     this.animalId,
+    this.conversationId,
     this.isToday = true,
   });
 
@@ -135,6 +137,7 @@ class AppNotification {
       time: (map['time'] as String?) ?? '',
       unread: ((map['unread'] as num?)?.toInt() ?? 0) == 1,
       animalId: map['animal_id'] as String?,
+      conversationId: map['conversation_id'] as String?,
       isToday: ((map['is_today'] as num?)?.toInt() ?? 1) == 1,
     );
   }

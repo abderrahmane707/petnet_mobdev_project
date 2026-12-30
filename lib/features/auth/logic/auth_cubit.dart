@@ -230,7 +230,9 @@ class AuthCubit extends Cubit<AuthState> {
     }
 
     try {
-      await SyncController.instance.stop();
+      // Stop listeners without wiping local personal tables yet so a failed
+      // cloud deletion leaves the current session intact.
+      await SyncController.instance.stop(clear: false);
     } catch (e) {
       debugPrint('[sync] AuthCubit: stop failed during deleteAccount: $e');
     }
@@ -240,7 +242,16 @@ class AuthCubit extends Cubit<AuthState> {
       if (uid != null && uid.isNotEmpty) {
         await _startSync(uid);
       }
-      return dataResult;
+      final lower = dataResult.message.toLowerCase();
+      final isOffline = lower.contains('unavailable') ||
+          lower.contains('network') ||
+          lower.contains('timeout') ||
+          lower.contains('socketexception');
+      return ReturnResult.fail(
+        isOffline
+            ? 'No internet connection. Please try again when online.'
+            : dataResult.message,
+      );
     }
 
     final deleteResult = await _repository.deleteAuthUser();

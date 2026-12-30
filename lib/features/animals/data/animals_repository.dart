@@ -100,8 +100,12 @@ class AnimalsRepository {
       whereArgs: args.isEmpty ? null : args,
       orderBy: _stableOrderBy,
     );
+    final animals = rows.map(Animal.fromMap);
+    final filtered = (filters != null && filters.hasAgeFilter)
+        ? animals.where(filters.matchesAge)
+        : animals;
     return _withComputedDistancesAndSort(
-      rows.map(Animal.fromMap),
+      filtered,
       resolvedWilaya,
       sort,
     );

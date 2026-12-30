@@ -8,6 +8,7 @@ import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
+import 'package:petnet_mobdev_project/core/widgets/state_views.dart';
 import 'package:petnet_mobdev_project/features/animals/data/dummy_animals.dart';
 import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
 import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
@@ -46,7 +47,11 @@ class NotificationsScreen extends StatelessWidget {
 
       case NotificationKind.message:
         final l10n = AppLocalizations.of(context)!;
-        final conversationId = (notification.animalId as String?)?.trim() ?? '';
+        final rawConversationId =
+            (notification.conversationId as String?)?.trim() ?? '';
+        final conversationId = rawConversationId.isNotEmpty
+            ? rawConversationId
+            : ((notification.animalId as String?)?.trim() ?? '');
         final myUid = FirebaseAuth.instance.currentUser?.uid ?? '';
         final peerUid = ConversationsRepository.peerUidOf(
           conversationId,
@@ -95,6 +100,7 @@ class NotificationsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final state = context.watch<NotificationsCubit>().state;
 
     final todayItems = state.items.where((n) => n.isToday).toList();
@@ -116,7 +122,7 @@ class NotificationsScreen extends StatelessWidget {
           children: [
             // Header
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 20, 0),
               child: Row(
                 children: [
                   RoundIconButton(
@@ -125,7 +131,7 @@ class NotificationsScreen extends StatelessWidget {
                   ),
                   Expanded(
                     child: Text(
-                      'Notifications',
+                      l10n.notifications_title,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.titleLarge,
                     ),
@@ -137,7 +143,7 @@ class NotificationsScreen extends StatelessWidget {
                       minimumSize: const Size(44, 36),
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    child: const Text('Mark all read'),
+                    child: Text(l10n.notifications_mark_all_read),
                   ),
                 ],
               ),
@@ -147,108 +153,113 @@ class NotificationsScreen extends StatelessWidget {
 
             // Notifications list
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                children: [
-                  // Loading state
-                  if (state.status == NotificationsStatus.loading &&
-                      state.items.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Center(
-                        child: CircularProgressIndicator(),
-                      ),
-                    )
-
-                  // Error state
-                  else if (state.status == NotificationsStatus.error)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: Text(
-                        state.message.isEmpty
-                            ? 'Could not load notifications'
-                            : state.message,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(color: Colors.red),
-                      ),
-                    )
-
-                  // Empty state
-                  else if (state.items.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: Text(
-                        'No notifications yet',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    ),
-
-                  // Today
-                  if (todayItems.isNotEmpty) ...[
-                    Text(
-                      'Today',
-                      style: theme.textTheme.titleSmall,
-                    ),
-                    const SizedBox(height: 10),
-                    for (final item in todayItems) ...[
-                      _NotificationRow(
-                        item: item,
-                        isUnread: item.unread,
-                        onTap: () => _openNotification(context, item),
-                      ),
-                      const SizedBox(height: 10),
-                    ],
-                  ],
-
-                  // Earlier
-                  if (earlierItems.isNotEmpty) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      'Earlier',
-                      style: theme.textTheme.titleSmall,
-                    ),
-                    const SizedBox(height: 10),
-                    for (final item in earlierItems) ...[
-                      _NotificationRow(
-                        item: item,
-                        isUnread: item.unread,
-                        onTap: () => _openNotification(context, item),
-                      ),
-                      const SizedBox(height: 10),
-                    ],
-                  ],
-
-                  const SizedBox(height: 18),
-
-                  // Empty-state sleeping cat footer
-                  Center(
-                    child: Column(
-                      children: [
-                        Image.asset(
-                          'assets/images/cat_sleeping.png',
-                          height: 80,
-                          errorBuilder: (_, _, _) => const Icon(
-                            Icons.pets,
-                            size: 48,
-                            color: AppColors.textHint,
+              child: state.status == NotificationsStatus.loading &&
+                      state.items.isEmpty
+                  ? const LoadingStateView()
+                  : state.status == NotificationsStatus.error &&
+                          state.items.isEmpty
+                      ? ErrorStateView(
+                          message: state.message.isEmpty
+                              ? l10n.notifications_load_error
+                              : state.message,
+                          retryLabel: l10n.home_retry_button,
+                          onRetry: () =>
+                              context.read<NotificationsCubit>().load(),
+                        )
+                      : ListView(
+                          padding: const EdgeInsetsDirectional.fromSTEB(
+                            20,
+                            0,
+                            20,
+                            24,
                           ),
+                          children: [
+                            // Error banner when cached items are still visible
+                            if (state.status == NotificationsStatus.error)
+                              Padding(
+                                padding:
+                                    const EdgeInsetsDirectional.only(bottom: 12),
+                                child: Text(
+                                  state.message.isEmpty
+                                      ? l10n.notifications_load_error
+                                      : state.message,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(color: Colors.red),
+                                ),
+                              )
+
+                            // Empty state
+                            else if (state.items.isEmpty)
+                              EmptyStateView(
+                                icon: Icons.notifications_none,
+                                title: l10n.notifications_empty,
+                              ),
+
+                            // Today
+                            if (todayItems.isNotEmpty) ...[
+                              Text(
+                                l10n.notifications_today,
+                                style: theme.textTheme.titleSmall,
+                              ),
+                              const SizedBox(height: 10),
+                              for (final item in todayItems) ...[
+                                _NotificationRow(
+                                  item: item,
+                                  isUnread: item.unread,
+                                  onTap: () => _openNotification(context, item),
+                                ),
+                                const SizedBox(height: 10),
+                              ],
+                            ],
+
+                            // Earlier
+                            if (earlierItems.isNotEmpty) ...[
+                              const SizedBox(height: 6),
+                              Text(
+                                l10n.notifications_earlier,
+                                style: theme.textTheme.titleSmall,
+                              ),
+                              const SizedBox(height: 10),
+                              for (final item in earlierItems) ...[
+                                _NotificationRow(
+                                  item: item,
+                                  isUnread: item.unread,
+                                  onTap: () => _openNotification(context, item),
+                                ),
+                                const SizedBox(height: 10),
+                              ],
+                            ],
+
+                            const SizedBox(height: 18),
+
+                            // Empty-state sleeping cat footer
+                            Center(
+                              child: Column(
+                                children: [
+                                  Image.asset(
+                                    'assets/images/cat_sleeping.png',
+                                    height: 80,
+                                    errorBuilder: (_, _, _) => const Icon(
+                                      Icons.pets,
+                                      size: 48,
+                                      color: AppColors.textHint,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    l10n.notifications_footer_title,
+                                    style: theme.textTheme.titleSmall,
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    l10n.notifications_footer_subtitle,
+                                    style: theme.textTheme.bodySmall,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 8),
-                        Text(
-                          "That's all for now",
-                          style: theme.textTheme.titleSmall,
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'This little one is keeping watch.',
-                          style: theme.textTheme.bodySmall,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
             ),
           ],
         ),
@@ -372,9 +383,9 @@ class _NotificationRow extends StatelessWidget {
               Container(
                 width: 8,
                 height: 8,
-                margin: const EdgeInsets.only(
+                margin: const EdgeInsetsDirectional.only(
                   top: 6,
-                  left: 8,
+                  start: 8,
                 ),
                 decoration: const BoxDecoration(
                   color: AppColors.primary,

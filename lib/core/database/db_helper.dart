@@ -7,7 +7,7 @@ class DbHelper {
   static final DbHelper instance = DbHelper._();
 
   static const String _dbName = 'petnet.db';
-  static const int _dbVersion = 2;
+  static const int _dbVersion = 3;
 
   static const List<String> tables = [
     'users',
@@ -139,6 +139,7 @@ class DbHelper {
         time TEXT,
         unread INTEGER DEFAULT 0,
         animal_id TEXT,
+        conversation_id TEXT,
         is_today INTEGER DEFAULT 1
       )
     ''');
@@ -231,6 +232,10 @@ class DbHelper {
           value TEXT
         )
       ''');
+    }
+
+    if (oldVersion < 3) {
+      await _addColumnIfMissing(db, 'notifications', 'conversation_id', 'TEXT');
     }
   }
 

@@ -1231,4 +1231,235 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get verify_email_sign_out_msg => 'Are you sure you want to sign out?';
+
+  @override
+  String get delete_account_error_wrong_password =>
+      'Wrong password. Please try again.';
+
+  @override
+  String get delete_account_error_offline =>
+      'No internet connection. Please try again when online.';
+
+  @override
+  String get delete_account_error_recent_login =>
+      'Please sign in again to delete your account.';
+
+  @override
+  String get delete_account_error_too_many =>
+      'Too many attempts. Please wait and try again.';
+
+  @override
+  String get delete_account_error_generic =>
+      'Could not delete your account. Please try again.';
+
+  @override
+  String get directory_load_error => 'Could not load the directory.';
+
+  @override
+  String get directory_no_phone => 'Phone number not available.';
+
+  @override
+  String get offline_banner => 'You are offline';
+
+  @override
+  String get age_unit_months => 'Months';
+
+  @override
+  String get age_unit_years => 'Years';
+
+  @override
+  String age_months_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String age_years_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years',
+      one: '1 year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String age_months_decimal(String value) {
+    return '$value months';
+  }
+
+  @override
+  String age_years_decimal(String value) {
+    return '$value years';
+  }
+
+  @override
+  String get age_error_required => 'Please enter the age.';
+
+  @override
+  String get age_error_invalid =>
+      'Enter a valid positive number (max 1 decimal).';
+
+  @override
+  String get age_error_out_of_range =>
+      'Age must be between 1–99 months or up to 30 years.';
+
+  @override
+  String get splash_tagline => 'One Network,\nCountless Second Chances';
+
+  @override
+  String get splash_tap_to_continue => 'Tap anywhere to continue';
+
+  @override
+  String get urgent_title => 'Animals in need of help';
+
+  @override
+  String urgent_waiting_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count animals are waiting for you',
+      one: '1 animal is waiting for you',
+      zero: 'No animals are waiting right now',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get urgent_empty => 'No animals in this category.';
+
+  @override
+  String get urgent_chip_injured => 'Injured';
+
+  @override
+  String card_waiting_days(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Waiting $count days',
+      one: 'Waiting 1 day',
+      zero: 'Waiting since today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get card_help_now => 'Help now';
+
+  @override
+  String get status_available => 'Available';
+
+  @override
+  String get status_pending => 'Pending';
+
+  @override
+  String get status_urgent => 'Urgent';
+
+  @override
+  String get status_adopted => 'Adopted';
+
+  @override
+  String get condition_injured => 'Injured';
+
+  @override
+  String get condition_abandoned => 'Abandoned';
+
+  @override
+  String get shelter_verified_shelter => 'Verified shelter';
+
+  @override
+  String get shelter_verified_vet => 'Verified vet';
+
+  @override
+  String get shelter_verified_store => 'Verified store';
+
+  @override
+  String get shelter_message_shelter => 'Message shelter';
+
+  @override
+  String get shelter_message_clinic => 'Message clinic';
+
+  @override
+  String get shelter_message_store => 'Message store';
+
+  @override
+  String get shelter_phone => 'Phone';
+
+  @override
+  String get shelter_not_shared => 'Not shared';
+
+  @override
+  String get shelter_hours => 'Hours';
+
+  @override
+  String get shelter_not_set => 'Not set';
+
+  @override
+  String get shelter_about_us => 'About us';
+
+  @override
+  String get shelter_no_description => 'No description yet.';
+
+  @override
+  String get shelter_animals_in_care => 'Animals in our care';
+
+  @override
+  String shelter_listings_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count listings',
+      one: '1 listing',
+      zero: '0 listings',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shelter_no_animals => 'No animals listed right now.';
+
+  @override
+  String get notifications_title => 'Notifications';
+
+  @override
+  String get notifications_mark_all_read => 'Mark all read';
+
+  @override
+  String get notifications_load_error => 'Could not load notifications';
+
+  @override
+  String get notifications_empty => 'No notifications yet';
+
+  @override
+  String get notifications_today => 'Today';
+
+  @override
+  String get notifications_earlier => 'Earlier';
+
+  @override
+  String get notifications_footer_title => 'That\'s all for now';
+
+  @override
+  String get notifications_footer_subtitle =>
+      'This little one is keeping watch.';
+
+  @override
+  String get chat_attachments => 'Attachments';
+
+  @override
+  String get coming_soon_generic => 'Coming soon';
+
+  @override
+  String coming_soon_feature(String feature) {
+    return '$feature - coming soon';
+  }
+
+  @override
+  String get animals_load_error => 'Could not load animals.';
 }

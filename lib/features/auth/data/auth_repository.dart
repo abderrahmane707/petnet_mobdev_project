@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
@@ -494,20 +497,20 @@ class AuthRepository {
         email: email,
         password: password,
       );
-      await user.reauthenticateWithCredential(credential);
+      await user
+          .reauthenticateWithCredential(credential)
+          .timeout(const Duration(seconds: 15));
       return const ReturnResult.ok('');
     } on FirebaseAuthException catch (e) {
-      switch (e.code) {
-        case 'wrong-password':
-        case 'invalid-credential':
-          return const ReturnResult.fail('Wrong password');
-        case 'network-request-failed':
-          return const ReturnResult.fail('No internet connection');
-        case 'too-many-requests':
-          return const ReturnResult.fail('Too many attempts, try again later');
-        default:
-          return const ReturnResult.fail('Something went wrong, try again');
-      }
+      return ReturnResult.fail(_mapDeleteOrReauthError(e));
+    } on SocketException {
+      return const ReturnResult.fail(
+        'No internet connection. Please try again when online.',
+      );
+    } on TimeoutException {
+      return const ReturnResult.fail(
+        'No internet connection. Please try again when online.',
+      );
     } catch (_) {
       return const ReturnResult.fail('Something went wrong, try again');
     }
@@ -522,22 +525,41 @@ class AuthRepository {
     }
 
     try {
-      await user.delete();
+      await user.delete().timeout(const Duration(seconds: 15));
       await clearLocalCurrentUser();
       return const ReturnResult.ok('Account deleted');
     } on FirebaseAuthException catch (e) {
-      switch (e.code) {
-        case 'requires-recent-login':
-          return const ReturnResult.fail(
-            'Please sign in again to delete your account',
-          );
-        case 'network-request-failed':
-          return const ReturnResult.fail('No internet connection');
-        default:
-          return const ReturnResult.fail('Could not delete your account');
-      }
+      return ReturnResult.fail(_mapDeleteOrReauthError(e));
+    } on SocketException {
+      return const ReturnResult.fail(
+        'No internet connection. Please try again when online.',
+      );
+    } on TimeoutException {
+      return const ReturnResult.fail(
+        'No internet connection. Please try again when online.',
+      );
     } catch (_) {
       return const ReturnResult.fail('Could not delete your account');
+    }
+  }
+
+  String _mapDeleteOrReauthError(FirebaseAuthException e) {
+    switch (e.code) {
+      case 'wrong-password':
+      case 'invalid-credential':
+        return 'Wrong password';
+      case 'network-request-failed':
+        return 'No internet connection. Please try again when online.';
+      case 'requires-recent-login':
+        return 'Please sign in again to delete your account';
+      case 'too-many-requests':
+        return 'Too many attempts, try again later';
+      case 'user-mismatch':
+      case 'user-not-found':
+      case 'user-disabled':
+        return 'Please sign in again to delete your account';
+      default:
+        return 'Could not delete your account';
     }
   }
 

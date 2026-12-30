@@ -14,6 +14,7 @@ class Organization {
   final int animalsCount;
   final OrganizationKind kind;
   final bool isVerified;
+  final String? ownerUid;
 
   const Organization({
     required this.id,
@@ -27,7 +28,37 @@ class Organization {
     this.animalsCount = 0,
     this.kind = OrganizationKind.shelter,
     this.isVerified = true,
+    this.ownerUid,
   });
+
+  bool get hasAccount => ownerUid != null && ownerUid!.trim().isNotEmpty;
+
+  factory Organization.fromMap(Map<String, Object?> map) {
+    final name = ((map['name'] as String?) ?? '').trim();
+    final wilaya = ((map['wilaya'] as String?) ?? '').trim();
+    final phone = ((map['phone'] as String?) ?? '').trim();
+    final rawOwnerUid = ((map['owner_uid'] as String?) ?? '').trim();
+    final rawType = ((map['type'] as String?) ?? '').trim().toLowerCase();
+    final kind = switch (rawType) {
+      'vet' => OrganizationKind.vet,
+      'pet_store' || 'pet store' => OrganizationKind.petStore,
+      _ => OrganizationKind.shelter,
+    };
+
+    return Organization(
+      id: (map['id'] as String?) ?? '',
+      name: name,
+      initials: _initialsFor(name),
+      location: wilaya,
+      subtitle: wilaya,
+      phone: phone,
+      hours: '',
+      description: '',
+      kind: kind,
+      isVerified: ((map['verified'] as num?)?.toInt() ?? 0) == 1,
+      ownerUid: rawOwnerUid.isEmpty ? null : rawOwnerUid,
+    );
+  }
 }
 
 String _initialsFor(String name) {

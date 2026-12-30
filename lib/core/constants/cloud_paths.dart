@@ -57,6 +57,7 @@ class CloudPaths {
 
   // ---- Animal Photos (animal_photos/{animalId}_{n}) ----
   static const String animalId = 'animalId';
+  static const String conversationId = 'conversationId';
   static const String index = 'index';
   static const String data = 'data'; // Blob (<= 150 KB)
 
