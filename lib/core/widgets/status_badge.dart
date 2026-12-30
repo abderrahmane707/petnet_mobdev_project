@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 
 enum BadgeKind { available, pending, urgent, adopted, condition }
 
@@ -10,15 +11,17 @@ class StatusBadge extends StatelessWidget {
 
   const StatusBadge(this.kind, {super.key, this.label});
 
-  String get _text =>
-      label ??
-      switch (kind) {
-        BadgeKind.available => 'Available',
-        BadgeKind.pending => 'Pending',
-        BadgeKind.urgent => 'Urgent',
-        BadgeKind.adopted => 'Adopted',
-        BadgeKind.condition => '',
-      };
+  String _text(BuildContext context) {
+    if (label != null) return label!;
+    final l10n = AppLocalizations.of(context);
+    return switch (kind) {
+      BadgeKind.available => l10n?.status_available ?? 'Available',
+      BadgeKind.pending => l10n?.status_pending ?? 'Pending',
+      BadgeKind.urgent => l10n?.status_urgent ?? 'Urgent',
+      BadgeKind.adopted => l10n?.status_adopted ?? 'Adopted',
+      BadgeKind.condition => '',
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +50,7 @@ class StatusBadge extends StatelessWidget {
     };
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -61,7 +64,7 @@ class StatusBadge extends StatelessWidget {
             const SizedBox(width: 4),
           ],
           Text(
-            _text,
+            _text(context),
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
                   color: fg,
                   fontSize: 11,

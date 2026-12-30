@@ -14,6 +14,7 @@ import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'package:petnet_mobdev_project/core/widgets/petnet_logo.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
+import 'package:petnet_mobdev_project/core/widgets/state_views.dart';
 import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'animal_details_screen.dart';
 import 'animals_in_need_screen.dart';
@@ -62,31 +63,15 @@ class _HomeScreenState extends State<HomeScreen> {
       body: SafeArea(
         child: BlocBuilder<AnimalsCubit, AnimalsState>(
           builder: (context, state) {
-            if (state.status == AnimalsStatus.loading) {
-              return const Center(
-                child: CircularProgressIndicator(color: AppColors.primary),
-              );
+            if (state.status == AnimalsStatus.loading &&
+                state.animals.isEmpty) {
+              return const LoadingStateView();
             }
-            if (state.status == AnimalsStatus.error) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        l10n.home_error_load,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyMedium,
-                      ),
-                      const SizedBox(height: 12),
-                      ElevatedButton(
-                        onPressed: () => context.read<AnimalsCubit>().load(),
-                        child: Text(l10n.home_retry_button),
-                      ),
-                    ],
-                  ),
-                ),
+            if (state.status == AnimalsStatus.error && state.animals.isEmpty) {
+              return ErrorStateView(
+                message: l10n.home_error_load,
+                retryLabel: l10n.home_retry_button,
+                onRetry: () => context.read<AnimalsCubit>().load(),
               );
             }
 

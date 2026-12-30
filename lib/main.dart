@@ -6,6 +6,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:petnet_mobdev_project/core/services/sync/sync_controller.dart';
+import 'package:petnet_mobdev_project/core/widgets/offline_banner.dart';
 import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'package:petnet_mobdev_project/features/settings/logic/settings_state.dart';
 import 'package:get_it/get_it.dart';
@@ -18,6 +19,7 @@ import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart'
 import 'package:petnet_mobdev_project/features/auth/logic/auth_cubit.dart';
 import 'package:petnet_mobdev_project/features/auth/presentation/screens/splash_screen.dart';
 import 'package:petnet_mobdev_project/features/messages/logic/notifications_cubit.dart';
+import 'package:petnet_mobdev_project/features/organizations/logic/directory_cubit.dart';
 import 'package:petnet_mobdev_project/firebase_options.dart';
 import 'package:petnet_mobdev_project/features/profile/data/models/user_model.dart';
 import 'package:petnet_mobdev_project/features/profile/data/repositories/profile_repository.dart';
@@ -27,8 +29,6 @@ import 'package:petnet_mobdev_project/features/profile/logic/profile_state.dart'
 import 'package:petnet_mobdev_project/features/saved/logic/saved_cubit.dart';
 import 'package:petnet_mobdev_project/features/requests/logic/requests_cubit.dart';
 import 'package:petnet_mobdev_project/features/settings/logic/settings_cubit.dart';
-import 'package:petnet_mobdev_project/features/settings/logic/settings_state.dart';
-import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -74,6 +74,7 @@ class PetNetApp extends StatelessWidget {
       BlocProvider<SavedCubit>(create: (_) => SavedCubit()..load()),
       BlocProvider<AuthCubit>(create: (_) => AuthCubit()..restoreSession()),
       BlocProvider<MessagesCubit>(create: (_) => MessagesCubit()..loadThreads()),
+      BlocProvider<DirectoryCubit>(create: (_) => DirectoryCubit()..load()),
 
       // Member B Cubits:
       BlocProvider<ProfileCubit>(create: (_) => ProfileCubit()),
@@ -100,8 +101,10 @@ class PetNetApp extends StatelessWidget {
               listener: (context, _) {
                 context.read<AnimalsCubit>().reloadQuietly();
               },
-              child: _SessionReloader(
-                child: child ?? const SizedBox.shrink(),
+              child: OfflineBannerHost(
+                child: _SessionReloader(
+                  child: child ?? const SizedBox.shrink(),
+                ),
               ),
             ),
             home: const SplashScreen(),

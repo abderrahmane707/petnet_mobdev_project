@@ -7,6 +7,7 @@ import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_text_field.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
+import 'package:petnet_mobdev_project/core/widgets/state_views.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/widgets/owner_avatar.dart';
 import 'package:petnet_mobdev_project/features/messages/data/models/message_models.dart';
 import 'package:petnet_mobdev_project/features/messages/logic/messages_cubit.dart';
@@ -120,52 +121,28 @@ class _MessagesScreenState extends State<MessagesScreen> {
                 builder: (context, state) {
                   if (state.status == MessagesStatus.loading &&
                       state.threads.isEmpty) {
-                    return const Center(
-                      child:
-                          CircularProgressIndicator(color: AppColors.primary),
-                    );
+                    return const LoadingStateView();
                   }
 
                   if (state.status == MessagesStatus.error &&
                       state.threads.isEmpty) {
-                    return Center(
-                      child: Padding(
-                        padding: const EdgeInsetsDirectional.all(24),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              state.message.isEmpty
-                                  ? l10n.messages_load_error
-                                  : state.message,
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.bodyMedium,
-                            ),
-                            const SizedBox(height: 12),
-                            ElevatedButton(
-                              onPressed: () =>
-                                  context.read<MessagesCubit>().loadThreads(),
-                              child: Text(l10n.messages_retry),
-                            ),
-                          ],
-                        ),
-                      ),
+                    return ErrorStateView(
+                      message: state.message.isEmpty
+                          ? l10n.messages_load_error
+                          : state.message,
+                      retryLabel: l10n.messages_retry,
+                      onRetry: () =>
+                          context.read<MessagesCubit>().loadThreads(),
                     );
                   }
 
                   final threads = _filter(state.threads);
                   if (threads.isEmpty) {
-                    return Center(
-                      child: Padding(
-                        padding: const EdgeInsetsDirectional.all(24),
-                        child: Text(
-                          _query.trim().isEmpty
-                              ? l10n.messages_empty
-                              : l10n.messages_search_empty,
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodySmall,
-                        ),
-                      ),
+                    return EmptyStateView(
+                      icon: Icons.chat_bubble_outline,
+                      title: _query.trim().isEmpty
+                          ? l10n.messages_empty
+                          : l10n.messages_search_empty,
                     );
                   }
 

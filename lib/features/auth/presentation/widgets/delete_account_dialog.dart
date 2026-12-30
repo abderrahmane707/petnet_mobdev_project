@@ -32,11 +32,35 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
   final _formKey = GlobalKey<FormState>();
   final _passwordCtrl = TextEditingController();
   bool _deleting = false;
+  String? _errorText;
 
   @override
   void dispose() {
     _passwordCtrl.dispose();
     super.dispose();
+  }
+
+  String _localizeError(AppLocalizations l10n, String raw) {
+    final lower = raw.toLowerCase();
+    if (lower.contains('wrong password') ||
+        lower.contains('invalid-credential')) {
+      return l10n.delete_account_error_wrong_password;
+    }
+    if (lower.contains('no internet') ||
+        lower.contains('network') ||
+        lower.contains('timeout') ||
+        lower.contains('offline') ||
+        lower.contains('unavailable')) {
+      return l10n.delete_account_error_offline;
+    }
+    if (lower.contains('sign in again') ||
+        lower.contains('requires-recent-login')) {
+      return l10n.delete_account_error_recent_login;
+    }
+    if (lower.contains('too many')) {
+      return l10n.delete_account_error_too_many;
+    }
+    return raw.isNotEmpty ? raw : l10n.delete_account_error_generic;
   }
 
   Future<ReturnResult> _confirmDelete() async {
@@ -47,13 +71,27 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
 
     final authCubit = context.read<AuthCubit>();
     final navigator = Navigator.of(context);
-    setState(() => _deleting = true);
+    setState(() {
+      _deleting = true;
+      _errorText = null;
+    });
     try {
       final result = await authCubit.deleteAccount(_passwordCtrl.text);
       if (result.state && mounted) {
         navigator.pop(true);
+        return result;
       }
-      return result;
+      final message = _localizeError(l10n, result.message);
+      if (mounted) {
+        setState(() => _errorText = message);
+      }
+      return ReturnResult.fail(message);
+    } catch (_) {
+      final message = l10n.delete_account_error_generic;
+      if (mounted) {
+        setState(() => _errorText = message);
+      }
+      return ReturnResult.fail(message);
     } finally {
       if (mounted) setState(() => _deleting = false);
     }
@@ -97,6 +135,16 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
                     ? l10n.login_password_required
                     : null,
               ),
+              if (_errorText != null && _errorText!.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Text(
+                  _errorText!,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: AppColors.urgent,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
             ],
           ),
         ),

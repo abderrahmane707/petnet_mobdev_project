@@ -1,17 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 
+import 'package:petnet_mobdev_project/core/services/external_launcher.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
 import 'package:petnet_mobdev_project/core/widgets/coming_soon.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
+import 'package:petnet_mobdev_project/core/widgets/state_views.dart';
 import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/screens/animal_details_screen.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/widgets/animal_image.dart';
 import 'package:petnet_mobdev_project/features/messages/data/models/message_models.dart';
 import 'package:petnet_mobdev_project/features/messages/logic/messages_cubit.dart';
 import 'package:petnet_mobdev_project/features/messages/logic/messages_state.dart';
+import 'package:petnet_mobdev_project/features/organizations/data/directory_repository.dart';
 import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'messages_screen.dart';
 
@@ -158,7 +162,28 @@ class _ChatScreenState extends State<ChatScreen> {
                   ),
                   RoundIconButton(
                     icon: Icons.phone_outlined,
-                    onTap: () => comingSoon(context, 'Call'),
+                    onTap: () async {
+                      final l10n = AppLocalizations.of(context)!;
+                      final peerUid = widget.peerUid.trim();
+                      if (peerUid.isEmpty) {
+                        MySnackBar.error(context, l10n.directory_no_phone);
+                        return;
+                      }
+                      final directoryRepo =
+                          GetIt.I.isRegistered<DirectoryRepository>()
+                              ? GetIt.I<DirectoryRepository>()
+                              : DirectoryRepository();
+                      final phone = await directoryRepo.phoneForOwner(peerUid);
+                      if (!context.mounted) return;
+                      if (phone == null || phone.isEmpty) {
+                        MySnackBar.error(context, l10n.directory_no_phone);
+                        return;
+                      }
+                      final result = await callNumber(phone);
+                      if (!result.state && context.mounted) {
+                        MySnackBar.error(context, result.message);
+                      }
+                    },
                   ),
                 ],
               ),
@@ -254,46 +279,24 @@ class _ChatScreenState extends State<ChatScreen> {
                       builder: (context, state) {
                         if (state.status == MessagesStatus.loading &&
                             state.messages.isEmpty) {
-                          return const Center(
-                            child: CircularProgressIndicator(
-                              color: AppColors.primary,
-                            ),
-                          );
+                          return const LoadingStateView();
                         }
 
                         if (state.status == MessagesStatus.error &&
                             state.messages.isEmpty) {
-                          return Center(
-                            child: Padding(
-                              padding: const EdgeInsetsDirectional.all(24),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    state.message.isEmpty
-                                        ? l10n.chat_load_error
-                                        : state.message,
-                                    textAlign: TextAlign.center,
-                                    style: theme.textTheme.bodyMedium,
-                                  ),
-                                  const SizedBox(height: 12),
-                                  ElevatedButton(
-                                    onPressed: () =>
-                                        _cubit.openThread(_conversationId),
-                                    child: Text(l10n.messages_retry),
-                                  ),
-                                ],
-                              ),
-                            ),
+                          return ErrorStateView(
+                            message: state.message.isEmpty
+                                ? l10n.chat_load_error
+                                : state.message,
+                            retryLabel: l10n.messages_retry,
+                            onRetry: () => _cubit.openThread(_conversationId),
                           );
                         }
 
                         if (state.messages.isEmpty) {
-                          return Center(
-                            child: Text(
-                              l10n.chat_empty,
-                              style: theme.textTheme.bodySmall,
-                            ),
+                          return EmptyStateView(
+                            icon: Icons.chat_bubble_outline,
+                            title: l10n.chat_empty,
                           );
                         }
 
@@ -347,7 +350,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 children: [
                   RoundIconButton(
                     icon: Icons.add,
-                    onTap: () => comingSoon(context, 'Attachments'),
+                    onTap: () => comingSoon(context, l10n.chat_attachments),
                   ),
                   const SizedBox(width: 8),
                   Expanded(

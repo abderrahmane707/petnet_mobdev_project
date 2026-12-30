@@ -507,5 +507,127 @@
     }
   },
   "verify_email_sign_out": "Sign out",
-  "verify_email_sign_out_msg": "Are you sure you want to sign out?"
+  "verify_email_sign_out_msg": "Are you sure you want to sign out?",
+
+  "delete_account_error_wrong_password": "Wrong password. Please try again.",
+  "delete_account_error_offline": "No internet connection. Please try again when online.",
+  "delete_account_error_recent_login": "Please sign in again to delete your account.",
+  "delete_account_error_too_many": "Too many attempts. Please wait and try again.",
+  "delete_account_error_generic": "Could not delete your account. Please try again.",
+  "directory_load_error": "Could not load the directory.",
+  "directory_no_phone": "Phone number not available.",
+
+  "offline_banner": "You are offline",
+  "age_unit_months": "Months",
+  "age_unit_years": "Years",
+  "age_months_count": "{count, plural, =1{1 month} other{{count} months}}",
+  "@age_months_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "age_years_count": "{count, plural, =1{1 year} other{{count} years}}",
+  "@age_years_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "age_months_decimal": "{value} months",
+  "@age_months_decimal": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "age_years_decimal": "{value} years",
+  "@age_years_decimal": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "age_error_required": "Please enter the age.",
+  "age_error_invalid": "Enter a valid positive number (max 1 decimal).",
+  "age_error_out_of_range": "Age must be between 1–99 months or up to 30 years.",
+
+  "splash_tagline": "One Network,\nCountless Second Chances",
+  "splash_tap_to_continue": "Tap anywhere to continue",
+
+  "urgent_title": "Animals in need of help",
+  "urgent_waiting_count": "{count, plural, =0{No animals are waiting right now} =1{1 animal is waiting for you} other{{count} animals are waiting for you}}",
+  "@urgent_waiting_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "urgent_empty": "No animals in this category.",
+  "urgent_chip_injured": "Injured",
+
+  "card_waiting_days": "{count, plural, =0{Waiting since today} =1{Waiting 1 day} other{Waiting {count} days}}",
+  "@card_waiting_days": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "card_help_now": "Help now",
+  "status_available": "Available",
+  "status_pending": "Pending",
+  "status_urgent": "Urgent",
+  "status_adopted": "Adopted",
+  "condition_injured": "Injured",
+  "condition_abandoned": "Abandoned",
+
+  "shelter_verified_shelter": "Verified shelter",
+  "shelter_verified_vet": "Verified vet",
+  "shelter_verified_store": "Verified store",
+  "shelter_message_shelter": "Message shelter",
+  "shelter_message_clinic": "Message clinic",
+  "shelter_message_store": "Message store",
+  "shelter_phone": "Phone",
+  "shelter_not_shared": "Not shared",
+  "shelter_hours": "Hours",
+  "shelter_not_set": "Not set",
+  "shelter_about_us": "About us",
+  "shelter_no_description": "No description yet.",
+  "shelter_animals_in_care": "Animals in our care",
+  "shelter_listings_count": "{count, plural, =0{0 listings} =1{1 listing} other{{count} listings}}",
+  "@shelter_listings_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shelter_no_animals": "No animals listed right now.",
+
+  "notifications_title": "Notifications",
+  "notifications_mark_all_read": "Mark all read",
+  "notifications_load_error": "Could not load notifications",
+  "notifications_empty": "No notifications yet",
+  "notifications_today": "Today",
+  "notifications_earlier": "Earlier",
+  "notifications_footer_title": "That's all for now",
+  "notifications_footer_subtitle": "This little one is keeping watch.",
+
+  "chat_attachments": "Attachments",
+  "coming_soon_generic": "Coming soon",
+  "coming_soon_feature": "{feature} - coming soon",
+  "@coming_soon_feature": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "animals_load_error": "Could not load animals."
 }

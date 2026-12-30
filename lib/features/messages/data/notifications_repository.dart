@@ -33,6 +33,7 @@ class NotificationsRepository {
     required String title,
     String subtitle = '',
     String? animalId,
+    String? conversationId,
   }) async {
     if (id.trim().isEmpty || title.trim().isEmpty) {
       return const ReturnResult.fail('Invalid notification');
@@ -56,6 +57,7 @@ class NotificationsRepository {
           'time': '$hh:$mm',
           'unread': 1,
           'animal_id': animalId,
+          'conversation_id': conversationId,
           'is_today': 1,
         },
         conflictAlgorithm: ConflictAlgorithm.ignore,
@@ -146,6 +148,7 @@ class NotificationsRepository {
     required String title,
     required String body,
     String? animalId,
+    String? conversationId,
   }) async {
     if (toUid.isEmpty) return;
     try {
@@ -158,6 +161,7 @@ class NotificationsRepository {
         CloudPaths.title: title,
         CloudPaths.body: body,
         CloudPaths.animalId: animalId,
+        CloudPaths.conversationId: conversationId,
         CloudPaths.read: false,
         CloudPaths.createdAt: FieldValue.serverTimestamp(),
       });

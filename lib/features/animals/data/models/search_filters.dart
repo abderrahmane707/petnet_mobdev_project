@@ -1,3 +1,5 @@
+import 'package:petnet_mobdev_project/core/utils/age_utils.dart';
+
 import 'animal.dart';
 
 class ActiveFilterChip {
@@ -11,9 +13,9 @@ class SearchFilters {
   final String query;
   final String species;
   final String sex;
-  final String? ageGroup; // visual only
-  final double ageMin; // visual only
-  final double ageMax; // visual only
+  final String? ageGroup;
+  final double ageMin;
+  final double ageMax;
   final String size; // visual only
 
   const SearchFilters({
@@ -27,6 +29,10 @@ class SearchFilters {
   });
 
   static const empty = SearchFilters();
+
+  bool get hasAgeRangeFilter => ageMin > 0 || ageMax < 15;
+
+  bool get hasAgeFilter => ageGroup != null || hasAgeRangeFilter;
 
   SearchFilters copyWith({
     String? query,
@@ -56,6 +62,8 @@ class SearchFilters {
         if (size != 'Any') ActiveFilterChip('size', size),
         if (sex != 'Any') ActiveFilterChip('sex', sex),
         if (ageGroup != null) ActiveFilterChip('ageGroup', ageGroup!),
+        if (hasAgeRangeFilter)
+          ActiveFilterChip('ageRange', '${ageMin.round()}-${ageMax.round()}'),
       ];
 
   int get activeCount => activeChips.length;
@@ -70,12 +78,40 @@ class SearchFilters {
         return copyWith(sex: 'Any');
       case 'ageGroup':
         return copyWith(clearAgeGroup: true);
+      case 'ageRange':
+        return copyWith(ageMin: 0, ageMax: 15);
       default:
         return this;
     }
   }
 
-  /// Only species, sex and search query filter; age and size are visual only.
+  /// Locale-independent age match using canonical/legacy parsing via
+  /// [ageInYears]. Matches animals posted in English, French, or Arabic.
+  bool matchesAge(Animal animal) {
+    if (!hasAgeFilter) return true;
+    final years = ageInYears(animal.ageLabel);
+    if (years == null) return false;
+
+    if (ageGroup != null) {
+      final matchesGroup = switch (ageGroup) {
+        'Baby · under 6 months' => years < 0.5,
+        'Young' => years >= 0.5 && years < 2.0,
+        'Adult' => years >= 2.0 && years < 7.0,
+        'Senior' => years >= 7.0,
+        _ => true,
+      };
+      if (!matchesGroup) return false;
+    }
+
+    if (hasAgeRangeFilter) {
+      if (years < ageMin) return false;
+      if (ageMax < 15 && years > ageMax) return false;
+    }
+
+    return true;
+  }
+
+  /// Filters by species, sex, age (locale-independent), and search query.
   bool matches(Animal animal) {
     if (species == 'Rabbits') {
       if (animal.species != 'Rabbit') return false;
@@ -84,6 +120,10 @@ class SearchFilters {
     }
 
     if (sex != 'Any' && animal.sex.toLowerCase() != sex.toLowerCase()) {
+      return false;
+    }
+
+    if (!matchesAge(animal)) {
       return false;
     }
 

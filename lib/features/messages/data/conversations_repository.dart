@@ -215,8 +215,7 @@ class ConversationsRepository {
   }
 
   /// Sends a `'message'` notification to [peerUid] without blocking or failing
-  /// [send]. Stores [conversationId] in `animalId` because
-  /// `NotificationsRepository.notify` has no separate target field.
+  /// [send], passing [conversationId] in its dedicated field.
   Future<void> _notifyMessageReceiver({
     required User? user,
     required String peerUid,
@@ -231,9 +230,7 @@ class ConversationsRepository {
         kind: 'message',
         title: title,
         body: previewText(text),
-        // NotificationsRepository.notify has no dedicated conversation field,
-        // so the conversation id is carried in animalId for kind 'message'.
-        animalId: conversationId,
+        conversationId: conversationId,
       );
     } catch (e) {
       debugPrint('[conversations] notify($conversationId) error: $e');

@@ -9,6 +9,7 @@ import 'package:petnet_mobdev_project/features/auth/logic/auth_cubit.dart';
 import 'package:petnet_mobdev_project/features/auth/logic/auth_state.dart';
 import 'package:petnet_mobdev_project/features/auth/presentation/screens/verify_email_screen.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/profile_cubit.dart';
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'welcome_screen.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -90,6 +91,7 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
       body: GestureDetector(
@@ -126,7 +128,7 @@ class _SplashScreenState extends State<SplashScreen> {
                       const PetNetLogo(size: 44, showIcon: false),
                       const SizedBox(height: 24),
                       Text(
-                        'One Network,\nCountless Second Chances',
+                        l10n.splash_tagline,
                         textAlign: TextAlign.center,
                         style: theme.textTheme.titleLarge,
                       ),
@@ -134,9 +136,9 @@ class _SplashScreenState extends State<SplashScreen> {
                   ),
                 ),
               ),
-              Positioned(
-                left: 0,
-                right: 0,
+              PositionedDirectional(
+                start: 0,
+                end: 0,
                 bottom: 28,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -144,7 +146,7 @@ class _SplashScreenState extends State<SplashScreen> {
                     const Icon(Icons.pets, size: 16, color: AppColors.brown),
                     const SizedBox(width: 8),
                     Text(
-                      'Tap anywhere to continue',
+                      l10n.splash_tap_to_continue,
                       style: theme.textTheme.labelMedium,
                     ),
                   ],
