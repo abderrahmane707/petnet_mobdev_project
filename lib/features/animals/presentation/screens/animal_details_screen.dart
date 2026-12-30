@@ -16,6 +16,7 @@ import 'package:petnet_mobdev_project/features/organizations/data/organization_d
 import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
 import 'package:petnet_mobdev_project/features/profile/presentation/widgets/listing_options.dart';
 import 'package:petnet_mobdev_project/features/saved/logic/saved_cubit.dart';
+import 'package:petnet_mobdev_project/features/settings/presentation/screens/report_listing_sheet.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
 import 'package:petnet_mobdev_project/core/widgets/app_chip.dart';
@@ -233,6 +234,15 @@ class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
                               icon: Icons.share_outlined,
                               onTap: () => comingSoon(context, l10n.details_share),
                             ),
+                            if (a.ownerId !=
+                                FirebaseAuth.instance.currentUser?.uid) ...[
+                              const SizedBox(width: 8),
+                              RoundIconButton(
+                                icon: Icons.flag_outlined,
+                                onTap: () => showReportListingSheet(context,
+                                    animalId: a.id),
+                              ),
+                            ],
                           ],
                         ),
                       ),

@@ -1289,4 +1289,111 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get manage_renew => 'Renouveler l\'abonnement';
+
+  @override
+  String get report_title => 'Signaler une annonce';
+
+  @override
+  String get report_cancel => 'Annuler';
+
+  @override
+  String get report_subtitle =>
+      'Votre signalement est confidentiel. Aidez-nous à comprendre le problème.';
+
+  @override
+  String get report_reason_fake => 'Fausse annonce';
+
+  @override
+  String get report_reason_wrong => 'Informations erronées';
+
+  @override
+  String get report_reason_inappropriate => 'Contenu inapproprié';
+
+  @override
+  String get report_reason_other => 'Autre';
+
+  @override
+  String get report_details_label => 'Plus de détails (facultatif)';
+
+  @override
+  String get report_details_hint => 'Dites-nous ce que vous avez remarqué...';
+
+  @override
+  String get report_send => 'Envoyer le signalement';
+
+  @override
+  String get report_sent => 'Signalement envoyé';
+
+  @override
+  String get report_queued =>
+      'Vous êtes hors ligne. Le signalement sera envoyé plus tard.';
+
+  @override
+  String get report_sign_in => 'Connectez-vous pour signaler';
+
+  @override
+  String get report_failed => 'Impossible d’envoyer le signalement';
+
+  @override
+  String get legal_terms_t1 => 'Utiliser PetNet';
+
+  @override
+  String get legal_terms_b1 =>
+      'PetNet met en relation les refuges, les propriétaires et les adoptants en Algérie. C’est un projet étudiant.';
+
+  @override
+  String get legal_terms_t2 => 'Vos annonces';
+
+  @override
+  String get legal_terms_b2 =>
+      'Publiez uniquement des animaux dont vous avez la charge, avec des informations exactes et vos propres photos. La vente d’animaux est interdite.';
+
+  @override
+  String get legal_terms_t3 => 'Adoption et famille d’accueil';
+
+  @override
+  String get legal_terms_b3 =>
+      'PetNet n’est pas partie à l’accord entre utilisateurs et ne garantit ni la santé d’un animal ni la conduite d’un utilisateur. Rencontrez et vérifiez avant de décider.';
+
+  @override
+  String get legal_terms_t4 => 'Community Plus';
+
+  @override
+  String get legal_terms_b4 =>
+      'Le paiement est simulé dans cette version. Un administrateur approuve chaque demande.';
+
+  @override
+  String get legal_terms_t5 => 'Abus';
+
+  @override
+  String get legal_terms_b5 =>
+      'Les annonces ou comptes qui enfreignent ces conditions peuvent être supprimés.';
+
+  @override
+  String get legal_privacy_t1 => 'Données collectées';
+
+  @override
+  String get legal_privacy_b1 =>
+      'Nom, e-mail, téléphone, wilaya, avatar, vos annonces et photos, demandes, messages, signalements, reçus de paiement envoyés et un jeton de notification.';
+
+  @override
+  String get legal_privacy_t2 => 'Qui peut les voir';
+
+  @override
+  String get legal_privacy_b2 =>
+      'Les utilisateurs connectés voient votre profil public et vos annonces. Les propriétaires et refuges affichent aussi un téléphone de contact. Votre e-mail, téléphone et jeton privés ne sont lisibles que par vous et les administrateurs du projet.';
+
+  @override
+  String get legal_privacy_t3 => 'Où elles sont stockées';
+
+  @override
+  String get legal_privacy_b3 =>
+      'Sur Google Firebase, avec une copie sur votre téléphone pour l’usage hors ligne. Nous ne vendons jamais vos données.';
+
+  @override
+  String get legal_privacy_t4 => 'Suppression du compte';
+
+  @override
+  String get legal_privacy_b4 =>
+      'Vous pouvez supprimer votre compte dans l’application. Votre profil est supprimé et vos annonces sont masquées. Les messages déjà envoyés peuvent rester visibles pour l’autre personne.';
 }

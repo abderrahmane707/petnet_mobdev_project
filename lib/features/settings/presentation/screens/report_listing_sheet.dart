@@ -1,16 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:petnet_mobdev_project/features/settings/data/repositories/reports_repository.dart';
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_button.dart';
 
 /// Page 31 - Report listing (bottom sheet)
-void showReportListingSheet(BuildContext screenContext) {
-  const reasons = [
+void showReportListingSheet(BuildContext screenContext,
+    {String animalId = ''}) {
+  // Stored in English so the admin reads one language.
+  const codes = [
     'Fake listing',
     'Wrong information',
     'Inappropriate content',
     'Other',
   ];
   var selected = 0;
+  var sending = false;
+  var details = '';
 
   showModalBottomSheet(
     context: screenContext,
@@ -23,6 +29,13 @@ void showReportListingSheet(BuildContext screenContext) {
     ),
     builder: (sheetContext) {
       final theme = Theme.of(sheetContext);
+      final l10n = AppLocalizations.of(sheetContext)!;
+      final reasons = [
+        l10n.report_reason_fake,
+        l10n.report_reason_wrong,
+        l10n.report_reason_inappropriate,
+        l10n.report_reason_other,
+      ];
       return StatefulBuilder(
         builder: (context, setSheetState) => SafeArea(
           top: false,
@@ -50,18 +63,18 @@ void showReportListingSheet(BuildContext screenContext) {
                   children: [
                     const SizedBox(width: 64),
                     Expanded(
-                      child: Text('Report listing',
+                      child: Text(l10n.report_title,
                           textAlign: TextAlign.center,
                           style: theme.textTheme.titleLarge),
                     ),
                     TextButton(
                       onPressed: () => Navigator.pop(sheetContext),
-                      child: const Text('Cancel'),
+                      child: Text(l10n.report_cancel),
                     ),
                   ],
                 ),
                 Text(
-                  "Your report is confidential. Help us understand what's wrong.",
+                  l10n.report_subtitle,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodySmall,
                 ),
@@ -94,8 +107,10 @@ void showReportListingSheet(BuildContext screenContext) {
                                       : AppColors.border,
                                 ),
                                 const SizedBox(width: 10),
-                                Text(reasons[i],
-                                    style: theme.textTheme.bodyMedium),
+                                Expanded(
+                                  child: Text(reasons[i],
+                                      style: theme.textTheme.bodyMedium),
+                                ),
                               ],
                             ),
                           ),
@@ -109,26 +124,46 @@ void showReportListingSheet(BuildContext screenContext) {
 
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: Text('More details (optional)',
+                  child: Text(l10n.report_details_label,
                       style: theme.textTheme.titleSmall),
                 ),
                 const SizedBox(height: 8),
                 TextField(
                   maxLines: 3,
-                  decoration: const InputDecoration(
-                    hintText: 'Tell us what you noticed...',
+                  maxLength: 500,
+                  onChanged: (v) => details = v,
+                  decoration: InputDecoration(
+                    hintText: l10n.report_details_hint,
                   ),
                 ),
                 const SizedBox(height: 16),
 
                 CustomButton(
-                  label: 'Send report',
+                  label: l10n.report_send,
                   kind: ButtonKind.destructive,
-                  onPressed: () {
-                    Navigator.pop(sheetContext);
-                    ScaffoldMessenger.of(screenContext).showSnackBar(
-                      const SnackBar(content: Text('Report sent')),
+                  onPressed: () async {
+                    if (sending) return;
+                    sending = true;
+                    final messenger = ScaffoldMessenger.of(screenContext);
+                    final result = await ReportsRepository().send(
+                      animalId: animalId,
+                      reason: codes[selected],
+                      details: details,
                     );
+                    sending = false;
+                    final done = result == ReportResult.sent ||
+                        result == ReportResult.queued;
+                    if (done && sheetContext.mounted) {
+                      Navigator.pop(sheetContext);
+                    }
+                    messenger.showSnackBar(SnackBar(
+                      content: Text(switch (result) {
+                        ReportResult.sent => l10n.report_sent,
+                        ReportResult.queued => l10n.report_queued,
+                        ReportResult.signedOut => l10n.report_sign_in,
+                        ReportResult.failed => l10n.report_failed,
+                      }),
+                    ));
                   },
                 ),
               ],
