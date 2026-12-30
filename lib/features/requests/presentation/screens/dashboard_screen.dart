@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:petnet_mobdev_project/features/animals/data/dummy_animals.dart';
+import 'package:petnet_mobdev_project/core/config/posting_limits.dart';
+import 'package:petnet_mobdev_project/features/profile/data/models/listing_stats.dart';
+import 'package:petnet_mobdev_project/features/profile/logic/my_animals_cubit.dart';
+import 'package:petnet_mobdev_project/features/profile/logic/profile_cubit.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:petnet_mobdev_project/features/requests/data/models/request_item.dart';
 import 'package:petnet_mobdev_project/features/requests/logic/requests_cubit.dart';
@@ -16,14 +19,16 @@ import 'package:petnet_mobdev_project/features/animals/presentation/screens/anim
 import 'package:petnet_mobdev_project/features/messages/logic/notifications_cubit.dart';
 import 'package:petnet_mobdev_project/features/messages/logic/notifications_state.dart';
 import 'package:petnet_mobdev_project/features/plans/presentation/screens/choose_plan_screen.dart';
-import 'package:petnet_mobdev_project/features/plans/presentation/screens/free_plan_limit_sheet.dart';
+import 'package:petnet_mobdev_project/features/plans/presentation/screens/manage_subscription_screen.dart';
+import 'package:petnet_mobdev_project/features/settings/logic/settings_cubit.dart';
+import 'package:petnet_mobdev_project/core/config/plan_config.dart';
+import 'package:petnet_mobdev_project/core/services/sync/subscription_sync.dart';
 import 'incoming_requests_screen.dart';
 import 'package:petnet_mobdev_project/features/messages/presentation/screens/notifications_screen.dart';
 
 /// Page 23 (plus = false) and page 24 (plus = true) - Shelter dashboard
 class DashboardScreen extends StatefulWidget {
-  final bool plus;
-  const DashboardScreen({super.key, this.plus = false});
+  const DashboardScreen({super.key});
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -39,7 +44,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.read<RequestsCubit>().load();
+      if (!mounted) return;
+      context.read<RequestsCubit>().load();
+      context.read<ProfileCubit>().load();
+      context.read<MyAnimalsCubit>().load();
     });
   }
 
@@ -63,19 +71,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  void _post() {
-    if (widget.plus) {
-      navigateToPost(context);
-    } else {
-      showFreePlanLimitSheet(context); // page 26
-    }
+  // Checks the free limit itself and opens the limit sheet (page 26).
+  void _post() => navigateToPost(context);
+
+  void _openManage() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const ManageSubscriptionScreen()),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final animals = kAnimals.take(4).toList();
+    final plus = context.watch<SettingsCubit>().state.hasPlus;
+    final user = context.watch<ProfileCubit>().state.user;
+    final shelterName =
+        user.orgName.trim().isNotEmpty ? user.orgName : user.name;
+    final stats = ListingStats(context.watch<MyAnimalsCubit>().state.items);
+    final animals = stats.activeItems.map((a) => a.animal!).toList();
+    final canAdd =
+        canPost(role: 'shelter', hasPlus: plus, activeCount: stats.active);
     final requests = context.watch<RequestsCubit>().state.received;
     final pending = requests.where(_isPending).toList();
 
@@ -106,7 +123,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     children: [
                       Text(l10n.dashboard_welcome_back,
                           style: theme.textTheme.bodySmall),
-                      Text('Refuge El Rifq',
+                      Text(shelterName,
                           style: theme.textTheme.headlineSmall),
                     ],
                   ),
@@ -167,7 +184,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
             const SizedBox(height: 16),
 
             // Plan card
-            widget.plus ? _plusCard(theme, l10n) : _freeCard(theme, l10n),
+            plus
+                ? _plusCard(theme, l10n)
+                : _freeCard(theme, l10n, stats.active),
             const SizedBox(height: 12),
 
             // Counters
@@ -175,11 +194,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
               children: [
                 Expanded(
                   child: _stat(
-                      theme, Icons.pets, '12', l10n.dashboard_active_listings),
+                      theme, Icons.pets, '${stats.active}', l10n.dashboard_active_listings),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: _stat(theme, Icons.favorite_border, '8',
+                  child: _stat(theme, Icons.favorite_border,
+                      '${stats.placedThisMonth}',
                       l10n.dashboard_placed_month),
                 ),
               ],
@@ -224,7 +244,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
                 TextButton.icon(
                   onPressed: _post,
-                  icon: widget.plus
+                  icon: canAdd
                       ? const SizedBox.shrink()
                       : const Icon(Icons.lock_outline, size: 14),
                   label: Text(l10n.dashboard_post_animal),
@@ -232,6 +252,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ],
             ),
             const SizedBox(height: 8),
+            if (animals.isEmpty)
+              Text(l10n.profile_my_animals_empty,
+                  style: theme.textTheme.bodySmall),
             GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
@@ -258,7 +281,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _freeCard(ThemeData theme, AppLocalizations l10n) {
+  Widget _freeCard(ThemeData theme, AppLocalizations l10n, int used) {
+    const limit = PlanConfig.freeShelterLimit;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
@@ -276,11 +300,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 letterSpacing: 1,
               )),
           const SizedBox(height: 6),
-          Text(l10n.dashboard_free_plan_usage,
+          Text(l10n.dashboard_free_plan_usage(used, limit),
               style: theme.textTheme.titleLarge?.copyWith(color: Colors.white)),
           const SizedBox(height: 10),
-          const LinearProgressIndicator(
-            value: 1,
+          LinearProgressIndicator(
+            value: (used / limit).clamp(0.0, 1.0),
             minHeight: 5,
             color: _orange,
             backgroundColor: Colors.white24,
@@ -297,7 +321,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(l10n.dashboard_subscribe_cta,
+                  Text(l10n.dashboard_subscribe_cta(PlanConfig.freeShelterLimit + 1),
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.w700,
@@ -312,6 +336,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
     );
   }
+
+  String _date(BuildContext context, DateTime? date) => date == null
+      ? ''
+      : MaterialLocalizations.of(context).formatMediumDate(date);
 
   Widget _plusCard(ThemeData theme, AppLocalizations l10n) {
     return Container(
@@ -360,11 +388,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
           Text(l10n.dashboard_plus_title,
               style: theme.textTheme.titleLarge?.copyWith(color: Colors.white)),
           const SizedBox(height: 2),
-          Text(l10n.dashboard_plus_subtitle,
+          Text(
+              l10n.dashboard_plus_renews(
+                  _date(context, SubscriptionSync.instance.info.planUntil)),
               style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70)),
           const SizedBox(height: 10),
           GestureDetector(
-            onTap: _openPlans,
+            onTap: _openManage,
             child: Text(l10n.dashboard_manage_sub,
                 style: theme.textTheme.labelMedium?.copyWith(
                   color: _orange,

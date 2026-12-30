@@ -551,6 +551,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profile_stat_available => 'متاحة';
 
   @override
+  String get profile_our_animals => 'حيواناتنا';
+
+  @override
   String get profile_shelter_dashboard => 'لوحة تحكم الملجأ';
 
   @override
@@ -864,10 +867,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dashboard_free_plan_badge => 'الباقة المجانية';
 
   @override
-  String get dashboard_free_plan_usage => 'تم استخدام 2 من 2 حيوانات مجانية';
+  String dashboard_free_plan_usage(int used, int limit) {
+    return 'الحيوانات المجانية المستخدمة: $used من $limit';
+  }
 
   @override
-  String get dashboard_subscribe_cta => 'اشترك لنشر 3 حيوانات أو أكثر';
+  String dashboard_subscribe_cta(int count) {
+    return 'اشترك لنشر $count حيوانات أو أكثر';
+  }
 
   @override
   String get dashboard_plus_badge => 'باقة بلس المجتمعية';
@@ -901,7 +908,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get plans_per_month => '/ شهر';
 
   @override
-  String get plans_free_feat1 => 'حتى 5 إعلانات نشطة';
+  String plans_free_feat1(int count) {
+    return 'حتى $count إعلانات نشطة';
+  }
 
   @override
   String get plans_free_feat2 => 'استقبال طلبات التبني';
@@ -940,8 +949,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get limit_sheet_title => 'تم الوصول إلى حد الباقة المجانية';
 
   @override
-  String get limit_sheet_body =>
-      'اشترك لنشر 3 حيوانات أو أكثر وإدارة جميع الطلبات.';
+  String limit_sheet_body(int count) {
+    return 'اشترك لنشر $count حيوانات أو أكثر وإدارة جميع الطلبات.';
+  }
 
   @override
   String get limit_sheet_per_month => 'شهرياً';
@@ -1473,4 +1483,145 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get animals_load_error => 'تعذّر تحميل الحيوانات.';
+
+  @override
+  String dashboard_plus_renews(String date) {
+    return 'عدد غير محدود من الحيوانات · يتجدد في $date';
+  }
+
+  @override
+  String get manage_title => 'إدارة الاشتراك';
+
+  @override
+  String get manage_status_active => 'نشط';
+
+  @override
+  String get manage_status_pending => 'الطلب في انتظار الموافقة';
+
+  @override
+  String get manage_status_expired => 'منتهي الصلاحية';
+
+  @override
+  String get manage_status_rejected => 'تم رفض الطلب';
+
+  @override
+  String get manage_status_none => 'لا يوجد اشتراك';
+
+  @override
+  String manage_renews_on(String date) {
+    return 'يتجدد في $date';
+  }
+
+  @override
+  String manage_ended_on(String date) {
+    return 'انتهى في $date';
+  }
+
+  @override
+  String get manage_renew => 'تجديد الاشتراك';
+
+  @override
+  String get report_title => 'الإبلاغ عن إعلان';
+
+  @override
+  String get report_cancel => 'إلغاء';
+
+  @override
+  String get report_subtitle => 'بلاغك سري. ساعدنا على فهم المشكلة.';
+
+  @override
+  String get report_reason_fake => 'إعلان مزيف';
+
+  @override
+  String get report_reason_wrong => 'معلومات خاطئة';
+
+  @override
+  String get report_reason_inappropriate => 'محتوى غير لائق';
+
+  @override
+  String get report_reason_other => 'سبب آخر';
+
+  @override
+  String get report_details_label => 'تفاصيل إضافية (اختياري)';
+
+  @override
+  String get report_details_hint => 'أخبرنا بما لاحظته...';
+
+  @override
+  String get report_send => 'إرسال البلاغ';
+
+  @override
+  String get report_sent => 'تم إرسال البلاغ';
+
+  @override
+  String get report_queued => 'أنت غير متصل. سيُرسل البلاغ لاحقًا.';
+
+  @override
+  String get report_sign_in => 'سجّل الدخول للإبلاغ';
+
+  @override
+  String get report_failed => 'تعذر إرسال البلاغ';
+
+  @override
+  String get legal_terms_t1 => 'استخدام PetNet';
+
+  @override
+  String get legal_terms_b1 =>
+      'يربط PetNet بين الملاجئ وأصحاب الحيوانات والمتبنين في الجزائر. وهو مشروع طلابي.';
+
+  @override
+  String get legal_terms_t2 => 'إعلاناتك';
+
+  @override
+  String get legal_terms_b2 =>
+      'انشر فقط الحيوانات التي تحت رعايتك، بمعلومات صحيحة وصورك الخاصة. بيع الحيوانات ممنوع.';
+
+  @override
+  String get legal_terms_t3 => 'التبني والرعاية المؤقتة';
+
+  @override
+  String get legal_terms_b3 =>
+      'لا يشارك PetNet في الاتفاق بين المستخدمين ولا يضمن صحة الحيوان أو سلوك أي مستخدم. قابل وتحقق قبل أن تقرر.';
+
+  @override
+  String get legal_terms_t4 => 'Community Plus';
+
+  @override
+  String get legal_terms_b4 =>
+      'الدفع محاكى في هذه النسخة. يوافق المسؤول على كل طلب.';
+
+  @override
+  String get legal_terms_t5 => 'إساءة الاستخدام';
+
+  @override
+  String get legal_terms_b5 =>
+      'قد تُحذف الإعلانات أو الحسابات المخالفة لهذه الشروط.';
+
+  @override
+  String get legal_privacy_t1 => 'البيانات التي نجمعها';
+
+  @override
+  String get legal_privacy_b1 =>
+      'الاسم والبريد الإلكتروني والهاتف والولاية والصورة الرمزية وإعلاناتك وصورها والطلبات والرسائل والبلاغات ووصولات الدفع التي ترفعها ورمز الإشعارات.';
+
+  @override
+  String get legal_privacy_t2 => 'من يمكنه رؤيتها';
+
+  @override
+  String get legal_privacy_b2 =>
+      'يرى المستخدمون المسجلون ملفك العام وإعلاناتك. ويظهر لدى أصحاب الحيوانات والملاجئ هاتف للتواصل. أما بريدك وهاتفك ورمزك الخاص فلا يقرؤها سواك ومسؤولو المشروع.';
+
+  @override
+  String get legal_privacy_t3 => 'أين تُخزن';
+
+  @override
+  String get legal_privacy_b3 =>
+      'على Google Firebase، مع نسخة على هاتفك للاستخدام دون اتصال. لا نبيع بياناتك أبدًا.';
+
+  @override
+  String get legal_privacy_t4 => 'حذف الحساب';
+
+  @override
+  String get legal_privacy_b4 =>
+      'يمكنك حذف حسابك من التطبيق. يُحذف ملفك وتُخفى إعلاناتك. قد تبقى الرسائل المرسلة ظاهرة للطرف الآخر.';
 }

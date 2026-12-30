@@ -4,6 +4,7 @@ import 'package:petnet_mobdev_project/core/widgets/coming_soon.dart';
 import 'package:petnet_mobdev_project/core/widgets/petnet_logo.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
 import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
+import 'legal_screen.dart';
 import 'report_listing_sheet.dart';
 
 /// Which part of "Help & about" to show (opened from Settings).
@@ -135,7 +136,17 @@ class _HelpScreenState extends State<HelpScreen> {
       _card([
         for (var i = 0; i < legal.length; i++) ...[
           InkWell(
-            onTap: () => comingSoon(context, legal[i]),
+            // Contact PetNet (index 2) is a Day 8 task.
+            onTap: () => i == 2
+                ? comingSoon(context, legal[i])
+                : Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => LegalScreen(
+                        page: i == 0 ? LegalPage.terms : LegalPage.privacy,
+                      ),
+                    ),
+                  ),
             child: Padding(
               padding: const EdgeInsets.all(14),
               child: Row(

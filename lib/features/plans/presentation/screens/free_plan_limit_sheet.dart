@@ -45,7 +45,7 @@ void showFreePlanLimitSheet(BuildContext screenContext) {
               Text(l10n.limit_sheet_title, style: theme.textTheme.titleLarge),
               const SizedBox(height: 6),
               Text(
-                l10n.limit_sheet_body,
+                l10n.limit_sheet_body(PlanConfig.freeShelterLimit + 1),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall,
               ),

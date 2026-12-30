@@ -1144,6 +1144,12 @@ abstract class AppLocalizations {
   /// **'Available'**
   String get profile_stat_available;
 
+  /// No description provided for @profile_our_animals.
+  ///
+  /// In en, this message translates to:
+  /// **'Our animals'**
+  String get profile_our_animals;
+
   /// No description provided for @profile_shelter_dashboard.
   ///
   /// In en, this message translates to:
@@ -1753,14 +1759,14 @@ abstract class AppLocalizations {
   /// No description provided for @dashboard_free_plan_usage.
   ///
   /// In en, this message translates to:
-  /// **'2 of 2 free animals used'**
-  String get dashboard_free_plan_usage;
+  /// **'{used} of {limit} free animals used'**
+  String dashboard_free_plan_usage(int used, int limit);
 
   /// No description provided for @dashboard_subscribe_cta.
   ///
   /// In en, this message translates to:
-  /// **'Subscribe for 3 or more animals'**
-  String get dashboard_subscribe_cta;
+  /// **'Subscribe for {count} or more animals'**
+  String dashboard_subscribe_cta(int count);
 
   /// No description provided for @dashboard_plus_badge.
   ///
@@ -1825,8 +1831,8 @@ abstract class AppLocalizations {
   /// No description provided for @plans_free_feat1.
   ///
   /// In en, this message translates to:
-  /// **'Up to 5 active listings'**
-  String get plans_free_feat1;
+  /// **'Up to {count} active listings'**
+  String plans_free_feat1(int count);
 
   /// No description provided for @plans_free_feat2.
   ///
@@ -1903,8 +1909,8 @@ abstract class AppLocalizations {
   /// No description provided for @limit_sheet_body.
   ///
   /// In en, this message translates to:
-  /// **'Subscribe to post 3 or more animals and manage all requests.'**
-  String get limit_sheet_body;
+  /// **'Subscribe to post {count} or more animals and manage all requests.'**
+  String limit_sheet_body(int count);
 
   /// No description provided for @limit_sheet_per_month.
   ///
@@ -2781,6 +2787,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not load animals.'**
   String get animals_load_error;
+
+  /// No description provided for @dashboard_plus_renews.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited animals · Renews {date}'**
+  String dashboard_plus_renews(String date);
+
+  /// No description provided for @manage_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage subscription'**
+  String get manage_title;
+
+  /// No description provided for @manage_status_active.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get manage_status_active;
+
+  /// No description provided for @manage_status_pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Request waiting for approval'**
+  String get manage_status_pending;
+
+  /// No description provided for @manage_status_expired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get manage_status_expired;
+
+  /// No description provided for @manage_status_rejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Request rejected'**
+  String get manage_status_rejected;
+
+  /// No description provided for @manage_status_none.
+  ///
+  /// In en, this message translates to:
+  /// **'No subscription'**
+  String get manage_status_none;
+
+  /// No description provided for @manage_renews_on.
+  ///
+  /// In en, this message translates to:
+  /// **'Renews on {date}'**
+  String manage_renews_on(String date);
+
+  /// No description provided for @manage_ended_on.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended on {date}'**
+  String manage_ended_on(String date);
+
+  /// No description provided for @manage_renew.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew subscription'**
+  String get manage_renew;
+
+  /// No description provided for @report_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Report listing'**
+  String get report_title;
+
+  /// No description provided for @report_cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get report_cancel;
+
+  /// No description provided for @report_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your report is confidential. Help us understand what\'s wrong.'**
+  String get report_subtitle;
+
+  /// No description provided for @report_reason_fake.
+  ///
+  /// In en, this message translates to:
+  /// **'Fake listing'**
+  String get report_reason_fake;
+
+  /// No description provided for @report_reason_wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong information'**
+  String get report_reason_wrong;
+
+  /// No description provided for @report_reason_inappropriate.
+  ///
+  /// In en, this message translates to:
+  /// **'Inappropriate content'**
+  String get report_reason_inappropriate;
+
+  /// No description provided for @report_reason_other.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get report_reason_other;
+
+  /// No description provided for @report_details_label.
+  ///
+  /// In en, this message translates to:
+  /// **'More details (optional)'**
+  String get report_details_label;
+
+  /// No description provided for @report_details_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us what you noticed...'**
+  String get report_details_hint;
+
+  /// No description provided for @report_send.
+  ///
+  /// In en, this message translates to:
+  /// **'Send report'**
+  String get report_send;
+
+  /// No description provided for @report_sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Report sent'**
+  String get report_sent;
+
+  /// No description provided for @report_queued.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. The report will be sent later.'**
+  String get report_queued;
+
+  /// No description provided for @report_sign_in.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in to report'**
+  String get report_sign_in;
+
+  /// No description provided for @report_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the report'**
+  String get report_failed;
+
+  /// No description provided for @legal_terms_t1.
+  ///
+  /// In en, this message translates to:
+  /// **'Using PetNet'**
+  String get legal_terms_t1;
+
+  /// No description provided for @legal_terms_b1.
+  ///
+  /// In en, this message translates to:
+  /// **'PetNet connects shelters, owners and adopters in Algeria. It is a student project.'**
+  String get legal_terms_b1;
+
+  /// No description provided for @legal_terms_t2.
+  ///
+  /// In en, this message translates to:
+  /// **'Your listings'**
+  String get legal_terms_t2;
+
+  /// No description provided for @legal_terms_b2.
+  ///
+  /// In en, this message translates to:
+  /// **'Post only animals in your care, with true information and your own photos. Selling animals is not allowed.'**
+  String get legal_terms_b2;
+
+  /// No description provided for @legal_terms_t3.
+  ///
+  /// In en, this message translates to:
+  /// **'Adoption and foster'**
+  String get legal_terms_t3;
+
+  /// No description provided for @legal_terms_b3.
+  ///
+  /// In en, this message translates to:
+  /// **'PetNet does not take part in the agreement between users and does not guarantee an animal’s health or a user’s conduct. Meet and check before you decide.'**
+  String get legal_terms_b3;
+
+  /// No description provided for @legal_terms_t4.
+  ///
+  /// In en, this message translates to:
+  /// **'Community Plus'**
+  String get legal_terms_t4;
+
+  /// No description provided for @legal_terms_b4.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment is simulated in this version. An administrator approves each request.'**
+  String get legal_terms_b4;
+
+  /// No description provided for @legal_terms_t5.
+  ///
+  /// In en, this message translates to:
+  /// **'Misuse'**
+  String get legal_terms_t5;
+
+  /// No description provided for @legal_terms_b5.
+  ///
+  /// In en, this message translates to:
+  /// **'Listings or accounts that break these terms may be removed.'**
+  String get legal_terms_b5;
+
+  /// No description provided for @legal_privacy_t1.
+  ///
+  /// In en, this message translates to:
+  /// **'What we collect'**
+  String get legal_privacy_t1;
+
+  /// No description provided for @legal_privacy_b1.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, email, phone, wilaya, avatar, your listings and photos, requests, messages, reports, payment receipts you upload and a notification token.'**
+  String get legal_privacy_b1;
+
+  /// No description provided for @legal_privacy_t2.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can see it'**
+  String get legal_privacy_t2;
+
+  /// No description provided for @legal_privacy_b2.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed-in users see your public profile and listings. Owners and shelters also show a contact phone. Your private email, phone and token are readable only by you and the project administrators.'**
+  String get legal_privacy_b2;
+
+  /// No description provided for @legal_privacy_t3.
+  ///
+  /// In en, this message translates to:
+  /// **'Where it is stored'**
+  String get legal_privacy_t3;
+
+  /// No description provided for @legal_privacy_b3.
+  ///
+  /// In en, this message translates to:
+  /// **'On Google Firebase, with a copy on your phone for offline use. We never sell your data.'**
+  String get legal_privacy_b3;
+
+  /// No description provided for @legal_privacy_t4.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting your account'**
+  String get legal_privacy_t4;
+
+  /// No description provided for @legal_privacy_b4.
+  ///
+  /// In en, this message translates to:
+  /// **'You can delete your account in the app. Your profile is removed and your listings are hidden. Messages already sent may remain visible to the other person.'**
+  String get legal_privacy_b4;
 }
 
 class _AppLocalizationsDelegate

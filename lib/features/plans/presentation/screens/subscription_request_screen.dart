@@ -8,6 +8,8 @@ import 'package:petnet_mobdev_project/core/config/plan_config.dart';
 import 'package:petnet_mobdev_project/core/constants/cloud_paths.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'package:petnet_mobdev_project/core/services/image_storage_service.dart';
+import 'package:petnet_mobdev_project/core/services/sync/subscription_sync.dart';
+import 'package:petnet_mobdev_project/features/plans/data/subscription_info.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_button.dart';
@@ -28,7 +30,12 @@ class _SubscriptionRequestScreenState extends State<SubscriptionRequestScreen> {
   static const _brown = Color(0xFF4B2A1B);
   static const _orange = Color(0xFFE07B39);
   static const _methodKeys = ['baridimob', 'ccp', 'cash'];
-  static const _paymentRef = 'PN-2025-0418';
+  /// Differs per account and year, so the admin can match the transfer.
+  String get _paymentRef {
+    final uid = FirebaseAuth.instance.currentUser?.uid ?? '';
+    final short = uid.length > 6 ? uid.substring(0, 6) : uid;
+    return 'PN-${DateTime.now().year}-${short.toUpperCase()}';
+  }
 
   int _method = 0;
   bool _submitting = false;
@@ -75,6 +82,11 @@ class _SubscriptionRequestScreenState extends State<SubscriptionRequestScreen> {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       MySnackBar.showOn(messenger, 'Please sign in first.', isError: true);
+      return;
+    }
+
+    if (SubscriptionSync.instance.info.hasPendingRequest) {
+      MySnackBar.showOn(messenger, l10n.manage_status_pending);
       return;
     }
 
@@ -173,6 +185,12 @@ class _SubscriptionRequestScreenState extends State<SubscriptionRequestScreen> {
           AppColors.greenSoft,
           'Active subscription',
         ),
+      'expired' => (
+          Icons.event_busy,
+          AppColors.pending,
+          AppColors.pendingSoft,
+          AppLocalizations.of(context)!.manage_status_expired,
+        ),
       'rejected' => (
           Icons.error_outline,
           Colors.red,
@@ -217,7 +235,6 @@ class _SubscriptionRequestScreenState extends State<SubscriptionRequestScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final uid = FirebaseAuth.instance.currentUser?.uid;
     final methods = [
       ('Ba', l10n.sub_method_baridimob, l10n.sub_method_transfer_desc),
       ('CC', l10n.sub_method_ccp, l10n.sub_method_transfer_desc),
@@ -251,23 +268,14 @@ class _SubscriptionRequestScreenState extends State<SubscriptionRequestScreen> {
             ),
             const SizedBox(height: 16),
 
-            if (uid != null)
-              StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-                stream: FirebaseFirestore.instance
-                    .collection(CloudPaths.subscriptions)
-                    .where(CloudPaths.uid, isEqualTo: uid)
-                    .orderBy(CloudPaths.createdAt, descending: true)
-                    .limit(1)
-                    .snapshots(),
-                builder: (context, snapshot) {
-                  final docs = snapshot.data?.docs ?? const [];
-                  if (docs.isEmpty) return const SizedBox.shrink();
-                  final status =
-                      (docs.first.data()[CloudPaths.status] as String?) ??
-                          'pending';
-                  return _statusBanner(theme, status);
-                },
-              ),
+            StreamBuilder<void>(
+              stream: SubscriptionSync.instance.changes,
+              builder: (context, _) {
+                final status = SubscriptionSync.instance.info.status;
+                if (status == PlanStatus.none) return const SizedBox.shrink();
+                return _statusBanner(theme, status.name);
+              },
+            ),
 
             // Chosen plan
             Container(

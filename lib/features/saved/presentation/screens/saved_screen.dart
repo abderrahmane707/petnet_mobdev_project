@@ -26,12 +26,13 @@ class SavedScreen extends StatelessWidget {
     final animalsState = context.watch<AnimalsCubit>().state;
 
     Widget body;
-    if ((savedState.status == SavedStatus.loading && savedState.ids.isEmpty) ||
+    if ((savedState.status == SavedStatus.loading &&
+            savedState.savedIds.isEmpty) ||
         (animalsState.status == AnimalsStatus.loading &&
             animalsState.animals.isEmpty)) {
       body = const LoadingStateView();
     } else if (savedState.status == SavedStatus.error &&
-        savedState.ids.isEmpty) {
+        savedState.savedIds.isEmpty) {
       body = ErrorStateView(
         message: savedState.message.isEmpty
             ? l10n.animals_load_error

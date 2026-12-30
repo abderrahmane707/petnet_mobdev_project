@@ -562,6 +562,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profile_stat_available => 'Disponibles';
 
   @override
+  String get profile_our_animals => 'Nos animaux';
+
+  @override
   String get profile_shelter_dashboard => 'Tableau de bord du refuge';
 
   @override
@@ -876,10 +879,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboard_free_plan_badge => 'FORFAIT GRATUIT';
 
   @override
-  String get dashboard_free_plan_usage => '2 animaux gratuits sur 2 utilisés';
+  String dashboard_free_plan_usage(int used, int limit) {
+    return 'Animaux gratuits utilisés : $used sur $limit';
+  }
 
   @override
-  String get dashboard_subscribe_cta => 'Abonnez-vous pour 3 animaux ou plus';
+  String dashboard_subscribe_cta(int count) {
+    return 'Abonnez-vous pour $count animaux ou plus';
+  }
 
   @override
   String get dashboard_plus_badge => 'COMMUNITY PLUS';
@@ -914,7 +921,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get plans_per_month => '/ mois';
 
   @override
-  String get plans_free_feat1 => 'Jusqu\'à 5 annonces actives';
+  String plans_free_feat1(int count) {
+    return 'Jusqu\'à $count annonces actives';
+  }
 
   @override
   String get plans_free_feat2 => 'Recevoir des demandes d\'adoption';
@@ -953,8 +962,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get limit_sheet_title => 'Limite du forfait gratuit atteinte';
 
   @override
-  String get limit_sheet_body =>
-      'Abonnez-vous pour publier 3 animaux ou plus et gérer toutes les demandes.';
+  String limit_sheet_body(int count) {
+    return 'Abonnez-vous pour publier $count animaux ou plus et gérer toutes les demandes.';
+  }
 
   @override
   String get limit_sheet_per_month => 'par mois';
@@ -1474,4 +1484,147 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get animals_load_error => 'Impossible de charger les animaux.';
+
+  @override
+  String dashboard_plus_renews(String date) {
+    return 'Animaux illimités · Renouvellement le $date';
+  }
+
+  @override
+  String get manage_title => 'Gérer l\'abonnement';
+
+  @override
+  String get manage_status_active => 'Actif';
+
+  @override
+  String get manage_status_pending => 'Demande en attente d\'approbation';
+
+  @override
+  String get manage_status_expired => 'Expiré';
+
+  @override
+  String get manage_status_rejected => 'Demande refusée';
+
+  @override
+  String get manage_status_none => 'Aucun abonnement';
+
+  @override
+  String manage_renews_on(String date) {
+    return 'Renouvellement le $date';
+  }
+
+  @override
+  String manage_ended_on(String date) {
+    return 'Terminé le $date';
+  }
+
+  @override
+  String get manage_renew => 'Renouveler l\'abonnement';
+
+  @override
+  String get report_title => 'Signaler une annonce';
+
+  @override
+  String get report_cancel => 'Annuler';
+
+  @override
+  String get report_subtitle =>
+      'Votre signalement est confidentiel. Aidez-nous à comprendre le problème.';
+
+  @override
+  String get report_reason_fake => 'Fausse annonce';
+
+  @override
+  String get report_reason_wrong => 'Informations erronées';
+
+  @override
+  String get report_reason_inappropriate => 'Contenu inapproprié';
+
+  @override
+  String get report_reason_other => 'Autre';
+
+  @override
+  String get report_details_label => 'Plus de détails (facultatif)';
+
+  @override
+  String get report_details_hint => 'Dites-nous ce que vous avez remarqué...';
+
+  @override
+  String get report_send => 'Envoyer le signalement';
+
+  @override
+  String get report_sent => 'Signalement envoyé';
+
+  @override
+  String get report_queued =>
+      'Vous êtes hors ligne. Le signalement sera envoyé plus tard.';
+
+  @override
+  String get report_sign_in => 'Connectez-vous pour signaler';
+
+  @override
+  String get report_failed => 'Impossible d’envoyer le signalement';
+
+  @override
+  String get legal_terms_t1 => 'Utiliser PetNet';
+
+  @override
+  String get legal_terms_b1 =>
+      'PetNet met en relation les refuges, les propriétaires et les adoptants en Algérie. C’est un projet étudiant.';
+
+  @override
+  String get legal_terms_t2 => 'Vos annonces';
+
+  @override
+  String get legal_terms_b2 =>
+      'Publiez uniquement des animaux dont vous avez la charge, avec des informations exactes et vos propres photos. La vente d’animaux est interdite.';
+
+  @override
+  String get legal_terms_t3 => 'Adoption et famille d’accueil';
+
+  @override
+  String get legal_terms_b3 =>
+      'PetNet n’est pas partie à l’accord entre utilisateurs et ne garantit ni la santé d’un animal ni la conduite d’un utilisateur. Rencontrez et vérifiez avant de décider.';
+
+  @override
+  String get legal_terms_t4 => 'Community Plus';
+
+  @override
+  String get legal_terms_b4 =>
+      'Le paiement est simulé dans cette version. Un administrateur approuve chaque demande.';
+
+  @override
+  String get legal_terms_t5 => 'Abus';
+
+  @override
+  String get legal_terms_b5 =>
+      'Les annonces ou comptes qui enfreignent ces conditions peuvent être supprimés.';
+
+  @override
+  String get legal_privacy_t1 => 'Données collectées';
+
+  @override
+  String get legal_privacy_b1 =>
+      'Nom, e-mail, téléphone, wilaya, avatar, vos annonces et photos, demandes, messages, signalements, reçus de paiement envoyés et un jeton de notification.';
+
+  @override
+  String get legal_privacy_t2 => 'Qui peut les voir';
+
+  @override
+  String get legal_privacy_b2 =>
+      'Les utilisateurs connectés voient votre profil public et vos annonces. Les propriétaires et refuges affichent aussi un téléphone de contact. Votre e-mail, téléphone et jeton privés ne sont lisibles que par vous et les administrateurs du projet.';
+
+  @override
+  String get legal_privacy_t3 => 'Où elles sont stockées';
+
+  @override
+  String get legal_privacy_b3 =>
+      'Sur Google Firebase, avec une copie sur votre téléphone pour l’usage hors ligne. Nous ne vendons jamais vos données.';
+
+  @override
+  String get legal_privacy_t4 => 'Suppression du compte';
+
+  @override
+  String get legal_privacy_b4 =>
+      'Vous pouvez supprimer votre compte dans l’application. Votre profil est supprimé et vos annonces sont masquées. Les messages déjà envoyés peuvent rester visibles pour l’autre personne.';
 }

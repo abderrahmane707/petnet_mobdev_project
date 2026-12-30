@@ -1,4 +1,7 @@
+import 'package:petnet_mobdev_project/core/config/plan_config.dart';
+import 'package:petnet_mobdev_project/core/config/posting_limits.dart';
 import 'package:petnet_mobdev_project/core/database/db_helper.dart';
+import 'package:petnet_mobdev_project/core/services/sync/subscription_sync.dart';
 import 'package:petnet_mobdev_project/core/services/image_storage_service.dart';
 import 'package:petnet_mobdev_project/core/utils/return_result.dart';
 import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
@@ -8,7 +11,7 @@ import '../models/my_animal_item.dart';
 import 'listing_cloud.dart';
 
 class MyAnimalsRepository {
-  static const ownerLimit = 5;
+  static const ownerLimit = PlanConfig.ownerLimit;
 
   static final RegExp _agePattern = RegExp(
     r'^\d{1,2}(\.\d)?\s*(month|months|year|years)$',
@@ -58,8 +61,15 @@ class MyAnimalsRepository {
 
     try {
       final count = await countMine(ownerId);
-      if (count >= ownerLimit) {
-        return const ReturnResult.fail('You reached $ownerLimit animals');
+      final db = await DbHelper.instance.database;
+      final users = await db.query('users',
+          columns: ['role'], where: 'id = ?', whereArgs: [ownerId], limit: 1);
+      final role =
+          users.isEmpty ? 'owner' : (users.first['role'] as String? ?? 'owner');
+      final hasPlus = SubscriptionSync.instance.info.hasPlus;
+      if (!canPost(role: role, hasPlus: hasPlus, activeCount: count)) {
+        final limit = activeListingLimit(role: role, hasPlus: hasPlus);
+        return ReturnResult.fail('You reached $limit animals');
       }
 
       final shelter = animal.shelterName.trim().isEmpty
@@ -74,7 +84,6 @@ class MyAnimalsRepository {
         ..['owner_id'] = ownerId
         ..['created_at'] = DateTime.now().millisecondsSinceEpoch;
 
-      final db = await DbHelper.instance.database;
       await db.insert(
         'animals',
         row,

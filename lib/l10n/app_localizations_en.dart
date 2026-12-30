@@ -555,6 +555,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_stat_available => 'Available';
 
   @override
+  String get profile_our_animals => 'Our animals';
+
+  @override
   String get profile_shelter_dashboard => 'Shelter dashboard';
 
   @override
@@ -868,10 +871,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboard_free_plan_badge => 'FREE PLAN';
 
   @override
-  String get dashboard_free_plan_usage => '2 of 2 free animals used';
+  String dashboard_free_plan_usage(int used, int limit) {
+    return '$used of $limit free animals used';
+  }
 
   @override
-  String get dashboard_subscribe_cta => 'Subscribe for 3 or more animals';
+  String dashboard_subscribe_cta(int count) {
+    return 'Subscribe for $count or more animals';
+  }
 
   @override
   String get dashboard_plus_badge => 'COMMUNITY PLUS';
@@ -906,7 +913,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plans_per_month => '/ month';
 
   @override
-  String get plans_free_feat1 => 'Up to 5 active listings';
+  String plans_free_feat1(int count) {
+    return 'Up to $count active listings';
+  }
 
   @override
   String get plans_free_feat2 => 'Receive adoption requests';
@@ -945,8 +954,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get limit_sheet_title => 'Free plan limit reached';
 
   @override
-  String get limit_sheet_body =>
-      'Subscribe to post 3 or more animals and manage all requests.';
+  String limit_sheet_body(int count) {
+    return 'Subscribe to post $count or more animals and manage all requests.';
+  }
 
   @override
   String get limit_sheet_per_month => 'per month';
@@ -1462,4 +1472,146 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get animals_load_error => 'Could not load animals.';
+
+  @override
+  String dashboard_plus_renews(String date) {
+    return 'Unlimited animals · Renews $date';
+  }
+
+  @override
+  String get manage_title => 'Manage subscription';
+
+  @override
+  String get manage_status_active => 'Active';
+
+  @override
+  String get manage_status_pending => 'Request waiting for approval';
+
+  @override
+  String get manage_status_expired => 'Expired';
+
+  @override
+  String get manage_status_rejected => 'Request rejected';
+
+  @override
+  String get manage_status_none => 'No subscription';
+
+  @override
+  String manage_renews_on(String date) {
+    return 'Renews on $date';
+  }
+
+  @override
+  String manage_ended_on(String date) {
+    return 'Ended on $date';
+  }
+
+  @override
+  String get manage_renew => 'Renew subscription';
+
+  @override
+  String get report_title => 'Report listing';
+
+  @override
+  String get report_cancel => 'Cancel';
+
+  @override
+  String get report_subtitle =>
+      'Your report is confidential. Help us understand what\'s wrong.';
+
+  @override
+  String get report_reason_fake => 'Fake listing';
+
+  @override
+  String get report_reason_wrong => 'Wrong information';
+
+  @override
+  String get report_reason_inappropriate => 'Inappropriate content';
+
+  @override
+  String get report_reason_other => 'Other';
+
+  @override
+  String get report_details_label => 'More details (optional)';
+
+  @override
+  String get report_details_hint => 'Tell us what you noticed...';
+
+  @override
+  String get report_send => 'Send report';
+
+  @override
+  String get report_sent => 'Report sent';
+
+  @override
+  String get report_queued => 'You are offline. The report will be sent later.';
+
+  @override
+  String get report_sign_in => 'Please sign in to report';
+
+  @override
+  String get report_failed => 'Could not send the report';
+
+  @override
+  String get legal_terms_t1 => 'Using PetNet';
+
+  @override
+  String get legal_terms_b1 =>
+      'PetNet connects shelters, owners and adopters in Algeria. It is a student project.';
+
+  @override
+  String get legal_terms_t2 => 'Your listings';
+
+  @override
+  String get legal_terms_b2 =>
+      'Post only animals in your care, with true information and your own photos. Selling animals is not allowed.';
+
+  @override
+  String get legal_terms_t3 => 'Adoption and foster';
+
+  @override
+  String get legal_terms_b3 =>
+      'PetNet does not take part in the agreement between users and does not guarantee an animal’s health or a user’s conduct. Meet and check before you decide.';
+
+  @override
+  String get legal_terms_t4 => 'Community Plus';
+
+  @override
+  String get legal_terms_b4 =>
+      'Payment is simulated in this version. An administrator approves each request.';
+
+  @override
+  String get legal_terms_t5 => 'Misuse';
+
+  @override
+  String get legal_terms_b5 =>
+      'Listings or accounts that break these terms may be removed.';
+
+  @override
+  String get legal_privacy_t1 => 'What we collect';
+
+  @override
+  String get legal_privacy_b1 =>
+      'Name, email, phone, wilaya, avatar, your listings and photos, requests, messages, reports, payment receipts you upload and a notification token.';
+
+  @override
+  String get legal_privacy_t2 => 'Who can see it';
+
+  @override
+  String get legal_privacy_b2 =>
+      'Signed-in users see your public profile and listings. Owners and shelters also show a contact phone. Your private email, phone and token are readable only by you and the project administrators.';
+
+  @override
+  String get legal_privacy_t3 => 'Where it is stored';
+
+  @override
+  String get legal_privacy_b3 =>
+      'On Google Firebase, with a copy on your phone for offline use. We never sell your data.';
+
+  @override
+  String get legal_privacy_t4 => 'Deleting your account';
+
+  @override
+  String get legal_privacy_b4 =>
+      'You can delete your account in the app. Your profile is removed and your listings are hidden. Messages already sent may remain visible to the other person.';
 }
