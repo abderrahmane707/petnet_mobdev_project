@@ -105,10 +105,10 @@ class ChoosePlanScreen extends StatelessWidget {
                   _feature(theme, l10n.plans_free_feat2),
                   _feature(theme, l10n.plans_free_feat3),
                   const SizedBox(height: 6),
-                  CustomButton(
-                    label: l10n.plans_current_plan,
-                    kind: ButtonKind.secondary,
-                    onPressed: () {},
+                  // A label, not a button: there is nothing to do on your own plan.
+                  Center(
+                    child: Text(l10n.plans_current_plan,
+                        style: theme.textTheme.titleSmall),
                   ),
                 ],
               ),

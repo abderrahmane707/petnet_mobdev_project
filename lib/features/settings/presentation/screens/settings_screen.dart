@@ -1,4 +1,5 @@
 
+import 'package:petnet_mobdev_project/core/utils/message_translator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -82,7 +83,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         messenger,
                         result.message.isEmpty
                             ? l10n.settings_language_error
-                            : result.message,
+                            : translateMessage(context, result.message),
                         isError: true,
                       );
                     }

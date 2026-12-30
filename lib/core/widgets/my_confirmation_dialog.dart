@@ -1,3 +1,4 @@
+import 'package:petnet_mobdev_project/core/utils/message_translator.dart';
 import 'package:flutter/material.dart';
 import 'custom_button.dart';
 
@@ -94,7 +95,7 @@ class MyConfirmationDialog extends StatelessWidget {
               children: [
                 Expanded(
                   child: CustomButton(
-                    label: cancelLabel,
+                    label: translateMessage(context, cancelLabel),
                     kind: ButtonKind.secondary,
                     onPressed: () {
                       Navigator.of(context).pop();
@@ -105,7 +106,7 @@ class MyConfirmationDialog extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: MyProgressButton(
-                    label: confirmLabel,
+                    label: translateMessage(context, confirmLabel),
                     kind: _isDanger
                         ? ButtonKind.destructive
                         : ButtonKind.primary,

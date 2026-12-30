@@ -1,3 +1,4 @@
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:petnet_mobdev_project/features/profile/data/models/my_animal_item.dart';
 import 'my_animal_photo.dart';
@@ -24,7 +25,7 @@ class MyAnimalTile extends StatelessWidget {
     final subtitle = [
       item.species,
       item.ageLabel,
-      if (item.isUrgent) 'Urgent',
+      if (item.isUrgent) AppLocalizations.of(context)!.tr_urgent,
     ].where((s) => s.isNotEmpty).join(' · ');
 
     return Card(

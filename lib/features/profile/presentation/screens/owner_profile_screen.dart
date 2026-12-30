@@ -1,3 +1,4 @@
+import 'package:petnet_mobdev_project/core/utils/message_translator.dart';
 import 'package:flutter/material.dart';
 import 'package:petnet_mobdev_project/core/services/image_storage_service.dart';
 import 'package:petnet_mobdev_project/features/profile/presentation/widgets/my_animal_photo.dart';
@@ -267,7 +268,7 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
                             child: Text(
                               state.message.isEmpty
                                   ? l10n.profile_my_animals_error
-                                  : state.message,
+                                  : translateMessage(context, state.message),
                               style: const TextStyle(color: Colors.red),
                             ),
                           ),

@@ -1,10 +1,11 @@
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:petnet_mobdev_project/core/database/mock_data.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_button.dart';
 
 /// Page 22 - Owner limit reached (bottom sheet).
-/// Called from PostAnimalScreen when ownerPostedCount >= ownerLimit.
+/// Called from PostAnimalScreen when the owner is at the limit.
 void showOwnerLimitSheet(BuildContext screenContext) {
   showModalBottomSheet(
     context: screenContext,
@@ -36,17 +37,17 @@ void showOwnerLimitSheet(BuildContext screenContext) {
                   const Icon(Icons.pets, size: 70, color: AppColors.primary),
             ),
             const SizedBox(height: 12),
-            Text('You reached $ownerLimit animals',
+            Text(AppLocalizations.of(sheetContext)!.tr_limit(ownerLimit),
                 style: theme.textTheme.titleLarge),
             const SizedBox(height: 6),
             Text(
-              'Mark one as adopted or remove one to post a new animal.',
+              AppLocalizations.of(sheetContext)!.tr_limit_body,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 20),
             CustomButton(
-              label: 'Go to my animals',
+              label: AppLocalizations.of(sheetContext)!.tr_go_animals,
               onPressed: () {
                 Navigator.pop(sheetContext); // close the sheet
                 Navigator.pop(screenContext); // leave Post an animal
@@ -54,7 +55,7 @@ void showOwnerLimitSheet(BuildContext screenContext) {
             ),
             TextButton(
               onPressed: () => Navigator.pop(sheetContext),
-              child: const Text('Close'),
+              child: Text(AppLocalizations.of(sheetContext)!.tr_close),
             ),
           ],
         ),

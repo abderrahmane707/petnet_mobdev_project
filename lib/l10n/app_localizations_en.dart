@@ -1614,4 +1614,309 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get legal_privacy_b4 =>
       'You can delete your account in the app. Your profile is removed and your listings are hidden. Messages already sent may remain visible to the other person.';
+
+  @override
+  String get share_with_friends => 'Share with friends';
+
+  @override
+  String share_animal_text(String name) {
+    return 'Meet $name, looking for a loving home on PetNet!';
+  }
+
+  @override
+  String get share_failed => 'Could not open sharing';
+
+  @override
+  String get contact_email_subject => 'PetNet - Contact';
+
+  @override
+  String contact_email_failed(String address) {
+    return 'No email app found. Write to $address';
+  }
+
+  @override
+  String get tr_name => 'Enter your full name';
+
+  @override
+  String get tr_name3 => 'Use at least 3 letters';
+
+  @override
+  String get tr_email => 'Enter your email';
+
+  @override
+  String get tr_email_bad => 'Enter a valid email';
+
+  @override
+  String get tr_password => 'Enter your password';
+
+  @override
+  String get tr_phone => 'Use 10 digits, like 0550123456';
+
+  @override
+  String get tr_location => 'Enter your location';
+
+  @override
+  String get tr_generic => 'Something went wrong, try again';
+
+  @override
+  String get tr_offline => 'No internet connection';
+
+  @override
+  String get tr_signin => 'Please sign in first';
+
+  @override
+  String get tr_animal_name => 'Enter the animal\'s name';
+
+  @override
+  String get tr_age => 'Enter a name and an age like \"2 years\"';
+
+  @override
+  String get tr_photo => 'Add at least one photo';
+
+  @override
+  String tr_limit(Object count) {
+    return 'You reached $count animals';
+  }
+
+  @override
+  String get tr_posted => 'Animal posted';
+
+  @override
+  String get tr_post_fail => 'Could not post the animal';
+
+  @override
+  String get tr_not_found => 'Animal not found';
+
+  @override
+  String get tr_deleted => 'Animal deleted';
+
+  @override
+  String get tr_delete_fail => 'Could not delete the animal';
+
+  @override
+  String get tr_adopted => 'Marked as adopted';
+
+  @override
+  String get tr_listing_ok => 'Listing updated';
+
+  @override
+  String get tr_connection => 'Check your connection and try again';
+
+  @override
+  String get tr_profile_ok => 'Profile updated';
+
+  @override
+  String get tr_profile_none => 'Profile not found';
+
+  @override
+  String get tr_profile_fail => 'Could not save the profile';
+
+  @override
+  String get tr_data_ok => 'Your data was deleted';
+
+  @override
+  String get tr_data_fail => 'Could not delete your data';
+
+  @override
+  String get tr_setting_fail => 'Could not save the setting';
+
+  @override
+  String get tr_req_none => 'Request not found';
+
+  @override
+  String get tr_req_accepted => 'Request accepted';
+
+  @override
+  String get tr_req_declined => 'Request declined';
+
+  @override
+  String get tr_req_fail => 'Could not update the request';
+
+  @override
+  String get tr_req_send_fail => 'Could not send the request';
+
+  @override
+  String get tr_req_type => 'Choose Adopt or Foster';
+
+  @override
+  String get tr_req_login => 'Please sign in to send a request';
+
+  @override
+  String get tr_no_owner => 'This animal has no owner account';
+
+  @override
+  String get tr_own => 'This is your own animal';
+
+  @override
+  String tr_pending_dup(Object name) {
+    return 'You already have a pending request for $name';
+  }
+
+  @override
+  String get tr_req_sent => 'Request sent';
+
+  @override
+  String get tr_saved => 'Saved';
+
+  @override
+  String get tr_unsaved => 'Removed from saved';
+
+  @override
+  String get tr_dialer => 'Could not open the dialer';
+
+  @override
+  String get tr_whatsapp => 'Could not open WhatsApp';
+
+  @override
+  String get tr_mail => 'Could not open an email app';
+
+  @override
+  String get tr_gallery => 'Could not open the gallery';
+
+  @override
+  String get tr_receipt_big =>
+      'Receipt must be 200 KB or smaller. Please choose a smaller image.';
+
+  @override
+  String get tr_receipt_fail => 'Could not pick the receipt image.';
+
+  @override
+  String get tr_sub_fail =>
+      'Could not submit subscription request. Check your connection.';
+
+  @override
+  String get tr_cancel => 'Cancel';
+
+  @override
+  String get tr_confirm => 'Confirm';
+
+  @override
+  String get tr_delete => 'Delete';
+
+  @override
+  String get tr_adoption => 'Adoption';
+
+  @override
+  String get tr_foster => 'Foster';
+
+  @override
+  String tr_for_animal(Object name) {
+    return 'for $name';
+  }
+
+  @override
+  String get tr_new => 'New';
+
+  @override
+  String get tr_decline => 'Decline';
+
+  @override
+  String get tr_accept => 'Accept';
+
+  @override
+  String get tr_accepted => 'Accepted';
+
+  @override
+  String get tr_declined => 'Declined';
+
+  @override
+  String get tr_no_requests => 'No requests yet';
+
+  @override
+  String get tr_limit_body =>
+      'Mark one as adopted or remove one to post a new animal.';
+
+  @override
+  String get tr_go_animals => 'Go to my animals';
+
+  @override
+  String get tr_close => 'Close';
+
+  @override
+  String get tr_published => 'LISTING PUBLISHED';
+
+  @override
+  String tr_now_on(Object name) {
+    return '$name is now on PetNet!';
+  }
+
+  @override
+  String get tr_live =>
+      'Your post is live. We hope the perfect family finds them very soon.';
+
+  @override
+  String get tr_view_post => 'View post';
+
+  @override
+  String get tr_back_home => 'Back to home';
+
+  @override
+  String get tr_edit_listing => 'Edit listing';
+
+  @override
+  String get tr_mark_adopted => 'Mark as adopted';
+
+  @override
+  String get tr_f_name => 'Name';
+
+  @override
+  String get tr_f_age => 'Age';
+
+  @override
+  String get tr_f_notes => 'Notes';
+
+  @override
+  String get tr_replace => 'Replace photos';
+
+  @override
+  String tr_new_photos(Object count) {
+    return '$count / 3 new photos';
+  }
+
+  @override
+  String get tr_save => 'Save';
+
+  @override
+  String get tr_my_animals => 'My animals';
+
+  @override
+  String get tr_load_fail => 'Could not load your animals';
+
+  @override
+  String get tr_retry => 'Retry';
+
+  @override
+  String get tr_none_posted => 'You have not posted any animal yet.';
+
+  @override
+  String tr_delete_q(Object name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get tr_no_undo => 'This cannot be undone.';
+
+  @override
+  String get tr_urgent => 'Urgent';
+
+  @override
+  String get tr_sub_active => 'Active subscription';
+
+  @override
+  String get tr_sub_rejected =>
+      'Previous request was rejected. You can submit a new one.';
+
+  @override
+  String get tr_sub_pending => 'Request pending admin approval';
+
+  @override
+  String get tr_receipt_ok => 'Receipt attached';
+
+  @override
+  String tr_tap_change(Object size) {
+    return '$size KB — tap to change';
+  }
+
+  @override
+  String get tr_sending => 'Submitting...';
 }

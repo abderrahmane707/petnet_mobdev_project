@@ -1,3 +1,4 @@
+import 'package:petnet_mobdev_project/core/utils/message_translator.dart';
 import 'package:flutter/material.dart';
 import 'package:petnet_mobdev_project/features/requests/data/models/request_item.dart';
 import 'package:petnet_mobdev_project/features/requests/logic/requests_cubit.dart';
@@ -108,7 +109,7 @@ class _AdopterProfileScreenState extends State<AdopterProfileScreen> {
                         Text(
                           profile.message.isEmpty
                               ? l10n.profile_load_error
-                              : profile.message,
+                              : translateMessage(context, profile.message),
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodyMedium,
                         ),
@@ -305,7 +306,7 @@ class _AdopterProfileScreenState extends State<AdopterProfileScreen> {
         padding: const EdgeInsets.symmetric(vertical: 16),
         child: Column(
           children: [
-            Text(savedState.message, style: theme.textTheme.bodyMedium),
+            Text(translateMessage(context, savedState.message), style: theme.textTheme.bodyMedium),
             const SizedBox(height: 8),
             TextButton(
               onPressed: () => context.read<SavedCubit>().load(),
@@ -464,7 +465,7 @@ class _AdopterProfileScreenState extends State<AdopterProfileScreen> {
     if (sent.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 24),
-        child: Text('No requests yet', style: theme.textTheme.bodySmall),
+        child: Text(AppLocalizations.of(context)!.tr_no_requests, style: theme.textTheme.bodySmall),
       );
     }
     return Column(
@@ -533,9 +534,9 @@ class _AdopterProfileScreenState extends State<AdopterProfileScreen> {
                     ? BadgeKind.urgent
                     : BadgeKind.pending,
             label: accepted
-                ? 'Accepted'
+                ? AppLocalizations.of(context)!.tr_accepted
                 : declined
-                    ? 'Declined'
+                    ? AppLocalizations.of(context)!.tr_declined
                     : null,
           ),
         ],

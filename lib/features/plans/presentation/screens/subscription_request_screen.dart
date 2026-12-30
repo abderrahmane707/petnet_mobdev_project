@@ -183,7 +183,7 @@ class _SubscriptionRequestScreenState extends State<SubscriptionRequestScreen> {
           Icons.check_circle_outline,
           AppColors.green,
           AppColors.greenSoft,
-          'Active subscription',
+          AppLocalizations.of(context)!.tr_sub_active,
         ),
       'expired' => (
           Icons.event_busy,
@@ -195,13 +195,13 @@ class _SubscriptionRequestScreenState extends State<SubscriptionRequestScreen> {
           Icons.error_outline,
           Colors.red,
           Colors.red.withValues(alpha: 0.08),
-          'Previous request was rejected. You can submit a new one.',
+          AppLocalizations.of(context)!.tr_sub_rejected,
         ),
       _ => (
           Icons.schedule,
           AppColors.pending,
           AppColors.pendingSoft,
-          'Request pending admin approval',
+          AppLocalizations.of(context)!.tr_sub_pending,
         ),
     };
 
@@ -294,7 +294,7 @@ class _SubscriptionRequestScreenState extends State<SubscriptionRequestScreen> {
                             style: theme.textTheme.titleLarge
                                 ?.copyWith(color: Colors.white)),
                         Text(
-                          '${PlanConfig.formattedPriceDa} / month',
+                          '${PlanConfig.formattedPriceDa} ${AppLocalizations.of(context)!.plans_per_month}',
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: _orange,
                             fontWeight: FontWeight.w700,
@@ -378,7 +378,7 @@ class _SubscriptionRequestScreenState extends State<SubscriptionRequestScreen> {
                     const SizedBox(height: 4),
                     Text(
                       _receiptBytes != null
-                          ? (_receiptName ?? 'Receipt attached')
+                          ? (_receiptName ?? AppLocalizations.of(context)!.tr_receipt_ok)
                           : l10n.sub_upload_title,
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: _receiptBytes != null
@@ -388,7 +388,7 @@ class _SubscriptionRequestScreenState extends State<SubscriptionRequestScreen> {
                     ),
                     Text(
                       _receiptBytes != null
-                          ? '${(_receiptBytes!.length / 1024).toStringAsFixed(0)} KB — tap to change'
+                          ? AppLocalizations.of(context)!.tr_tap_change((_receiptBytes!.length / 1024).toStringAsFixed(0))
                           : l10n.sub_upload_formats,
                       style: theme.textTheme.bodySmall,
                     ),
@@ -435,7 +435,7 @@ class _SubscriptionRequestScreenState extends State<SubscriptionRequestScreen> {
             const SizedBox(height: 18),
 
             CustomButton(
-              label: _submitting ? 'Submitting...' : l10n.sub_submit_button,
+              label: _submitting ? AppLocalizations.of(context)!.tr_sending : l10n.sub_submit_button,
               onPressed: _submitting ? () {} : _submit,
             ),
           ],

@@ -14,7 +14,6 @@ import 'package:petnet_mobdev_project/core/utils/return_result.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_text_field.dart';
 import 'package:petnet_mobdev_project/core/widgets/app_chip.dart';
-import 'package:petnet_mobdev_project/core/widgets/coming_soon.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_progress_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
@@ -278,13 +277,6 @@ class _PostAnimalScreenState extends State<PostAnimalScreen> {
           style: theme.textTheme.titleLarge?.copyWith(color: _brown),
         ),
         centerTitle: true,
-        actions: [
-          TextButton(
-            onPressed: () => comingSoon(context, l10n.post_save_draft),
-            child: Text(l10n.post_save_draft),
-          ),
-          const SizedBox(width: 8),
-        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),

@@ -3039,6 +3039,570 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can delete your account in the app. Your profile is removed and your listings are hidden. Messages already sent may remain visible to the other person.'**
   String get legal_privacy_b4;
+
+  /// No description provided for @share_with_friends.
+  ///
+  /// In en, this message translates to:
+  /// **'Share with friends'**
+  String get share_with_friends;
+
+  /// No description provided for @share_animal_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet {name}, looking for a loving home on PetNet!'**
+  String share_animal_text(String name);
+
+  /// No description provided for @share_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open sharing'**
+  String get share_failed;
+
+  /// No description provided for @contact_email_subject.
+  ///
+  /// In en, this message translates to:
+  /// **'PetNet - Contact'**
+  String get contact_email_subject;
+
+  /// No description provided for @contact_email_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'No email app found. Write to {address}'**
+  String contact_email_failed(String address);
+
+  /// No description provided for @tr_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your full name'**
+  String get tr_name;
+
+  /// No description provided for @tr_name3.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 3 letters'**
+  String get tr_name3;
+
+  /// No description provided for @tr_email.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email'**
+  String get tr_email;
+
+  /// No description provided for @tr_email_bad.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email'**
+  String get tr_email_bad;
+
+  /// No description provided for @tr_password.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password'**
+  String get tr_password;
+
+  /// No description provided for @tr_phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 10 digits, like 0550123456'**
+  String get tr_phone;
+
+  /// No description provided for @tr_location.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your location'**
+  String get tr_location;
+
+  /// No description provided for @tr_generic.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong, try again'**
+  String get tr_generic;
+
+  /// No description provided for @tr_offline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection'**
+  String get tr_offline;
+
+  /// No description provided for @tr_signin.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in first'**
+  String get tr_signin;
+
+  /// No description provided for @tr_animal_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the animal\'s name'**
+  String get tr_animal_name;
+
+  /// No description provided for @tr_age.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name and an age like \"2 years\"'**
+  String get tr_age;
+
+  /// No description provided for @tr_photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one photo'**
+  String get tr_photo;
+
+  /// No description provided for @tr_limit.
+  ///
+  /// In en, this message translates to:
+  /// **'You reached {count} animals'**
+  String tr_limit(Object count);
+
+  /// No description provided for @tr_posted.
+  ///
+  /// In en, this message translates to:
+  /// **'Animal posted'**
+  String get tr_posted;
+
+  /// No description provided for @tr_post_fail.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not post the animal'**
+  String get tr_post_fail;
+
+  /// No description provided for @tr_not_found.
+  ///
+  /// In en, this message translates to:
+  /// **'Animal not found'**
+  String get tr_not_found;
+
+  /// No description provided for @tr_deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Animal deleted'**
+  String get tr_deleted;
+
+  /// No description provided for @tr_delete_fail.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete the animal'**
+  String get tr_delete_fail;
+
+  /// No description provided for @tr_adopted.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as adopted'**
+  String get tr_adopted;
+
+  /// No description provided for @tr_listing_ok.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing updated'**
+  String get tr_listing_ok;
+
+  /// No description provided for @tr_connection.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again'**
+  String get tr_connection;
+
+  /// No description provided for @tr_profile_ok.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile updated'**
+  String get tr_profile_ok;
+
+  /// No description provided for @tr_profile_none.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile not found'**
+  String get tr_profile_none;
+
+  /// No description provided for @tr_profile_fail.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the profile'**
+  String get tr_profile_fail;
+
+  /// No description provided for @tr_data_ok.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data was deleted'**
+  String get tr_data_ok;
+
+  /// No description provided for @tr_data_fail.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete your data'**
+  String get tr_data_fail;
+
+  /// No description provided for @tr_setting_fail.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the setting'**
+  String get tr_setting_fail;
+
+  /// No description provided for @tr_req_none.
+  ///
+  /// In en, this message translates to:
+  /// **'Request not found'**
+  String get tr_req_none;
+
+  /// No description provided for @tr_req_accepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Request accepted'**
+  String get tr_req_accepted;
+
+  /// No description provided for @tr_req_declined.
+  ///
+  /// In en, this message translates to:
+  /// **'Request declined'**
+  String get tr_req_declined;
+
+  /// No description provided for @tr_req_fail.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update the request'**
+  String get tr_req_fail;
+
+  /// No description provided for @tr_req_send_fail.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the request'**
+  String get tr_req_send_fail;
+
+  /// No description provided for @tr_req_type.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Adopt or Foster'**
+  String get tr_req_type;
+
+  /// No description provided for @tr_req_login.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in to send a request'**
+  String get tr_req_login;
+
+  /// No description provided for @tr_no_owner.
+  ///
+  /// In en, this message translates to:
+  /// **'This animal has no owner account'**
+  String get tr_no_owner;
+
+  /// No description provided for @tr_own.
+  ///
+  /// In en, this message translates to:
+  /// **'This is your own animal'**
+  String get tr_own;
+
+  /// No description provided for @tr_pending_dup.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a pending request for {name}'**
+  String tr_pending_dup(Object name);
+
+  /// No description provided for @tr_req_sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent'**
+  String get tr_req_sent;
+
+  /// No description provided for @tr_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get tr_saved;
+
+  /// No description provided for @tr_unsaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from saved'**
+  String get tr_unsaved;
+
+  /// No description provided for @tr_dialer.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the dialer'**
+  String get tr_dialer;
+
+  /// No description provided for @tr_whatsapp.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open WhatsApp'**
+  String get tr_whatsapp;
+
+  /// No description provided for @tr_mail.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open an email app'**
+  String get tr_mail;
+
+  /// No description provided for @tr_gallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the gallery'**
+  String get tr_gallery;
+
+  /// No description provided for @tr_receipt_big.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt must be 200 KB or smaller. Please choose a smaller image.'**
+  String get tr_receipt_big;
+
+  /// No description provided for @tr_receipt_fail.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not pick the receipt image.'**
+  String get tr_receipt_fail;
+
+  /// No description provided for @tr_sub_fail.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not submit subscription request. Check your connection.'**
+  String get tr_sub_fail;
+
+  /// No description provided for @tr_cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get tr_cancel;
+
+  /// No description provided for @tr_confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get tr_confirm;
+
+  /// No description provided for @tr_delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get tr_delete;
+
+  /// No description provided for @tr_adoption.
+  ///
+  /// In en, this message translates to:
+  /// **'Adoption'**
+  String get tr_adoption;
+
+  /// No description provided for @tr_foster.
+  ///
+  /// In en, this message translates to:
+  /// **'Foster'**
+  String get tr_foster;
+
+  /// No description provided for @tr_for_animal.
+  ///
+  /// In en, this message translates to:
+  /// **'for {name}'**
+  String tr_for_animal(Object name);
+
+  /// No description provided for @tr_new.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get tr_new;
+
+  /// No description provided for @tr_decline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get tr_decline;
+
+  /// No description provided for @tr_accept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get tr_accept;
+
+  /// No description provided for @tr_accepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get tr_accepted;
+
+  /// No description provided for @tr_declined.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get tr_declined;
+
+  /// No description provided for @tr_no_requests.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests yet'**
+  String get tr_no_requests;
+
+  /// No description provided for @tr_limit_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark one as adopted or remove one to post a new animal.'**
+  String get tr_limit_body;
+
+  /// No description provided for @tr_go_animals.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to my animals'**
+  String get tr_go_animals;
+
+  /// No description provided for @tr_close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get tr_close;
+
+  /// No description provided for @tr_published.
+  ///
+  /// In en, this message translates to:
+  /// **'LISTING PUBLISHED'**
+  String get tr_published;
+
+  /// No description provided for @tr_now_on.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is now on PetNet!'**
+  String tr_now_on(Object name);
+
+  /// No description provided for @tr_live.
+  ///
+  /// In en, this message translates to:
+  /// **'Your post is live. We hope the perfect family finds them very soon.'**
+  String get tr_live;
+
+  /// No description provided for @tr_view_post.
+  ///
+  /// In en, this message translates to:
+  /// **'View post'**
+  String get tr_view_post;
+
+  /// No description provided for @tr_back_home.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to home'**
+  String get tr_back_home;
+
+  /// No description provided for @tr_edit_listing.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit listing'**
+  String get tr_edit_listing;
+
+  /// No description provided for @tr_mark_adopted.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as adopted'**
+  String get tr_mark_adopted;
+
+  /// No description provided for @tr_f_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get tr_f_name;
+
+  /// No description provided for @tr_f_age.
+  ///
+  /// In en, this message translates to:
+  /// **'Age'**
+  String get tr_f_age;
+
+  /// No description provided for @tr_f_notes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get tr_f_notes;
+
+  /// No description provided for @tr_replace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace photos'**
+  String get tr_replace;
+
+  /// No description provided for @tr_new_photos.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} / 3 new photos'**
+  String tr_new_photos(Object count);
+
+  /// No description provided for @tr_save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get tr_save;
+
+  /// No description provided for @tr_my_animals.
+  ///
+  /// In en, this message translates to:
+  /// **'My animals'**
+  String get tr_my_animals;
+
+  /// No description provided for @tr_load_fail.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your animals'**
+  String get tr_load_fail;
+
+  /// No description provided for @tr_retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get tr_retry;
+
+  /// No description provided for @tr_none_posted.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not posted any animal yet.'**
+  String get tr_none_posted;
+
+  /// No description provided for @tr_delete_q.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String tr_delete_q(Object name);
+
+  /// No description provided for @tr_no_undo.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone.'**
+  String get tr_no_undo;
+
+  /// No description provided for @tr_urgent.
+  ///
+  /// In en, this message translates to:
+  /// **'Urgent'**
+  String get tr_urgent;
+
+  /// No description provided for @tr_sub_active.
+  ///
+  /// In en, this message translates to:
+  /// **'Active subscription'**
+  String get tr_sub_active;
+
+  /// No description provided for @tr_sub_rejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous request was rejected. You can submit a new one.'**
+  String get tr_sub_rejected;
+
+  /// No description provided for @tr_sub_pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Request pending admin approval'**
+  String get tr_sub_pending;
+
+  /// No description provided for @tr_receipt_ok.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt attached'**
+  String get tr_receipt_ok;
+
+  /// No description provided for @tr_tap_change.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} KB — tap to change'**
+  String tr_tap_change(Object size);
+
+  /// No description provided for @tr_sending.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitting...'**
+  String get tr_sending;
 }
 
 class _AppLocalizationsDelegate

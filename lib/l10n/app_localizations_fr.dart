@@ -1627,4 +1627,306 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get legal_privacy_b4 =>
       'Vous pouvez supprimer votre compte dans l’application. Votre profil est supprimé et vos annonces sont masquées. Les messages déjà envoyés peuvent rester visibles pour l’autre personne.';
+
+  @override
+  String get share_with_friends => 'Partager avec des amis';
+
+  @override
+  String share_animal_text(String name) {
+    return 'Découvrez $name, à la recherche d’un foyer sur PetNet !';
+  }
+
+  @override
+  String get share_failed => 'Impossible d’ouvrir le partage';
+
+  @override
+  String get contact_email_subject => 'PetNet - Contact';
+
+  @override
+  String contact_email_failed(String address) {
+    return 'Aucune application e-mail. Écrivez à $address';
+  }
+
+  @override
+  String get tr_name => 'Saisissez votre nom complet';
+
+  @override
+  String get tr_name3 => 'Utilisez au moins 3 lettres';
+
+  @override
+  String get tr_email => 'Saisissez votre e-mail';
+
+  @override
+  String get tr_email_bad => 'Saisissez un e-mail valide';
+
+  @override
+  String get tr_password => 'Saisissez votre mot de passe';
+
+  @override
+  String get tr_phone => '10 chiffres, par ex. 0550123456';
+
+  @override
+  String get tr_location => 'Saisissez votre lieu';
+
+  @override
+  String get tr_generic => 'Une erreur est survenue, réessayez';
+
+  @override
+  String get tr_offline => 'Pas de connexion internet';
+
+  @override
+  String get tr_signin => 'Connectez-vous d\'abord';
+
+  @override
+  String get tr_animal_name => 'Saisissez le nom de l\'animal';
+
+  @override
+  String get tr_age => 'Saisissez un nom et un âge comme \"2 years\"';
+
+  @override
+  String get tr_photo => 'Ajoutez au moins une photo';
+
+  @override
+  String tr_limit(Object count) {
+    return 'Limite de $count animaux atteinte';
+  }
+
+  @override
+  String get tr_posted => 'Animal publié';
+
+  @override
+  String get tr_post_fail => 'Publication impossible';
+
+  @override
+  String get tr_not_found => 'Animal introuvable';
+
+  @override
+  String get tr_deleted => 'Animal supprimé';
+
+  @override
+  String get tr_delete_fail => 'Suppression impossible';
+
+  @override
+  String get tr_adopted => 'Marqué comme adopté';
+
+  @override
+  String get tr_listing_ok => 'Annonce mise à jour';
+
+  @override
+  String get tr_connection => 'Vérifiez la connexion et réessayez';
+
+  @override
+  String get tr_profile_ok => 'Profil mis à jour';
+
+  @override
+  String get tr_profile_none => 'Profil introuvable';
+
+  @override
+  String get tr_profile_fail => 'Enregistrement du profil impossible';
+
+  @override
+  String get tr_data_ok => 'Vos données ont été supprimées';
+
+  @override
+  String get tr_data_fail => 'Suppression des données impossible';
+
+  @override
+  String get tr_setting_fail => 'Réglage non enregistré';
+
+  @override
+  String get tr_req_none => 'Demande introuvable';
+
+  @override
+  String get tr_req_accepted => 'Demande acceptée';
+
+  @override
+  String get tr_req_declined => 'Demande refusée';
+
+  @override
+  String get tr_req_fail => 'Mise à jour de la demande impossible';
+
+  @override
+  String get tr_req_send_fail => 'Envoi de la demande impossible';
+
+  @override
+  String get tr_req_type => 'Choisissez adoption ou accueil';
+
+  @override
+  String get tr_req_login => 'Connectez-vous pour envoyer une demande';
+
+  @override
+  String get tr_no_owner => 'Cet animal n\'a pas de compte propriétaire';
+
+  @override
+  String get tr_own => 'C\'est votre propre animal';
+
+  @override
+  String tr_pending_dup(Object name) {
+    return 'Vous avez déjà une demande en attente pour $name';
+  }
+
+  @override
+  String get tr_req_sent => 'Demande envoyée';
+
+  @override
+  String get tr_saved => 'Enregistré';
+
+  @override
+  String get tr_unsaved => 'Retiré des favoris';
+
+  @override
+  String get tr_dialer => 'Impossible d\'ouvrir le téléphone';
+
+  @override
+  String get tr_whatsapp => 'Impossible d\'ouvrir WhatsApp';
+
+  @override
+  String get tr_mail => 'Aucune application e-mail';
+
+  @override
+  String get tr_gallery => 'Impossible d\'ouvrir la galerie';
+
+  @override
+  String get tr_receipt_big => 'Le reçu doit faire 200 Ko au maximum.';
+
+  @override
+  String get tr_receipt_fail => 'Impossible de choisir le reçu';
+
+  @override
+  String get tr_sub_fail => 'Envoi impossible. Vérifiez la connexion.';
+
+  @override
+  String get tr_cancel => 'Annuler';
+
+  @override
+  String get tr_confirm => 'Confirmer';
+
+  @override
+  String get tr_delete => 'Supprimer';
+
+  @override
+  String get tr_adoption => 'Adoption';
+
+  @override
+  String get tr_foster => 'Famille d\'accueil';
+
+  @override
+  String tr_for_animal(Object name) {
+    return 'pour $name';
+  }
+
+  @override
+  String get tr_new => 'Nouveau';
+
+  @override
+  String get tr_decline => 'Refuser';
+
+  @override
+  String get tr_accept => 'Accepter';
+
+  @override
+  String get tr_accepted => 'Acceptée';
+
+  @override
+  String get tr_declined => 'Refusée';
+
+  @override
+  String get tr_no_requests => 'Aucune demande';
+
+  @override
+  String get tr_limit_body => 'Marquez-en un comme adopté ou supprimez-en un.';
+
+  @override
+  String get tr_go_animals => 'Voir mes animaux';
+
+  @override
+  String get tr_close => 'Fermer';
+
+  @override
+  String get tr_published => 'ANNONCE PUBLIÉE';
+
+  @override
+  String tr_now_on(Object name) {
+    return '$name est maintenant sur PetNet !';
+  }
+
+  @override
+  String get tr_live =>
+      'Votre annonce est en ligne. Une famille la trouvera vite, espérons-le.';
+
+  @override
+  String get tr_view_post => 'Voir l\'annonce';
+
+  @override
+  String get tr_back_home => 'Retour à l\'accueil';
+
+  @override
+  String get tr_edit_listing => 'Modifier l\'annonce';
+
+  @override
+  String get tr_mark_adopted => 'Marquer comme adopté';
+
+  @override
+  String get tr_f_name => 'Nom';
+
+  @override
+  String get tr_f_age => 'Âge';
+
+  @override
+  String get tr_f_notes => 'Notes';
+
+  @override
+  String get tr_replace => 'Remplacer les photos';
+
+  @override
+  String tr_new_photos(Object count) {
+    return '$count / 3 nouvelles photos';
+  }
+
+  @override
+  String get tr_save => 'Enregistrer';
+
+  @override
+  String get tr_my_animals => 'Mes animaux';
+
+  @override
+  String get tr_load_fail => 'Impossible de charger vos animaux';
+
+  @override
+  String get tr_retry => 'Réessayer';
+
+  @override
+  String get tr_none_posted => 'Vous n\'avez encore publié aucun animal.';
+
+  @override
+  String tr_delete_q(Object name) {
+    return 'Supprimer $name ?';
+  }
+
+  @override
+  String get tr_no_undo => 'Action irréversible.';
+
+  @override
+  String get tr_urgent => 'Urgent';
+
+  @override
+  String get tr_sub_active => 'Abonnement actif';
+
+  @override
+  String get tr_sub_rejected =>
+      'Demande précédente refusée. Vous pouvez en envoyer une autre.';
+
+  @override
+  String get tr_sub_pending => 'Demande en attente d\'approbation';
+
+  @override
+  String get tr_receipt_ok => 'Reçu joint';
+
+  @override
+  String tr_tap_change(Object size) {
+    return '$size Ko — toucher pour changer';
+  }
+
+  @override
+  String get tr_sending => 'Envoi...';
 }

@@ -1,3 +1,4 @@
+import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:petnet_mobdev_project/core/services/image_storage_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -69,7 +70,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final path = await ImageStorageService.pickFromGallery();
     if (path == null || cubit.state.user.id.isEmpty) return;
     final result = await cubit.save(cubit.state.user.copyWith(avatar: path));
-    messenger.showSnackBar(SnackBar(content: Text(result.message)));
+    MySnackBar.showOn(messenger, result.message, isError: !result.state);
     if (mounted) setState(() {});
   }
 

@@ -182,7 +182,6 @@ const kMockConversations = [
   ),
 ];
 
-int ownerPostedCount = 4;       // demo: the next post hits the limit
 const int ownerLimit = 5;
 
 /// Requests shown on the Dashboard and on Incoming requests (Received tab).

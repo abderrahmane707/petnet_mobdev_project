@@ -21,6 +21,21 @@ Future<ReturnResult> callNumber(String phone) async {
   }
 }
 
+/// Opens the mail app with a new message to [to].
+Future<ReturnResult> sendEmail(String to, {String subject = ''}) async {
+  try {
+    final launched = await launchUrl(
+      // Built by hand: queryParameters would show spaces as "+".
+      Uri.parse('mailto:$to?subject=${Uri.encodeComponent(subject)}'),
+      mode: LaunchMode.externalApplication,
+    );
+    if (!launched) return const ReturnResult.fail('Could not open an email app');
+    return const ReturnResult.ok();
+  } catch (_) {
+    return const ReturnResult.fail('Could not open an email app');
+  }
+}
+
 Future<ReturnResult> openWhatsApp(String phone) async {
   final digits = phone.replaceAll(RegExp(r'\D'), '');
   if (digits.isEmpty) {

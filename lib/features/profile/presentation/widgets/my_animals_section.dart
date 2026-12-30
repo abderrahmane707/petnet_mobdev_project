@@ -1,3 +1,4 @@
+import 'package:petnet_mobdev_project/core/utils/message_translator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_confirmation_dialog.dart';
@@ -82,20 +83,20 @@ class _MyAnimalsSectionState extends State<MyAnimalsSection> {
                 children: [
                   Text(
                     state.message.isEmpty
-                        ? 'Could not load your animals'
-                        : state.message,
+                        ? AppLocalizations.of(context)!.tr_load_fail
+                        : translateMessage(context, state.message),
                     style: const TextStyle(color: Colors.red),
                   ),
                   TextButton(
                     onPressed: () => context.read<MyAnimalsCubit>().load(),
-                    child: const Text('Retry'),
+                    child: Text(AppLocalizations.of(context)!.tr_retry),
                   ),
                 ],
               )
             else if (state.items.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 16),
-                child: Text('You have not posted any animal yet.'),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                child: Text(AppLocalizations.of(context)!.tr_none_posted),
               )
             else
               for (final item in state.items)
@@ -108,8 +109,8 @@ class _MyAnimalsSectionState extends State<MyAnimalsSection> {
                   onDelete: () => MyConfirmationDialog.show(
                     context,
                     dialogType: 'delete',
-                    title: 'Delete ${item.name}?',
-                    message: 'This cannot be undone.',
+                    title: AppLocalizations.of(context)!.tr_delete_q(item.name),
+                    message: AppLocalizations.of(context)!.tr_no_undo,
                     confirmLabel: 'Delete',
                     onConfirm: () async {
                       final result = await context

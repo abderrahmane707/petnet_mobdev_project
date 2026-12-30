@@ -1624,4 +1624,304 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get legal_privacy_b4 =>
       'يمكنك حذف حسابك من التطبيق. يُحذف ملفك وتُخفى إعلاناتك. قد تبقى الرسائل المرسلة ظاهرة للطرف الآخر.';
+
+  @override
+  String get share_with_friends => 'شارك مع الأصدقاء';
+
+  @override
+  String share_animal_text(String name) {
+    return 'تعرّف على $name، يبحث عن بيت دافئ على PetNet!';
+  }
+
+  @override
+  String get share_failed => 'تعذّر فتح المشاركة';
+
+  @override
+  String get contact_email_subject => 'PetNet - تواصل';
+
+  @override
+  String contact_email_failed(String address) {
+    return 'لا يوجد تطبيق بريد. راسلنا على $address';
+  }
+
+  @override
+  String get tr_name => 'أدخل اسمك الكامل';
+
+  @override
+  String get tr_name3 => 'استعمل 3 أحرف على الأقل';
+
+  @override
+  String get tr_email => 'أدخل بريدك الإلكتروني';
+
+  @override
+  String get tr_email_bad => 'أدخل بريدا إلكترونيا صحيحا';
+
+  @override
+  String get tr_password => 'أدخل كلمة المرور';
+
+  @override
+  String get tr_phone => 'استعمل 10 أرقام مثل 0550123456';
+
+  @override
+  String get tr_location => 'أدخل موقعك';
+
+  @override
+  String get tr_generic => 'حدث خطأ، حاول مجددا';
+
+  @override
+  String get tr_offline => 'لا يوجد اتصال بالإنترنت';
+
+  @override
+  String get tr_signin => 'سجّل الدخول أولا';
+
+  @override
+  String get tr_animal_name => 'أدخل اسم الحيوان';
+
+  @override
+  String get tr_age => 'أدخل الاسم وعمرا مثل \"2 years\"';
+
+  @override
+  String get tr_photo => 'أضف صورة واحدة على الأقل';
+
+  @override
+  String tr_limit(Object count) {
+    return 'بلغت الحد: $count حيوانات';
+  }
+
+  @override
+  String get tr_posted => 'تم نشر الحيوان';
+
+  @override
+  String get tr_post_fail => 'تعذّر نشر الحيوان';
+
+  @override
+  String get tr_not_found => 'الحيوان غير موجود';
+
+  @override
+  String get tr_deleted => 'تم حذف الحيوان';
+
+  @override
+  String get tr_delete_fail => 'تعذّر حذف الحيوان';
+
+  @override
+  String get tr_adopted => 'تم تعليمه كمتبنى';
+
+  @override
+  String get tr_listing_ok => 'تم تحديث الإعلان';
+
+  @override
+  String get tr_connection => 'تحقق من الاتصال وحاول مجددا';
+
+  @override
+  String get tr_profile_ok => 'تم تحديث الملف';
+
+  @override
+  String get tr_profile_none => 'الملف غير موجود';
+
+  @override
+  String get tr_profile_fail => 'تعذّر حفظ الملف';
+
+  @override
+  String get tr_data_ok => 'تم حذف بياناتك';
+
+  @override
+  String get tr_data_fail => 'تعذّر حذف بياناتك';
+
+  @override
+  String get tr_setting_fail => 'تعذّر حفظ الإعداد';
+
+  @override
+  String get tr_req_none => 'الطلب غير موجود';
+
+  @override
+  String get tr_req_accepted => 'تم قبول الطلب';
+
+  @override
+  String get tr_req_declined => 'تم رفض الطلب';
+
+  @override
+  String get tr_req_fail => 'تعذّر تحديث الطلب';
+
+  @override
+  String get tr_req_send_fail => 'تعذّر إرسال الطلب';
+
+  @override
+  String get tr_req_type => 'اختر التبني أو الرعاية';
+
+  @override
+  String get tr_req_login => 'سجّل الدخول لإرسال طلب';
+
+  @override
+  String get tr_no_owner => 'لا يوجد حساب لصاحب هذا الحيوان';
+
+  @override
+  String get tr_own => 'هذا حيوانك';
+
+  @override
+  String tr_pending_dup(Object name) {
+    return 'لديك طلب معلّق من أجل $name';
+  }
+
+  @override
+  String get tr_req_sent => 'تم إرسال الطلب';
+
+  @override
+  String get tr_saved => 'تم الحفظ';
+
+  @override
+  String get tr_unsaved => 'أزيل من المحفوظات';
+
+  @override
+  String get tr_dialer => 'تعذّر فتح تطبيق الاتصال';
+
+  @override
+  String get tr_whatsapp => 'تعذّر فتح واتساب';
+
+  @override
+  String get tr_mail => 'تعذّر فتح تطبيق البريد';
+
+  @override
+  String get tr_gallery => 'تعذّر فتح المعرض';
+
+  @override
+  String get tr_receipt_big => 'يجب ألا يتجاوز الوصل 200 كيلوبايت';
+
+  @override
+  String get tr_receipt_fail => 'تعذّر اختيار صورة الوصل';
+
+  @override
+  String get tr_sub_fail => 'تعذّر إرسال الطلب، تحقق من الاتصال';
+
+  @override
+  String get tr_cancel => 'إلغاء';
+
+  @override
+  String get tr_confirm => 'تأكيد';
+
+  @override
+  String get tr_delete => 'حذف';
+
+  @override
+  String get tr_adoption => 'تبني';
+
+  @override
+  String get tr_foster => 'رعاية مؤقتة';
+
+  @override
+  String tr_for_animal(Object name) {
+    return 'من أجل $name';
+  }
+
+  @override
+  String get tr_new => 'جديد';
+
+  @override
+  String get tr_decline => 'رفض';
+
+  @override
+  String get tr_accept => 'قبول';
+
+  @override
+  String get tr_accepted => 'مقبول';
+
+  @override
+  String get tr_declined => 'مرفوض';
+
+  @override
+  String get tr_no_requests => 'لا توجد طلبات بعد';
+
+  @override
+  String get tr_limit_body => 'علّم أحدها كمتبنى أو احذفه لنشر حيوان جديد';
+
+  @override
+  String get tr_go_animals => 'الذهاب إلى حيواناتي';
+
+  @override
+  String get tr_close => 'إغلاق';
+
+  @override
+  String get tr_published => 'تم نشر الإعلان';
+
+  @override
+  String tr_now_on(Object name) {
+    return '$name متاح الآن على PetNet!';
+  }
+
+  @override
+  String get tr_live => 'إعلانك منشور، نتمنى أن يجد عائلة قريبا';
+
+  @override
+  String get tr_view_post => 'عرض الإعلان';
+
+  @override
+  String get tr_back_home => 'العودة للرئيسية';
+
+  @override
+  String get tr_edit_listing => 'تعديل الإعلان';
+
+  @override
+  String get tr_mark_adopted => 'تعليم كمتبنى';
+
+  @override
+  String get tr_f_name => 'الاسم';
+
+  @override
+  String get tr_f_age => 'العمر';
+
+  @override
+  String get tr_f_notes => 'ملاحظات';
+
+  @override
+  String get tr_replace => 'استبدال الصور';
+
+  @override
+  String tr_new_photos(Object count) {
+    return '$count / 3 صور جديدة';
+  }
+
+  @override
+  String get tr_save => 'حفظ';
+
+  @override
+  String get tr_my_animals => 'حيواناتي';
+
+  @override
+  String get tr_load_fail => 'تعذّر تحميل حيواناتك';
+
+  @override
+  String get tr_retry => 'إعادة المحاولة';
+
+  @override
+  String get tr_none_posted => 'لم تنشر أي حيوان بعد';
+
+  @override
+  String tr_delete_q(Object name) {
+    return 'حذف $name؟';
+  }
+
+  @override
+  String get tr_no_undo => 'لا يمكن التراجع';
+
+  @override
+  String get tr_urgent => 'عاجل';
+
+  @override
+  String get tr_sub_active => 'اشتراك نشط';
+
+  @override
+  String get tr_sub_rejected => 'رُفض الطلب السابق، يمكنك إرسال طلب جديد';
+
+  @override
+  String get tr_sub_pending => 'الطلب في انتظار الموافقة';
+
+  @override
+  String get tr_receipt_ok => 'تم إرفاق الوصل';
+
+  @override
+  String tr_tap_change(Object size) {
+    return '$size كيلوبايت — اضغط للتغيير';
+  }
+
+  @override
+  String get tr_sending => 'جار الإرسال...';
 }

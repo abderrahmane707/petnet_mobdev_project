@@ -1,3 +1,5 @@
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
+import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:petnet_mobdev_project/core/database/db_helper.dart';
@@ -19,12 +21,12 @@ Future<void> showListingOptions(BuildContext context, String id) async {
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         ListTile(
           leading: const Icon(Icons.edit_outlined),
-          title: const Text('Edit listing'),
+          title: Text(AppLocalizations.of(context)!.tr_edit_listing),
           onTap: () => Navigator.pop(sheet, 'edit'),
         ),
         ListTile(
           leading: const Icon(Icons.check_circle_outline),
-          title: const Text('Mark as adopted'),
+          title: Text(AppLocalizations.of(context)!.tr_mark_adopted),
           onTap: () => Navigator.pop(sheet, 'adopted'),
         ),
       ]),
@@ -39,7 +41,7 @@ Future<void> showListingOptions(BuildContext context, String id) async {
         MaterialPageRoute(builder: (_) => EditListingScreen(row: rows.first)));
   } else {
     final result = await ListingCloud().markAdopted(id);
-    messenger.showSnackBar(SnackBar(content: Text(result.message)));
+    MySnackBar.showOn(messenger, result.message, isError: !result.state);
   }
   await myAnimals.load();
   await animals.load();
@@ -91,24 +93,24 @@ class _EditListingScreenState extends State<EditListingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Edit listing')),
+      appBar: AppBar(title: Text(AppLocalizations.of(context)!.tr_edit_listing)),
       body: ListView(padding: const EdgeInsets.all(20), children: [
         TextField(
             controller: _name,
-            decoration: const InputDecoration(labelText: 'Name')),
+            decoration: InputDecoration(labelText: AppLocalizations.of(context)!.tr_f_name)),
         TextField(
             controller: _age,
-            decoration: const InputDecoration(labelText: 'Age')),
+            decoration: InputDecoration(labelText: AppLocalizations.of(context)!.tr_f_age)),
         TextField(
             controller: _notes,
             maxLines: 4,
-            decoration: const InputDecoration(labelText: 'Notes')),
+            decoration: InputDecoration(labelText: AppLocalizations.of(context)!.tr_f_notes)),
         const SizedBox(height: 16),
         OutlinedButton.icon(
           icon: const Icon(Icons.photo_library_outlined),
           label: Text(_photos.isEmpty
-              ? 'Replace photos'
-              : '${_photos.length} / 3 new photos'),
+              ? AppLocalizations.of(context)!.tr_replace
+              : AppLocalizations.of(context)!.tr_new_photos(_photos.length)),
           onPressed: () async {
             if (_photos.length >= 3) return;
             final path = await ImageStorageService.pickFromGallery();
@@ -116,7 +118,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
           },
         ),
         const SizedBox(height: 20),
-        MyProgressButton(label: 'Save', onPressed: _save),
+        MyProgressButton(label: AppLocalizations.of(context)!.tr_save, onPressed: _save),
       ]),
     );
   }

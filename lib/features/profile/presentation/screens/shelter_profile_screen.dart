@@ -1,3 +1,4 @@
+import 'package:petnet_mobdev_project/core/utils/message_translator.dart';
 import 'package:flutter/material.dart';
 import 'package:petnet_mobdev_project/core/services/image_storage_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -117,7 +118,7 @@ class _ShelterProfileScreenState extends State<ShelterProfileScreen> {
         child: Center(
           child: Column(
             children: [
-              Text(savedState.message, style: theme.textTheme.bodyMedium),
+              Text(translateMessage(context, savedState.message), style: theme.textTheme.bodyMedium),
               const SizedBox(height: 8),
               TextButton(
                 onPressed: () => context.read<SavedCubit>().load(),
@@ -321,7 +322,7 @@ class _ShelterProfileScreenState extends State<ShelterProfileScreen> {
                     Text(
                       profile.message.isEmpty
                           ? l10n.profile_load_error
-                          : profile.message,
+                          : translateMessage(context, profile.message),
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyMedium,
                     ),

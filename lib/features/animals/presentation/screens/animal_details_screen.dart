@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
+import 'package:petnet_mobdev_project/core/services/share_service.dart';
 import 'package:petnet_mobdev_project/core/database/db_helper.dart';
 import 'package:petnet_mobdev_project/core/router/chat_launcher.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
@@ -23,7 +24,6 @@ import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
 import 'package:petnet_mobdev_project/core/widgets/app_chip.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
-import 'package:petnet_mobdev_project/core/widgets/coming_soon.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_button.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
@@ -252,7 +252,7 @@ class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
                             const SizedBox(width: 8),
                             RoundIconButton(
                               icon: Icons.share_outlined,
-                              onTap: () => comingSoon(context, l10n.details_share),
+                              onTap: () => shareAnimal(context, a),
                             ),
                             if (a.ownerId !=
                                 FirebaseAuth.instance.currentUser?.uid) ...[

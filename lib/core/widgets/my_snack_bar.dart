@@ -1,3 +1,4 @@
+import 'package:petnet_mobdev_project/core/utils/message_translator.dart';
 import 'package:flutter/material.dart';
 
 class MySnackBar {
@@ -23,7 +24,9 @@ class MySnackBar {
       ..clearSnackBars()
       ..showSnackBar(
         SnackBar(
-          content: Text(message),
+          content: Builder(
+            builder: (context) => Text(translateMessage(context, message)),
+          ),
           behavior: SnackBarBehavior.floating,
           backgroundColor: isError ? _red : _green,
           duration: Duration(seconds: isError ? 6 : 2),

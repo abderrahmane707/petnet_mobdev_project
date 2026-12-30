@@ -10,7 +10,6 @@ import 'package:petnet_mobdev_project/core/services/sync/sync_controller.dart';
 import 'package:petnet_mobdev_project/core/widgets/offline_banner.dart';
 import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'package:petnet_mobdev_project/features/settings/logic/settings_state.dart';
-import 'package:get_it/get_it.dart';
 
 import 'package:petnet_mobdev_project/features/messages/logic/messages_cubit.dart';
 import 'package:petnet_mobdev_project/core/config/service_locator.dart';
@@ -22,8 +21,6 @@ import 'package:petnet_mobdev_project/features/auth/presentation/screens/splash_
 import 'package:petnet_mobdev_project/features/messages/logic/notifications_cubit.dart';
 import 'package:petnet_mobdev_project/features/organizations/logic/directory_cubit.dart';
 import 'package:petnet_mobdev_project/firebase_options.dart';
-import 'package:petnet_mobdev_project/features/profile/data/models/user_model.dart';
-import 'package:petnet_mobdev_project/features/profile/data/repositories/profile_repository.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/my_animals_cubit.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/profile_cubit.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/profile_state.dart';
@@ -43,21 +40,6 @@ Future<void> main() async {
   // twice before: in main and in setupLocator, which makes GetIt throw).
   setupLocator();
 
-  // TEMP (delete when A's sign up/sign in call ProfileRepository.create /
-  // setCurrent): makes sure a current user exists so Profile and
-  // "My animals" work before real sign in is wired.
-  final profileRepo = GetIt.I<ProfileRepository>();
-  await profileRepo.create(
-    const UserModel(
-      id: 'demo_shelter',
-      name: 'Refuge El Rifq',
-      email: 'shelter@petnet.dz',
-      phone: '0550000000',
-      wilaya: 'Alger',
-      role: 'shelter',
-      orgName: 'Refuge El Rifq',
-    ),
-  );
   runApp(const PetNetApp());
 
   // Permission, token, handlers and topic. Not awaited: never delays startup.

@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
-import 'package:petnet_mobdev_project/core/widgets/coming_soon.dart';
+import 'package:petnet_mobdev_project/core/services/share_service.dart';
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_button.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'animal_details_screen.dart';
@@ -39,7 +40,7 @@ class ListingPublishedScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                'LISTING PUBLISHED',
+                AppLocalizations.of(context)!.tr_published,
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: AppColors.green,
                   fontWeight: FontWeight.w700,
@@ -48,19 +49,19 @@ class ListingPublishedScreen extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                '${animal.name} is now on PetNet!',
+                AppLocalizations.of(context)!.tr_now_on(animal.name),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.headlineSmall,
               ),
               const SizedBox(height: 8),
               Text(
-                'Your post is live. We hope the perfect family finds them very soon.',
+                AppLocalizations.of(context)!.tr_live,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall,
               ),
               const SizedBox(height: 28),
               CustomButton(
-                label: 'View post',
+                label: AppLocalizations.of(context)!.tr_view_post,
                 onPressed: () => Navigator.push(
                   context,
                   MaterialPageRoute(
@@ -70,13 +71,13 @@ class ListingPublishedScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               CustomButton(
-                label: 'Share with friends',
+                label: AppLocalizations.of(context)!.share_with_friends,
                 kind: ButtonKind.secondary,
-                onPressed: () => comingSoon(context, 'Share'),
+                onPressed: () => shareAnimal(context, animal),
               ),
               TextButton(
                 onPressed: () => _backHome(context),
-                child: const Text('Back to home'),
+                child: Text(AppLocalizations.of(context)!.tr_back_home),
               ),
             ],
           ),

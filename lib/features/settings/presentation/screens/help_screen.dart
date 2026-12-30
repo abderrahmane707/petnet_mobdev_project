@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
-import 'package:petnet_mobdev_project/core/widgets/coming_soon.dart';
+import 'package:petnet_mobdev_project/core/config/app_contact.dart';
+import 'package:petnet_mobdev_project/core/services/external_launcher.dart';
 import 'package:petnet_mobdev_project/core/widgets/petnet_logo.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
 import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
@@ -97,6 +98,20 @@ class _HelpScreenState extends State<HelpScreen> {
 
   // ---------- Privacy ----------
 
+  Future<void> _contact(AppLocalizations l10n) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final result = await sendEmail(
+      AppContact.email,
+      subject: l10n.contact_email_subject,
+    );
+    // No mail app: show the address so it can still be written down.
+    if (!result.state) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.contact_email_failed(AppContact.email))),
+      );
+    }
+  }
+
   List<Widget> _privacyContent(ThemeData theme, AppLocalizations l10n) {
     final legal = [
       l10n.help_legal_terms,
@@ -136,9 +151,8 @@ class _HelpScreenState extends State<HelpScreen> {
       _card([
         for (var i = 0; i < legal.length; i++) ...[
           InkWell(
-            // Contact PetNet (index 2) is a Day 8 task.
             onTap: () => i == 2
-                ? comingSoon(context, legal[i])
+                ? _contact(l10n)
                 : Navigator.push(
                     context,
                     MaterialPageRoute(

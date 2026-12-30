@@ -1,4 +1,6 @@
 
+import 'package:petnet_mobdev_project/core/utils/message_translator.dart';
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:petnet_mobdev_project/features/requests/data/models/request_item.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
@@ -46,7 +48,7 @@ class RequestCard extends StatelessWidget {
                   children: [
                     Text(request.requesterName,
                         style: theme.textTheme.titleSmall),
-                    Text('for ${request.animalName} \u00b7 ${request.type}',
+                    Text('${AppLocalizations.of(context)!.tr_for_animal(request.animalName)} \u00b7 ${translateMessage(context, request.type)}',
                         style: theme.textTheme.bodySmall),
                   ],
                 ),
@@ -58,7 +60,7 @@ class RequestCard extends StatelessWidget {
                   color: AppColors.primary.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Text('New',
+                child: Text(AppLocalizations.of(context)!.tr_new,
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: AppColors.primary,
                       fontWeight: FontWeight.w700,
@@ -81,14 +83,14 @@ class RequestCard extends StatelessWidget {
             children: [
               Expanded(
                 child: CustomButton(
-                  label: 'Decline',
+                  label: AppLocalizations.of(context)!.tr_decline,
                   kind: ButtonKind.secondary,
                   onPressed: onDecline,
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: CustomButton(label: 'Accept', onPressed: onAccept),
+                child: CustomButton(label: AppLocalizations.of(context)!.tr_accept, onPressed: onAccept),
               ),
             ],
           ),

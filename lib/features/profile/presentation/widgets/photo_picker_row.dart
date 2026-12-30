@@ -1,3 +1,4 @@
+import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:petnet_mobdev_project/core/services/image_storage_service.dart';
 
@@ -28,12 +29,8 @@ class PhotoPickerRow extends StatelessWidget {
       final path = await ImageStorageService.pickFromGallery();
       if (path != null) onChanged([...photos, path]);
     } catch (_) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: const Text('Could not open the gallery'),
-          backgroundColor: Colors.red.shade700,
-        ),
-      );
+      MySnackBar.showOn(messenger, 'Could not open the gallery',
+          isError: true);
     }
   }
 
