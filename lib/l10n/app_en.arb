@@ -236,6 +236,7 @@
   "profile_stat_animals": "Animals",
   "profile_stat_adopted": "Adopted",
   "profile_stat_available": "Available",
+  "profile_our_animals": "Our animals",
   "profile_shelter_dashboard": "Shelter dashboard",
   "profile_about_us": "About us",
 
@@ -353,7 +354,8 @@
   "dashboard_caught_up": "You're all caught up",
   "dashboard_post_animal": "Post an animal",
   "dashboard_free_plan_badge": "FREE PLAN",
-  "dashboard_free_plan_usage": "2 of 2 free animals used",
+  "dashboard_free_plan_usage": "{used} of {limit} free animals used",
+  "@dashboard_free_plan_usage": {"placeholders": {"used": {"type": "int"}, "limit": {"type": "int"}}},
   "dashboard_subscribe_cta": "Subscribe for {count} or more animals",
   "@dashboard_subscribe_cta": {"placeholders": {"count": {"type": "int"}}},
   "dashboard_plus_badge": "COMMUNITY PLUS",

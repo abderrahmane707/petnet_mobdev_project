@@ -555,6 +555,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_stat_available => 'Available';
 
   @override
+  String get profile_our_animals => 'Our animals';
+
+  @override
   String get profile_shelter_dashboard => 'Shelter dashboard';
 
   @override
@@ -868,7 +871,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboard_free_plan_badge => 'FREE PLAN';
 
   @override
-  String get dashboard_free_plan_usage => '2 of 2 free animals used';
+  String dashboard_free_plan_usage(int used, int limit) {
+    return '$used of $limit free animals used';
+  }
 
   @override
   String dashboard_subscribe_cta(int count) {

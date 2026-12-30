@@ -64,7 +64,10 @@ class ListingCloud {
   Future<ReturnResult> markAdopted(String id) =>
       _run('Marked as adopted', () async {
         await _set(id, {CloudPaths.status: 'adopted'});
-        await _local(id, {'status': 'adopted'});
+        await _local(id, {
+          'status': 'adopted',
+          'updated_at': '${DateTime.now().millisecondsSinceEpoch}',
+        });
         await _notifyRequesters(id);
       });
 

@@ -11,6 +11,9 @@ import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/status_badge.dart';
 import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 
+import 'package:petnet_mobdev_project/features/profile/data/models/listing_stats.dart';
+import 'package:petnet_mobdev_project/features/profile/logic/my_animals_cubit.dart';
+import 'package:petnet_mobdev_project/features/profile/logic/my_animals_state.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/profile_cubit.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/profile_state.dart';
 import 'package:petnet_mobdev_project/features/profile/presentation/widgets/my_animals_section.dart';
@@ -485,20 +488,28 @@ class _ShelterProfileScreenState extends State<ShelterProfileScreen> {
                     border: Border.all(color: AppColors.border),
                     borderRadius: BorderRadius.circular(18),
                   ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: _counter(context, '12', l10n.profile_stat_animals),
-                      ),
-                      _divider(),
-                      Expanded(
-                        child: _counter(context, '8', l10n.profile_stat_adopted),
-                      ),
-                      _divider(),
-                      Expanded(
-                        child: _counter(context, '4', l10n.profile_stat_available),
-                      ),
-                    ],
+                  child: BlocBuilder<MyAnimalsCubit, MyAnimalsState>(
+                    builder: (context, state) {
+                      final stats = ListingStats(state.items);
+                      return Row(
+                        children: [
+                          Expanded(
+                            child: _counter(context, '${stats.total}',
+                                l10n.profile_stat_animals),
+                          ),
+                          _divider(),
+                          Expanded(
+                            child: _counter(context, '${stats.adopted}',
+                                l10n.profile_stat_adopted),
+                          ),
+                          _divider(),
+                          Expanded(
+                            child: _counter(context, '${stats.available}',
+                                l10n.profile_stat_available),
+                          ),
+                        ],
+                      );
+                    },
                   ),
                 ),
 

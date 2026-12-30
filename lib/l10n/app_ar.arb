@@ -185,6 +185,7 @@
   "profile_stat_animals": "حيوانات",
   "profile_stat_adopted": "تم تبنّيها",
   "profile_stat_available": "متاحة",
+  "profile_our_animals": "حيواناتنا",
   "profile_shelter_dashboard": "لوحة تحكم الملجأ",
   "profile_about_us": "من نحن",
 
@@ -292,7 +293,8 @@
   "dashboard_caught_up": "اطّلعت على جميع الطلبات",
   "dashboard_post_animal": "نشر حيوان",
   "dashboard_free_plan_badge": "الباقة المجانية",
-  "dashboard_free_plan_usage": "تم استخدام 2 من 2 حيوانات مجانية",
+  "dashboard_free_plan_usage": "الحيوانات المجانية المستخدمة: {used} من {limit}",
+  "@dashboard_free_plan_usage": {"placeholders": {"used": {"type": "int"}, "limit": {"type": "int"}}},
   "dashboard_subscribe_cta": "اشترك لنشر {count} حيوانات أو أكثر",
   "@dashboard_subscribe_cta": {"placeholders": {"count": {"type": "int"}}},
   "dashboard_plus_badge": "باقة بلس المجتمعية",

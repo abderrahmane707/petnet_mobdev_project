@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:petnet_mobdev_project/features/animals/data/animals_sync.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:petnet_mobdev_project/core/utils/return_result.dart';
@@ -19,7 +22,17 @@ class MyAnimalsCubit extends Cubit<MyAnimalsState> {
     _profile = GetIt.I.isRegistered<ProfileRepository>()
         ? GetIt.I<ProfileRepository>()
         : ProfileRepository();
+    // Reload when another phone or the console changes a listing.
+    _sync = AnimalsSync.instance.changes.listen((_) => load());
     load();
+  }
+
+  StreamSubscription<void>? _sync;
+
+  @override
+  Future<void> close() {
+    _sync?.cancel();
+    return super.close();
   }
 
   Future<void> load() async {

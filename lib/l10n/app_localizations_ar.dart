@@ -551,6 +551,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profile_stat_available => 'متاحة';
 
   @override
+  String get profile_our_animals => 'حيواناتنا';
+
+  @override
   String get profile_shelter_dashboard => 'لوحة تحكم الملجأ';
 
   @override
@@ -864,7 +867,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dashboard_free_plan_badge => 'الباقة المجانية';
 
   @override
-  String get dashboard_free_plan_usage => 'تم استخدام 2 من 2 حيوانات مجانية';
+  String dashboard_free_plan_usage(int used, int limit) {
+    return 'الحيوانات المجانية المستخدمة: $used من $limit';
+  }
 
   @override
   String dashboard_subscribe_cta(int count) {

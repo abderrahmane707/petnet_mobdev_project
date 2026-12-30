@@ -184,6 +184,7 @@
   "profile_stat_animals": "Animaux",
   "profile_stat_adopted": "Adoptés",
   "profile_stat_available": "Disponibles",
+  "profile_our_animals": "Nos animaux",
   "profile_shelter_dashboard": "Tableau de bord du refuge",
   "profile_about_us": "À propos de nous",
 
@@ -290,7 +291,8 @@
   "dashboard_caught_up": "Vous êtes à jour",
   "dashboard_post_animal": "Publier un animal",
   "dashboard_free_plan_badge": "FORFAIT GRATUIT",
-  "dashboard_free_plan_usage": "2 animaux gratuits sur 2 utilisés",
+  "dashboard_free_plan_usage": "Animaux gratuits utilisés : {used} sur {limit}",
+  "@dashboard_free_plan_usage": {"placeholders": {"used": {"type": "int"}, "limit": {"type": "int"}}},
   "dashboard_subscribe_cta": "Abonnez-vous pour {count} animaux ou plus",
   "@dashboard_subscribe_cta": {"placeholders": {"count": {"type": "int"}}},
   "dashboard_plus_badge": "COMMUNITY PLUS",

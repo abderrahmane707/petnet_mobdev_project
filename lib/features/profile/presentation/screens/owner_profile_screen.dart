@@ -17,6 +17,7 @@ import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart'
 import 'package:petnet_mobdev_project/features/animals/presentation/screens/post_animal_screen.dart';
 import 'package:petnet_mobdev_project/features/profile/data/models/my_animal_item.dart';
 import 'package:petnet_mobdev_project/features/profile/data/repositories/my_animals_repository.dart';
+import 'package:petnet_mobdev_project/features/profile/data/models/listing_stats.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/my_animals_cubit.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/my_animals_state.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/profile_cubit.dart';
@@ -180,7 +181,7 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
             // My animals: card + rows, all from the database.
             BlocBuilder<MyAnimalsCubit, MyAnimalsState>(
               builder: (context, state) {
-                final count = state.items.length;
+                final count = ListingStats(state.items).active;
                 const limit = MyAnimalsRepository.ownerLimit;
                 final remaining = (limit - count).clamp(0, limit);
                 final firstLoad = state.status == MyAnimalsStatus.loading &&
@@ -239,7 +240,7 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
                           ),
                           const SizedBox(height: 12),
                           LinearProgressIndicator(
-                            value: count / limit,
+                            value: (count / limit).clamp(0.0, 1.0),
                             minHeight: 6,
                             color: AppColors.primary,
                             backgroundColor: _segmentBg,

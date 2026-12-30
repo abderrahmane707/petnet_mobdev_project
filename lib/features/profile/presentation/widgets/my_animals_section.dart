@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_confirmation_dialog.dart';
+import 'package:petnet_mobdev_project/core/config/posting_limits.dart';
 import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
+import 'package:petnet_mobdev_project/features/profile/data/models/listing_stats.dart';
+import 'package:petnet_mobdev_project/features/profile/logic/profile_cubit.dart';
+import 'package:petnet_mobdev_project/features/settings/logic/settings_cubit.dart';
+import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'package:petnet_mobdev_project/features/profile/data/models/my_animal_item.dart';
-import 'package:petnet_mobdev_project/features/profile/data/repositories/my_animals_repository.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/my_animals_cubit.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/my_animals_state.dart';
 
@@ -35,6 +39,11 @@ class _MyAnimalsSectionState extends State<MyAnimalsSection> {
 
   @override
   Widget build(BuildContext context) {
+    final role = context.watch<ProfileCubit>().state.user.role;
+    final hasPlus = context.watch<SettingsCubit>().state.hasPlus;
+    final limit = activeListingLimit(role: role, hasPlus: hasPlus);
+    final isShelter = role.trim().toLowerCase() == 'shelter';
+
     return BlocBuilder<MyAnimalsCubit, MyAnimalsState>(
       builder: (context, state) {
         final isFirstLoad =
@@ -45,14 +54,18 @@ class _MyAnimalsSectionState extends State<MyAnimalsSection> {
           children: [
             Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'My animals',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                    isShelter
+                        ? AppLocalizations.of(context)!.profile_our_animals
+                        : AppLocalizations.of(context)!.profile_my_animals_title,
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
                   ),
                 ),
                 Text(
-                  '${state.count} / ${MyAnimalsRepository.ownerLimit}',
+                  limit == null
+                      ? '${ListingStats(state.items).active}'
+                      : '${ListingStats(state.items).active} / $limit',
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
               ],

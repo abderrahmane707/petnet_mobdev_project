@@ -1,3 +1,5 @@
+import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
+
 class MyAnimalItem {
   final String id;
   final String name;
@@ -7,6 +9,11 @@ class MyAnimalItem {
   final String status;
   final bool isUrgent;
 
+  final int? updatedAt;
+
+  /// Full model, for the dashboard cards.
+  final Animal? animal;
+
   const MyAnimalItem({
     required this.id,
     required this.name,
@@ -15,6 +22,8 @@ class MyAnimalItem {
     required this.image,
     required this.status,
     required this.isUrgent,
+    this.updatedAt,
+    this.animal,
   });
 
   factory MyAnimalItem.fromMap(Map<String, Object?> map) {
@@ -26,6 +35,8 @@ class MyAnimalItem {
       image: (map['image'] as String?) ?? '',
       status: (map['status'] as String?) ?? 'available',
       isUrgent: ((map['is_urgent'] as int?) ?? 0) == 1,
+      updatedAt: int.tryParse('${map['updated_at'] ?? map['created_at']}'),
+      animal: Animal.fromMap(map),
     );
   }
 }

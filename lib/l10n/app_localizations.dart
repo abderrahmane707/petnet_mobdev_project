@@ -1144,6 +1144,12 @@ abstract class AppLocalizations {
   /// **'Available'**
   String get profile_stat_available;
 
+  /// No description provided for @profile_our_animals.
+  ///
+  /// In en, this message translates to:
+  /// **'Our animals'**
+  String get profile_our_animals;
+
   /// No description provided for @profile_shelter_dashboard.
   ///
   /// In en, this message translates to:
@@ -1753,8 +1759,8 @@ abstract class AppLocalizations {
   /// No description provided for @dashboard_free_plan_usage.
   ///
   /// In en, this message translates to:
-  /// **'2 of 2 free animals used'**
-  String get dashboard_free_plan_usage;
+  /// **'{used} of {limit} free animals used'**
+  String dashboard_free_plan_usage(int used, int limit);
 
   /// No description provided for @dashboard_subscribe_cta.
   ///
