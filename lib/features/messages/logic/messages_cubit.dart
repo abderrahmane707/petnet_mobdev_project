@@ -102,7 +102,10 @@ class MessagesCubit extends Cubit<MessagesState> {
   Future<ReturnResult> markRead(String threadId) async {
     final trimmedId = threadId.trim();
     if (trimmedId.isEmpty) {
-      return const ReturnResult.fail('Invalid conversation id.');
+      return const ReturnResult.fail(
+        'Invalid conversation id.',
+        code: 'conv_id_invalid',
+      );
     }
 
     var changed = false;

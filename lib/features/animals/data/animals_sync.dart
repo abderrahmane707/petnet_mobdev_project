@@ -8,6 +8,7 @@ import 'package:petnet_mobdev_project/core/services/sync/sync_listener.dart';
 import 'package:petnet_mobdev_project/core/services/sync/sync_state_store.dart';
 import 'package:petnet_mobdev_project/core/utils/distance.dart';
 import 'package:petnet_mobdev_project/features/animals/data/animal_photos_repository.dart';
+import 'package:petnet_mobdev_project/features/animals/data/animals_logic.dart';
 import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
 import 'package:petnet_mobdev_project/features/profile/data/repositories/profile_repository.dart';
 import 'package:sqflite/sqflite.dart';
@@ -142,9 +143,15 @@ class AnimalsSync extends SyncListener {
 
         for (final change in relevant) {
           final data = change.doc.data();
-          if (data == null) continue;
-          // Pending server timestamp: skip; document will arrive again once set.
-          if (data[CloudPaths.updatedAt] == null) continue;
+          final action = decideAnimalSyncAction(
+            isRemoved: change.type == DocumentChangeType.removed,
+            data: data,
+          );
+          if (action == AnimalSyncAction.ignoreRemoved ||
+              action == AnimalSyncAction.skipPending ||
+              data == null) {
+            continue;
+          }
 
           final animal = Animal.fromCloudMap(change.doc.id, data);
           final updatedAt = animal.updatedAt;
@@ -154,7 +161,7 @@ class AnimalsSync extends SyncListener {
             maxUpdatedAt = updatedAt;
           }
 
-          if (animal.status == AnimalStatus.deleted) {
+          if (action == AnimalSyncAction.deleteLocal) {
             await txn.delete(
               _animalsTable,
               where: 'id = ?',

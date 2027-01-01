@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
+import 'package:petnet_mobdev_project/core/utils/message_translator.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_text_field.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
@@ -129,7 +130,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                     return ErrorStateView(
                       message: state.message.isEmpty
                           ? l10n.messages_load_error
-                          : state.message,
+                          : translateMessage(context, state.message),
                       retryLabel: l10n.messages_retry,
                       onRetry: () =>
                           context.read<MessagesCubit>().loadThreads(),

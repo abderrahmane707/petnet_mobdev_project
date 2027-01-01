@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
@@ -8,8 +7,6 @@ import 'package:path_provider/path_provider.dart';
 import 'package:petnet_mobdev_project/core/constants/cloud_paths.dart';
 import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
 
-// TODO(CloudPaths): add a helper for animal photo document IDs
-// (e.g. `static String animalPhotoDocId(String animalId, int index)`).
 String _photoDocId(String animalId, int index) => '${animalId}_$index';
 
 /// Result of loading an animal's cached/downloaded full photos.
@@ -31,8 +28,7 @@ class AnimalPhotosRepository {
 
   final FirebaseFirestore? _firestore;
 
-  AnimalPhotosRepository({FirebaseFirestore? firestore})
-      : _firestore = firestore;
+  AnimalPhotosRepository({this._firestore});
 
   Future<Directory> _cacheDir() async {
     final docs = await getApplicationDocumentsDirectory();

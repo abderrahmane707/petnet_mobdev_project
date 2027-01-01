@@ -6,6 +6,7 @@ import 'package:petnet_mobdev_project/core/widgets/my_progress_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_text_field.dart';
 import 'package:petnet_mobdev_project/core/widgets/petnet_logo.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/screens/home_screen.dart';
+import 'package:petnet_mobdev_project/features/auth/data/auth_validators.dart';
 import 'package:petnet_mobdev_project/features/auth/logic/auth_cubit.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/profile_cubit.dart';
 import 'package:petnet_mobdev_project/features/settings/logic/settings_cubit.dart';
@@ -117,14 +118,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     prefixIcon: Icons.mail_outline,
                     controller: resetCtrl,
                     keyboardType: TextInputType.emailAddress,
-                    validator: (v) {
-                      final text = v?.trim() ?? '';
-                      if (text.isEmpty) return l10n.login_email_required;
-                      if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                          .hasMatch(text)) {
-                        return l10n.login_email_invalid;
-                      }
-                      return null;
+                    validator: (v) => switch (validateAuthEmail(v)) {
+                      'email' => l10n.login_email_required,
+                      'email_bad' => l10n.login_email_invalid,
+                      _ => null,
                     },
                   ),
                   const SizedBox(height: 18),
@@ -189,14 +186,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   prefixIcon: Icons.mail_outline,
                   controller: _emailCtrl,
                   keyboardType: TextInputType.emailAddress,
-                  validator: (v) {
-                    final text = v?.trim() ?? '';
-                    if (text.isEmpty) return l10n.login_email_required;
-                    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                        .hasMatch(text)) {
-                      return l10n.login_email_invalid;
-                    }
-                    return null;
+                  validator: (v) => switch (validateAuthEmail(v)) {
+                    'email' => l10n.login_email_required,
+                    'email_bad' => l10n.login_email_invalid,
+                    _ => null,
                   },
                 ),
                 const SizedBox(height: 16),
@@ -206,7 +199,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   prefixIcon: Icons.lock_outline,
                   controller: _passwordCtrl,
                   isPassword: true,
-                  validator: (v) => (v == null || v.isEmpty)
+                  validator: (v) => validateAuthPassword(v) == 'password'
                       ? l10n.login_password_required
                       : null,
                 ),

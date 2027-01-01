@@ -1929,4 +1929,116 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tr_sending => 'Envoi...';
+
+  @override
+  String get tr_password_min_8 => 'Utilisez au moins 8 caractères';
+
+  @override
+  String get tr_role_invalid => 'Veuillez choisir un rôle valide';
+
+  @override
+  String get tr_wilaya_required => 'Choisissez votre wilaya';
+
+  @override
+  String get tr_account_created => 'Compte créé';
+
+  @override
+  String get tr_signed_in => 'Connecté';
+
+  @override
+  String get tr_signed_out => 'Déconnecté';
+
+  @override
+  String get tr_wrong_credentials => 'E-mail ou mot de passe incorrect';
+
+  @override
+  String get tr_email_in_use => 'Cet e-mail est déjà enregistré';
+
+  @override
+  String get tr_weak_password => 'Mot de passe trop faible';
+
+  @override
+  String get tr_verify_email_sent => 'E-mail de vérification envoyé';
+
+  @override
+  String get tr_verify_email_too_many =>
+      'Trop de demandes. Patientez avant de renvoyer.';
+
+  @override
+  String get tr_verify_email_fail =>
+      'Impossible d\'envoyer l\'e-mail de vérification';
+
+  @override
+  String get tr_reset_email_sent =>
+      'Si un compte existe pour cet e-mail, un lien de réinitialisation a été envoyé.';
+
+  @override
+  String get tr_account_deleted => 'Compte supprimé';
+
+  @override
+  String get tr_wrong_password => 'Mot de passe incorrect';
+
+  @override
+  String get tr_recent_login => 'Reconnectez-vous pour supprimer votre compte';
+
+  @override
+  String get tr_too_many_attempts => 'Trop de tentatives, réessayez plus tard';
+
+  @override
+  String get tr_species_required => 'Veuillez choisir une espèce.';
+
+  @override
+  String get tr_age_required => 'Veuillez saisir un âge.';
+
+  @override
+  String get tr_distance_negative => 'La distance ne peut pas être négative.';
+
+  @override
+  String get tr_signin_post => 'Connectez-vous pour publier un animal.';
+
+  @override
+  String get tr_animal_id_invalid => 'Identifiant d\'animal invalide.';
+
+  @override
+  String get tr_saved_update_fail => 'Mise à jour des favoris impossible.';
+
+  @override
+  String get tr_conv_id_invalid => 'Identifiant de conversation invalide.';
+
+  @override
+  String get tr_conv_mark_read_fail => 'Impossible de marquer comme lu.';
+
+  @override
+  String get tr_msg_empty => 'Le message ne peut pas être vide.';
+
+  @override
+  String get tr_msg_too_long => 'Message trop long (max 1000 caractères).';
+
+  @override
+  String get tr_conv_not_participant =>
+      'Vous ne participez pas à cette conversation.';
+
+  @override
+  String get tr_msg_send_fail => 'Impossible d\'envoyer le message.';
+
+  @override
+  String get tr_animals_load_fail => 'Impossible de charger les animaux.';
+
+  @override
+  String get tr_animals_search_fail => 'Impossible de rechercher les animaux.';
+
+  @override
+  String get tr_saved_load_fail => 'Impossible de charger les favoris.';
+
+  @override
+  String get tr_conv_load_fail => 'Impossible de charger les conversations.';
+
+  @override
+  String get tr_msg_load_fail => 'Impossible de charger les messages.';
+
+  @override
+  String get tr_notif_load_fail => 'Impossible de charger les notifications.';
+
+  @override
+  String get tr_directory_load_fail => 'Impossible de charger l\'annuaire.';
 }

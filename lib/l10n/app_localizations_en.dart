@@ -1919,4 +1919,115 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tr_sending => 'Submitting...';
+
+  @override
+  String get tr_password_min_8 => 'Password must be at least 8 characters';
+
+  @override
+  String get tr_role_invalid => 'Please choose a valid role';
+
+  @override
+  String get tr_wilaya_required => 'Choose your wilaya';
+
+  @override
+  String get tr_account_created => 'Account created';
+
+  @override
+  String get tr_signed_in => 'Signed in';
+
+  @override
+  String get tr_signed_out => 'Signed out';
+
+  @override
+  String get tr_wrong_credentials => 'Wrong email or password';
+
+  @override
+  String get tr_email_in_use => 'This email is already registered';
+
+  @override
+  String get tr_weak_password => 'Password is too weak';
+
+  @override
+  String get tr_verify_email_sent => 'Verification email sent';
+
+  @override
+  String get tr_verify_email_too_many =>
+      'Too many requests. Please wait before resending.';
+
+  @override
+  String get tr_verify_email_fail => 'Could not send verification email';
+
+  @override
+  String get tr_reset_email_sent =>
+      'If an account exists for this email, a reset link was sent.';
+
+  @override
+  String get tr_account_deleted => 'Account deleted';
+
+  @override
+  String get tr_wrong_password => 'Wrong password';
+
+  @override
+  String get tr_recent_login => 'Please sign in again to delete your account';
+
+  @override
+  String get tr_too_many_attempts => 'Too many attempts, try again later';
+
+  @override
+  String get tr_species_required => 'Please choose a species.';
+
+  @override
+  String get tr_age_required => 'Please enter an age.';
+
+  @override
+  String get tr_distance_negative => 'Distance cannot be negative.';
+
+  @override
+  String get tr_signin_post => 'Please sign in to post an animal.';
+
+  @override
+  String get tr_animal_id_invalid => 'Invalid animal id.';
+
+  @override
+  String get tr_saved_update_fail => 'Could not update saved animals.';
+
+  @override
+  String get tr_conv_id_invalid => 'Invalid conversation id.';
+
+  @override
+  String get tr_conv_mark_read_fail => 'Could not mark conversation as read.';
+
+  @override
+  String get tr_msg_empty => 'Message cannot be empty.';
+
+  @override
+  String get tr_msg_too_long => 'Message is too long (max 1000 chars).';
+
+  @override
+  String get tr_conv_not_participant =>
+      'Not a participant in this conversation.';
+
+  @override
+  String get tr_msg_send_fail => 'Could not send message.';
+
+  @override
+  String get tr_animals_load_fail => 'Could not load animals.';
+
+  @override
+  String get tr_animals_search_fail => 'Could not search animals.';
+
+  @override
+  String get tr_saved_load_fail => 'Could not load saved animals.';
+
+  @override
+  String get tr_conv_load_fail => 'Could not load conversations.';
+
+  @override
+  String get tr_msg_load_fail => 'Could not load messages.';
+
+  @override
+  String get tr_notif_load_fail => 'Could not load notifications.';
+
+  @override
+  String get tr_directory_load_fail => 'Could not load directory.';
 }

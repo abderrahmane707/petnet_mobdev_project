@@ -17,13 +17,13 @@ class AnimalsState {
   const AnimalsState({
     this.status = AnimalsStatus.loading,
     this.animals = const [],
-    List<Animal> searchResults = const [],
+    this._searchResults = const [],
     this.searchQuery = '',
     this.activeFilters = SearchFilters.empty,
     this.activeSort = AnimalSort.nearest,
     this.isSearching = false,
     this.message = '',
-  }) : _searchResults = searchResults;
+  });
 
   /// What people browse and save: adopted animals are hidden. [animals] keeps
   /// them for the owner's own list and pictures.

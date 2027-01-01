@@ -6,6 +6,7 @@ import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'package:petnet_mobdev_project/core/services/external_launcher.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
+import 'package:petnet_mobdev_project/core/utils/message_translator.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_text_field.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
@@ -193,7 +194,7 @@ class _CommunityDirectoryScreenState extends State<CommunityDirectoryScreen> {
                     return ErrorStateView(
                       message: state.message.isEmpty
                           ? l10n.directory_load_error
-                          : state.message,
+                          : translateMessage(context, state.message),
                       retryLabel: l10n.messages_retry,
                       onRetry: () => context.read<DirectoryCubit>().load(),
                     );

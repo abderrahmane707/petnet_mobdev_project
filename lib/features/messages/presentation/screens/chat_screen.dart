@@ -5,7 +5,7 @@ import 'package:get_it/get_it.dart';
 import 'package:petnet_mobdev_project/core/services/external_launcher.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
-import 'package:petnet_mobdev_project/core/widgets/coming_soon.dart';
+import 'package:petnet_mobdev_project/core/utils/message_translator.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/state_views.dart';
@@ -287,7 +287,7 @@ class _ChatScreenState extends State<ChatScreen> {
                           return ErrorStateView(
                             message: state.message.isEmpty
                                 ? l10n.chat_load_error
-                                : state.message,
+                                : translateMessage(context, state.message),
                             retryLabel: l10n.messages_retry,
                             onRetry: () => _cubit.openThread(_conversationId),
                           );
@@ -348,11 +348,6 @@ class _ChatScreenState extends State<ChatScreen> {
               ),
               child: Row(
                 children: [
-                  RoundIconButton(
-                    icon: Icons.add,
-                    onTap: () => comingSoon(context, l10n.chat_attachments),
-                  ),
-                  const SizedBox(width: 8),
                   Expanded(
                     child: TextField(
                       controller: _inputCtrl,
@@ -362,13 +357,13 @@ class _ChatScreenState extends State<ChatScreen> {
                       decoration: InputDecoration(
                         hintText: l10n.chat_input_hint,
                         contentPadding: const EdgeInsetsDirectional.symmetric(
-                          horizontal: 14,
+                          horizontal: 16,
                           vertical: 11,
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 10),
                   Material(
                     color: AppColors.primary,
                     borderRadius: BorderRadius.circular(AppRadius.md),

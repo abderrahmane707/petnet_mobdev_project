@@ -10,6 +10,7 @@ import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
 import 'package:petnet_mobdev_project/core/utils/return_result.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_progress_button.dart';
+import 'package:petnet_mobdev_project/features/requests/data/request_rules.dart';
 import 'package:petnet_mobdev_project/features/requests/logic/requests_cubit.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
@@ -34,11 +35,12 @@ class _AdoptionRequestScreenState extends State<AdoptionRequestScreen> {
   int _experienceIndex = 1;
   final _messageCtrl = TextEditingController();
 
-  bool get _isOwnAnimal {
-    final myUid = FirebaseAuth.instance.currentUser?.uid;
-    final ownerId = widget.animal.ownerId?.trim() ?? '';
-    return myUid != null && ownerId.isNotEmpty && ownerId == myUid;
-  }
+  RequestBlockReason? get _blockReason => requestBlockReasonForAnimal(
+        widget.animal,
+        currentUserId: FirebaseAuth.instance.currentUser?.uid,
+      );
+
+  bool get _isOwnAnimal => _blockReason == RequestBlockReason.ownAnimal;
 
   @override
   void initState() {
@@ -106,7 +108,16 @@ class _AdoptionRequestScreenState extends State<AdoptionRequestScreen> {
     if (_isOwnAnimal) {
       MySnackBar.error(context, l10n.adopt_req_own_animal);
       Navigator.maybePop(context);
-      return ReturnResult.fail(l10n.adopt_req_own_animal);
+      return ReturnResult.fail(l10n.adopt_req_own_animal, code: 'own');
+    }
+    if (_blockReason == RequestBlockReason.missingOwner) {
+      const msg = 'This animal has no owner account';
+      MySnackBar.error(context, msg);
+      return const ReturnResult.fail(msg, code: 'no_owner');
+    }
+    if (_blockReason == RequestBlockReason.adopted ||
+        _blockReason == RequestBlockReason.deleted) {
+      return const ReturnResult.fail('Animal not found.', code: 'not_found');
     }
 
     final housingOptions = [

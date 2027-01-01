@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:petnet_mobdev_project/core/constants/cloud_paths.dart';
+import 'package:petnet_mobdev_project/features/messages/data/models/message_models.dart';
 
 /// Formats [when] as a short chat timestamp label relative to [now]:
 /// - `HH:mm` when [when] is on the same local calendar day as [now].
@@ -122,4 +123,39 @@ String previewText(String text, {int max = 80}) {
   if (collapsed.length <= max) return collapsed;
   if (max == 1) return '\u2026';
   return '${collapsed.substring(0, max - 1)}\u2026';
+}
+
+/// Orders conversation threads by `lastAt` descending with `null` values last
+/// and `id` ascending as tie-breaker.
+int compareConversationThreads(ConversationThread a, ConversationThread b) {
+  final aTime = a.lastAt;
+  final bTime = b.lastAt;
+  if (aTime == null && bTime != null) return 1;
+  if (aTime != null && bTime == null) return -1;
+  if (aTime != null && bTime != null) {
+    final cmp = bTime.compareTo(aTime);
+    if (cmp != 0) return cmp;
+  }
+  return a.id.compareTo(b.id);
+}
+
+/// Orders chat messages by `createdAt` ascending with `null` values last and
+/// `id` ascending as tie-breaker (null ids last).
+int compareChatMessages(ChatMessage a, ChatMessage b) {
+  final aTime = a.createdAt;
+  final bTime = b.createdAt;
+  if (aTime == null && bTime != null) return 1;
+  if (aTime != null && bTime == null) return -1;
+  if (aTime != null && bTime != null) {
+    final cmp = aTime.compareTo(bTime);
+    if (cmp != 0) return cmp;
+  }
+  final aId = a.id;
+  final bId = b.id;
+  if (aId == null && bId != null) return 1;
+  if (aId != null && bId == null) return -1;
+  if (aId != null && bId != null) {
+    return aId.compareTo(bId);
+  }
+  return 0;
 }

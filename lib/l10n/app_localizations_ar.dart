@@ -1924,4 +1924,115 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tr_sending => 'جار الإرسال...';
+
+  @override
+  String get tr_password_min_8 => 'استخدم 8 أحرف على الأقل';
+
+  @override
+  String get tr_role_invalid => 'يرجى اختيار دور صالح';
+
+  @override
+  String get tr_wilaya_required => 'اختر ولايتك';
+
+  @override
+  String get tr_account_created => 'تم إنشاء الحساب';
+
+  @override
+  String get tr_signed_in => 'تم تسجيل الدخول';
+
+  @override
+  String get tr_signed_out => 'تم تسجيل الخروج';
+
+  @override
+  String get tr_wrong_credentials =>
+      'البريد الإلكتروني أو كلمة المرور غير صحيحة';
+
+  @override
+  String get tr_email_in_use => 'هذا البريد الإلكتروني مسجّل بالفعل';
+
+  @override
+  String get tr_weak_password => 'كلمة المرور ضعيفة جداً';
+
+  @override
+  String get tr_verify_email_sent => 'تم إرسال بريد التحقق';
+
+  @override
+  String get tr_verify_email_too_many =>
+      'طلبات كثيرة جداً. انتظر قبل إعادة الإرسال.';
+
+  @override
+  String get tr_verify_email_fail => 'تعذّر إرسال بريد التحقق';
+
+  @override
+  String get tr_reset_email_sent =>
+      'إذا كان هناك حساب مرتبط بهذا البريد الإلكتروني، فقد تم إرسال رابط إعادة التعيين.';
+
+  @override
+  String get tr_account_deleted => 'تم حذف الحساب';
+
+  @override
+  String get tr_wrong_password => 'كلمة المرور غير صحيحة';
+
+  @override
+  String get tr_recent_login => 'سجّل الدخول مجدداً لحذف حسابك';
+
+  @override
+  String get tr_too_many_attempts => 'محاولات كثيرة جداً، حاول لاحقاً';
+
+  @override
+  String get tr_species_required => 'يرجى اختيار النوع.';
+
+  @override
+  String get tr_age_required => 'يرجى إدخال العمر.';
+
+  @override
+  String get tr_distance_negative => 'لا يمكن أن تكون المسافة سالبة.';
+
+  @override
+  String get tr_signin_post => 'سجّل الدخول لنشر حيوان.';
+
+  @override
+  String get tr_animal_id_invalid => 'معرّف الحيوان غير صالح.';
+
+  @override
+  String get tr_saved_update_fail => 'تعذّر تحديث المحفوظات.';
+
+  @override
+  String get tr_conv_id_invalid => 'معرّف المحادثة غير صالح.';
+
+  @override
+  String get tr_conv_mark_read_fail => 'تعذّر تحديد المحادثة كمقروءة.';
+
+  @override
+  String get tr_msg_empty => 'لا يمكن أن تكون الرسالة فارغة.';
+
+  @override
+  String get tr_msg_too_long => 'الرسالة طويلة جداً (الحد الأقصى 1000 حرف).';
+
+  @override
+  String get tr_conv_not_participant => 'لست مشاركاً في هذه المحادثة.';
+
+  @override
+  String get tr_msg_send_fail => 'تعذّر إرسال الرسالة.';
+
+  @override
+  String get tr_animals_load_fail => 'تعذّر تحميل الحيوانات.';
+
+  @override
+  String get tr_animals_search_fail => 'تعذّر البحث عن الحيوانات.';
+
+  @override
+  String get tr_saved_load_fail => 'تعذّر تحميل المحفوظات.';
+
+  @override
+  String get tr_conv_load_fail => 'تعذّر تحميل المحادثات.';
+
+  @override
+  String get tr_msg_load_fail => 'تعذّر تحميل الرسائل.';
+
+  @override
+  String get tr_notif_load_fail => 'تعذّر تحميل الإشعارات.';
+
+  @override
+  String get tr_directory_load_fail => 'تعذّر تحميل الدليل.';
 }

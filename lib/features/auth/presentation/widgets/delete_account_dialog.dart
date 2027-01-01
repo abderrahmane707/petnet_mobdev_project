@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
 import 'package:petnet_mobdev_project/core/theme/app_theme.dart';
+import 'package:petnet_mobdev_project/core/utils/message_translator.dart';
 import 'package:petnet_mobdev_project/core/utils/return_result.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_text_field.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_progress_button.dart';
+import 'package:petnet_mobdev_project/features/auth/data/auth_validators.dart';
 import 'package:petnet_mobdev_project/features/auth/logic/auth_cubit.dart';
 import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 
@@ -40,27 +42,28 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
     super.dispose();
   }
 
-  String _localizeError(AppLocalizations l10n, String raw) {
-    final lower = raw.toLowerCase();
-    if (lower.contains('wrong password') ||
-        lower.contains('invalid-credential')) {
+  String _localizeError(AppLocalizations l10n, ReturnResult result) {
+    final code = result.code;
+    if (code == 'wrong_password' || code == 'wrong_credentials') {
       return l10n.delete_account_error_wrong_password;
     }
-    if (lower.contains('no internet') ||
-        lower.contains('network') ||
-        lower.contains('timeout') ||
-        lower.contains('offline') ||
-        lower.contains('unavailable')) {
+    if (code == 'offline') {
       return l10n.delete_account_error_offline;
     }
-    if (lower.contains('sign in again') ||
-        lower.contains('requires-recent-login')) {
+    if (code == 'recent_login') {
       return l10n.delete_account_error_recent_login;
     }
-    if (lower.contains('too many')) {
+    if (code == 'too_many_attempts') {
       return l10n.delete_account_error_too_many;
     }
-    return raw.isNotEmpty ? raw : l10n.delete_account_error_generic;
+    final translated = translateMessage(
+      context,
+      result.message,
+      code: code,
+    );
+    return translated.isNotEmpty
+        ? translated
+        : l10n.delete_account_error_generic;
   }
 
   Future<ReturnResult> _confirmDelete() async {
@@ -81,11 +84,13 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
         navigator.pop(true);
         return result;
       }
-      final message = _localizeError(l10n, result.message);
+      final message = mounted
+          ? _localizeError(l10n, result)
+          : l10n.delete_account_error_generic;
       if (mounted) {
         setState(() => _errorText = message);
       }
-      return ReturnResult.fail(message);
+      return ReturnResult.fail(message, code: result.code);
     } catch (_) {
       final message = l10n.delete_account_error_generic;
       if (mounted) {
@@ -131,7 +136,7 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
                 prefixIcon: Icons.lock_outline,
                 controller: _passwordCtrl,
                 isPassword: true,
-                validator: (v) => (v == null || v.isEmpty)
+                validator: (v) => validateAuthPassword(v) == 'password'
                     ? l10n.login_password_required
                     : null,
               ),

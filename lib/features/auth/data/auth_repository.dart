@@ -7,14 +7,14 @@ import 'package:get_it/get_it.dart';
 import 'package:petnet_mobdev_project/core/constants/cloud_paths.dart';
 import 'package:petnet_mobdev_project/core/database/db_helper.dart';
 import 'package:petnet_mobdev_project/core/utils/return_result.dart';
+import 'package:petnet_mobdev_project/features/auth/data/auth_validators.dart';
 import 'package:petnet_mobdev_project/features/auth/data/verification_policy.dart';
 import 'package:petnet_mobdev_project/features/profile/data/models/user_model.dart';
 import 'package:petnet_mobdev_project/features/profile/data/repositories/profile_repository.dart';
 import 'package:petnet_mobdev_project/features/settings/data/repositories/settings_repository.dart';
 
 class AuthRepository {
-  static const _validRoles = {'adopter', 'owner', 'shelter'};
-  static final _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+  static const _validRoles = kValidAuthRoles;
 
   final FirebaseAuth _auth;
   final FirebaseFirestore _firestore;
@@ -178,38 +178,47 @@ class AuthRepository {
     Blob? avatar,
   }) async {
     final trimmedName = name.trim();
-    if (trimmedName.isEmpty) {
-      return const ReturnResult.fail('Enter your full name');
-    }
-    if (trimmedName.length < 3) {
-      return const ReturnResult.fail('Use at least 3 letters for your name');
+    final nameCode = validateAuthName(trimmedName, requireMinLength: true);
+    if (nameCode != null) {
+      return ReturnResult.fail(
+        authValidationMessage(nameCode),
+        code: nameCode,
+      );
     }
 
     final trimmedEmail = email.trim();
-    if (trimmedEmail.isEmpty) {
-      return const ReturnResult.fail('Enter your email');
-    }
-    if (!_emailRegex.hasMatch(trimmedEmail)) {
-      return const ReturnResult.fail('Invalid email address');
+    final emailCode = validateAuthEmail(trimmedEmail);
+    if (emailCode != null) {
+      return ReturnResult.fail(
+        authValidationMessage(emailCode),
+        code: emailCode,
+      );
     }
 
-    if (password.isEmpty) {
-      return const ReturnResult.fail('Enter a password');
-    }
-    if (password.length < 8) {
-      return const ReturnResult.fail(
-        'Password must be at least 8 characters',
+    final passwordCode = validateAuthPassword(password, requireMinLength: true);
+    if (passwordCode != null) {
+      return ReturnResult.fail(
+        authValidationMessage(passwordCode),
+        code: passwordCode,
       );
     }
 
     final normalizedRole = role.trim().toLowerCase();
-    if (!_validRoles.contains(normalizedRole)) {
-      return const ReturnResult.fail('Please choose a valid role');
+    final roleCode = validateAuthRole(normalizedRole);
+    if (roleCode != null) {
+      return ReturnResult.fail(
+        authValidationMessage(roleCode),
+        code: roleCode,
+      );
     }
 
     final trimmedWilaya = wilaya.trim();
-    if (trimmedWilaya.isEmpty) {
-      return const ReturnResult.fail('Choose your wilaya');
+    final wilayaCode = validateAuthWilaya(trimmedWilaya);
+    if (wilayaCode != null) {
+      return ReturnResult.fail(
+        authValidationMessage(wilayaCode),
+        code: wilayaCode,
+      );
     }
 
     final trimmedPhone = phone?.trim();
@@ -223,7 +232,10 @@ class AuthRepository {
       );
       final uid = credential.user?.uid;
       if (uid == null || uid.isEmpty) {
-        return const ReturnResult.fail('Something went wrong, try again');
+        return const ReturnResult.fail(
+          'Something went wrong, try again',
+          code: 'generic',
+        );
       }
 
       // Public document: never include email, phone, or verified.
@@ -241,7 +253,7 @@ class AuthRepository {
             trimmedAbout != null &&
             trimmedAbout.isNotEmpty)
           CloudPaths.about: trimmedAbout,
-        if (avatar != null) CloudPaths.avatar: avatar,
+        CloudPaths.avatar: ?avatar,
         CloudPaths.createdAt: FieldValue.serverTimestamp(),
       });
       // Private document: email, phone, createdAt.
@@ -274,9 +286,13 @@ class AuthRepository {
 
       return const ReturnResult.ok('Account created');
     } on FirebaseAuthException catch (e) {
-      return ReturnResult.fail(_mapAuthError(e));
+      final mapped = _mapAuthError(e);
+      return ReturnResult.fail(mapped.message, code: mapped.code);
     } catch (_) {
-      return const ReturnResult.fail('Something went wrong, try again');
+      return const ReturnResult.fail(
+        'Something went wrong, try again',
+        code: 'generic',
+      );
     }
   }
 
@@ -285,14 +301,19 @@ class AuthRepository {
     required String password,
   }) async {
     final trimmedEmail = email.trim();
-    if (trimmedEmail.isEmpty) {
-      return const ReturnResult.fail('Enter your email');
+    final emailCode = validateAuthEmail(trimmedEmail);
+    if (emailCode != null) {
+      return ReturnResult.fail(
+        authValidationMessage(emailCode),
+        code: emailCode,
+      );
     }
-    if (!_emailRegex.hasMatch(trimmedEmail)) {
-      return const ReturnResult.fail('Invalid email address');
-    }
-    if (password.isEmpty) {
-      return const ReturnResult.fail('Enter your password');
+    final passwordCode = validateAuthPassword(password);
+    if (passwordCode != null) {
+      return ReturnResult.fail(
+        authValidationMessage(passwordCode),
+        code: passwordCode,
+      );
     }
 
     try {
@@ -302,7 +323,10 @@ class AuthRepository {
       );
       final uid = credential.user?.uid;
       if (uid == null || uid.isEmpty) {
-        return const ReturnResult.fail('Something went wrong, try again');
+        return const ReturnResult.fail(
+          'Something went wrong, try again',
+          code: 'generic',
+        );
       }
 
       final localUser = await loadLocalUser(uid);
@@ -382,9 +406,13 @@ class AuthRepository {
 
       return const ReturnResult.ok('Signed in');
     } on FirebaseAuthException catch (e) {
-      return ReturnResult.fail(_mapAuthError(e));
+      final mapped = _mapAuthError(e);
+      return ReturnResult.fail(mapped.message, code: mapped.code);
     } catch (_) {
-      return const ReturnResult.fail('Something went wrong, try again');
+      return const ReturnResult.fail(
+        'Something went wrong, try again',
+        code: 'generic',
+      );
     }
   }
 
@@ -394,7 +422,10 @@ class AuthRepository {
       await clearLocalCurrentUser();
       return const ReturnResult.ok('Signed out');
     } catch (_) {
-      return const ReturnResult.fail('Something went wrong, try again');
+      return const ReturnResult.fail(
+        'Something went wrong, try again',
+        code: 'generic',
+      );
     }
   }
 
@@ -409,7 +440,7 @@ class AuthRepository {
   Future<ReturnResult> sendVerificationEmail({String? languageCode}) async {
     final user = _auth.currentUser;
     if (user == null) {
-      return const ReturnResult.fail('Please sign in first');
+      return const ReturnResult.fail('Please sign in first', code: 'signin');
     }
 
     try {
@@ -422,14 +453,24 @@ class AuthRepository {
         case 'too-many-requests':
           return const ReturnResult.fail(
             'Too many requests. Please wait before resending.',
+            code: 'verify_email_too_many',
           );
         case 'network-request-failed':
-          return const ReturnResult.fail('No internet connection');
+          return const ReturnResult.fail(
+            'No internet connection',
+            code: 'offline',
+          );
         default:
-          return const ReturnResult.fail('Could not send verification email');
+          return const ReturnResult.fail(
+            'Could not send verification email',
+            code: 'verify_email_fail',
+          );
       }
     } catch (_) {
-      return const ReturnResult.fail('Could not send verification email');
+      return const ReturnResult.fail(
+        'Could not send verification email',
+        code: 'verify_email_fail',
+      );
     }
   }
 
@@ -453,11 +494,12 @@ class AuthRepository {
     const genericOk =
         'If an account exists for this email, a reset link was sent.';
     final trimmedEmail = email.trim();
-    if (trimmedEmail.isEmpty) {
-      return const ReturnResult.fail('Enter your email');
-    }
-    if (!_emailRegex.hasMatch(trimmedEmail)) {
-      return const ReturnResult.fail('Invalid email address');
+    final emailCode = validateAuthEmail(trimmedEmail);
+    if (emailCode != null) {
+      return ReturnResult.fail(
+        authValidationMessage(emailCode),
+        code: emailCode,
+      );
     }
 
     try {
@@ -470,26 +512,38 @@ class AuthRepository {
         return const ReturnResult.ok(genericOk);
       }
       if (e.code == 'invalid-email') {
-        return const ReturnResult.fail('Invalid email address');
+        return const ReturnResult.fail(
+          'Invalid email address',
+          code: 'email_bad',
+        );
       }
       if (e.code == 'network-request-failed') {
-        return const ReturnResult.fail('No internet connection');
+        return const ReturnResult.fail(
+          'No internet connection',
+          code: 'offline',
+        );
       }
-      return const ReturnResult.fail('Something went wrong, try again');
+      return const ReturnResult.fail(
+        'Something went wrong, try again',
+        code: 'generic',
+      );
     } catch (_) {
-      return const ReturnResult.fail('Something went wrong, try again');
+      return const ReturnResult.fail(
+        'Something went wrong, try again',
+        code: 'generic',
+      );
     }
   }
 
   /// Reauthenticates the currently signed-in user with their [password].
   Future<ReturnResult> reauthenticate(String password) async {
     if (password.isEmpty) {
-      return const ReturnResult.fail('Enter your password');
+      return const ReturnResult.fail('Enter your password', code: 'password');
     }
     final user = _auth.currentUser;
     final email = user?.email?.trim() ?? '';
     if (user == null || email.isEmpty) {
-      return const ReturnResult.fail('Please sign in first');
+      return const ReturnResult.fail('Please sign in first', code: 'signin');
     }
 
     try {
@@ -502,17 +556,23 @@ class AuthRepository {
           .timeout(const Duration(seconds: 15));
       return const ReturnResult.ok('');
     } on FirebaseAuthException catch (e) {
-      return ReturnResult.fail(_mapDeleteOrReauthError(e));
+      final mapped = _mapDeleteOrReauthError(e);
+      return ReturnResult.fail(mapped.message, code: mapped.code);
     } on SocketException {
       return const ReturnResult.fail(
         'No internet connection. Please try again when online.',
+        code: 'offline',
       );
     } on TimeoutException {
       return const ReturnResult.fail(
         'No internet connection. Please try again when online.',
+        code: 'offline',
       );
     } catch (_) {
-      return const ReturnResult.fail('Something went wrong, try again');
+      return const ReturnResult.fail(
+        'Something went wrong, try again',
+        code: 'generic',
+      );
     }
   }
 
@@ -521,7 +581,7 @@ class AuthRepository {
   Future<ReturnResult> deleteAuthUser() async {
     final user = _auth.currentUser;
     if (user == null) {
-      return const ReturnResult.fail('Please sign in first');
+      return const ReturnResult.fail('Please sign in first', code: 'signin');
     }
 
     try {
@@ -529,37 +589,57 @@ class AuthRepository {
       await clearLocalCurrentUser();
       return const ReturnResult.ok('Account deleted');
     } on FirebaseAuthException catch (e) {
-      return ReturnResult.fail(_mapDeleteOrReauthError(e));
+      final mapped = _mapDeleteOrReauthError(e);
+      return ReturnResult.fail(mapped.message, code: mapped.code);
     } on SocketException {
       return const ReturnResult.fail(
         'No internet connection. Please try again when online.',
+        code: 'offline',
       );
     } on TimeoutException {
       return const ReturnResult.fail(
         'No internet connection. Please try again when online.',
+        code: 'offline',
       );
     } catch (_) {
-      return const ReturnResult.fail('Could not delete your account');
+      return const ReturnResult.fail(
+        'Could not delete your account',
+        code: 'data_fail',
+      );
     }
   }
 
-  String _mapDeleteOrReauthError(FirebaseAuthException e) {
+  ({String message, String code}) _mapDeleteOrReauthError(
+    FirebaseAuthException e,
+  ) {
     switch (e.code) {
       case 'wrong-password':
       case 'invalid-credential':
-        return 'Wrong password';
+        return (message: 'Wrong password', code: 'wrong_password');
       case 'network-request-failed':
-        return 'No internet connection. Please try again when online.';
+        return (
+          message: 'No internet connection. Please try again when online.',
+          code: 'offline',
+        );
       case 'requires-recent-login':
-        return 'Please sign in again to delete your account';
+        return (
+          message: 'Please sign in again to delete your account',
+          code: 'recent_login',
+        );
       case 'too-many-requests':
-        return 'Too many attempts, try again later';
+        return (
+          message: 'Too many attempts, try again later',
+          code: 'too_many_attempts',
+        );
       case 'user-mismatch':
       case 'user-not-found':
       case 'user-disabled':
-        return 'Please sign in again to delete your account';
+        return (
+          message: 'Please sign in again to delete your account',
+          code: 'recent_login',
+        );
       default:
-        return 'Could not delete your account';
+        return (message: 'Could not delete your account', code: 'data_fail');
     }
   }
 
@@ -589,22 +669,25 @@ class AuthRepository {
     return 'PetNet User';
   }
 
-  String _mapAuthError(FirebaseAuthException e) {
+  ({String message, String code}) _mapAuthError(FirebaseAuthException e) {
     switch (e.code) {
       case 'invalid-credential':
       case 'wrong-password':
       case 'user-not-found':
-        return 'Wrong email or password';
+        return (message: 'Wrong email or password', code: 'wrong_credentials');
       case 'email-already-in-use':
-        return 'This email is already registered';
+        return (
+          message: 'This email is already registered',
+          code: 'email_in_use',
+        );
       case 'weak-password':
-        return 'Password is too weak';
+        return (message: 'Password is too weak', code: 'weak_password');
       case 'invalid-email':
-        return 'Invalid email address';
+        return (message: 'Invalid email address', code: 'email_bad');
       case 'network-request-failed':
-        return 'No internet connection';
+        return (message: 'No internet connection', code: 'offline');
       default:
-        return 'Something went wrong, try again';
+        return (message: 'Something went wrong, try again', code: 'generic');
     }
   }
 }

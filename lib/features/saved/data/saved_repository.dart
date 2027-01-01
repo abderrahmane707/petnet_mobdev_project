@@ -24,7 +24,10 @@ class SavedRepository {
   Future<ReturnResult> toggle(String animalId) async {
     final trimmedId = animalId.trim();
     if (trimmedId.isEmpty) {
-      return const ReturnResult.fail('Invalid animal id.');
+      return const ReturnResult.fail(
+        'Invalid animal id.',
+        code: 'animal_id_invalid',
+      );
     }
 
     try {
@@ -61,7 +64,10 @@ class SavedRepository {
       }
       return const ReturnResult.ok('Saved');
     } catch (_) {
-      return const ReturnResult.fail('Could not update saved animals.');
+      return const ReturnResult.fail(
+        'Could not update saved animals.',
+        code: 'saved_update_fail',
+      );
     }
   }
 
