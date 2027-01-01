@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:petnet_mobdev_project/core/widgets/state_views.dart';
+import 'package:petnet_mobdev_project/features/requests/logic/requests_state.dart';
+import 'package:petnet_mobdev_project/features/profile/logic/my_animals_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:petnet_mobdev_project/core/config/posting_limits.dart';
 import 'package:petnet_mobdev_project/features/profile/data/models/listing_stats.dart';
@@ -89,11 +92,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final user = context.watch<ProfileCubit>().state.user;
     final shelterName =
         user.orgName.trim().isNotEmpty ? user.orgName : user.name;
-    final stats = ListingStats(context.watch<MyAnimalsCubit>().state.items);
+    final mine = context.watch<MyAnimalsCubit>().state;
+    final stats = ListingStats(mine.items);
+    final listingsLoading =
+        mine.status == MyAnimalsStatus.loading && mine.items.isEmpty;
+    final listingsFailed =
+        mine.status == MyAnimalsStatus.error && mine.items.isEmpty;
+    final noCount = listingsLoading || listingsFailed;
     final animals = stats.activeItems.map((a) => a.animal!).toList();
     final canAdd =
         canPost(role: 'shelter', hasPlus: plus, activeCount: stats.active);
-    final requests = context.watch<RequestsCubit>().state.received;
+    final requestsState = context.watch<RequestsCubit>().state;
+    final requests = requestsState.received;
     final pending = requests.where(_isPending).toList();
 
     return Scaffold(
@@ -194,12 +204,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
               children: [
                 Expanded(
                   child: _stat(
-                      theme, Icons.pets, '${stats.active}', l10n.dashboard_active_listings),
+                      theme, Icons.pets, noCount ? '-' : '${stats.active}', l10n.dashboard_active_listings),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: _stat(theme, Icons.favorite_border,
-                      '${stats.placedThisMonth}',
+                      noCount ? '-' : '${stats.placedThisMonth}',
                       l10n.dashboard_placed_month),
                 ),
               ],
@@ -219,7 +229,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ],
             ),
-            if (pending.isEmpty)
+            if (requests.isEmpty &&
+                requestsState.status == RequestsStatus.loading)
+              const LoadingStateView()
+            else if (requests.isEmpty &&
+                requestsState.status == RequestsStatus.error)
+              ErrorStateView(
+                message: l10n.tr_load_fail,
+                onRetry: () => context.read<RequestsCubit>().load(),
+              )
+            else if (pending.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 child: Center(
@@ -252,7 +271,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ],
             ),
             const SizedBox(height: 8),
-            if (animals.isEmpty)
+            if (listingsLoading)
+              const LoadingStateView()
+            else if (listingsFailed)
+              ErrorStateView(
+                message: l10n.profile_my_animals_error,
+                onRetry: () => context.read<MyAnimalsCubit>().load(),
+              )
+            else if (animals.isEmpty)
               Text(l10n.profile_my_animals_empty,
                   style: theme.textTheme.bodySmall),
             GridView.builder(

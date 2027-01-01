@@ -1,5 +1,6 @@
 import 'package:petnet_mobdev_project/core/utils/message_translator.dart';
 import 'package:flutter/material.dart';
+import 'package:petnet_mobdev_project/core/widgets/state_views.dart';
 import 'package:petnet_mobdev_project/core/services/image_storage_service.dart';
 import 'package:petnet_mobdev_project/features/profile/presentation/widgets/my_animal_photo.dart';
 import 'package:petnet_mobdev_project/features/profile/presentation/widgets/listing_options.dart';
@@ -103,6 +104,16 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
             BlocBuilder<ProfileCubit, ProfileState>(
               builder: (context, profile) {
                 final user = profile.user;
+                if (user.id.isEmpty &&
+                    profile.status == ProfileStatus.loading) {
+                  return const LoadingStateView();
+                }
+                if (user.id.isEmpty && profile.status == ProfileStatus.error) {
+                  return ErrorStateView(
+                    message: l10n.profile_load_error,
+                    onRetry: () => context.read<ProfileCubit>().load(),
+                  );
+                }
                 return Center(
                   child: Column(
                     children: [

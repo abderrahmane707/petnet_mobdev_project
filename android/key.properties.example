@@ -1,0 +1,4 @@
+storePassword=YOUR_PASSWORD
+keyPassword=YOUR_PASSWORD
+keyAlias=petnet
+storeFile=C:/Users/YOUR_NAME/petnet-keys/petnet.jks
