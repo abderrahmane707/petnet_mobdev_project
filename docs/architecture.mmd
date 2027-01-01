@@ -1,0 +1,57 @@
+flowchart TB
+  subgraph UI["UI Layer (Screens & Widgets)"]
+    direction LR
+    Screens["32 Screens\n(en / fr / ar RTL)"]
+    Widgets["Shared Widgets &\nOfflineBannerHost"]
+  end
+
+  subgraph State["State Layer (BLoC / Cubit)"]
+    direction LR
+    CubitsA["Member A Cubits:\nAuthCubit, AnimalsCubit,\nSavedCubit, MessagesCubit,\nDirectoryCubit"]
+    CubitsB["Member B Cubits:\nProfileCubit, MyAnimalsCubit,\nRequestsCubit, SettingsCubit,\nNotificationsCubit"]
+  end
+
+  subgraph Data["Repository & Service Layer"]
+    direction LR
+    Repos["Repositories:\nAnimals, AnimalPhotos, Auth,\nSaved, Conversations, Messages,\nDirectory, Profile, MyAnimals,\nRequests, Notifications,\nReports, Settings"]
+    Services["Services:\nPhotoUpload, Thumbnail,\nImageStorage, Connectivity,\nNotificationService, Share"]
+  end
+
+  subgraph Local["Local Storage (On Device)"]
+    direction LR
+    SQLite[("SQLite (petnet.db v3)\nusers, animals, saved_animals,\nrequests, conversations, messages,\nnotifications, organizations,\nsync_state, settings")]
+    Files[("App Documents Cache\nanimal_cache/*.jpg\navatar_*.jpg")]
+  end
+
+  subgraph Cloud["Firebase (Spark Plan)"]
+    direction LR
+    Auth["Firebase Auth\n(Email / Password)"]
+    Firestore[("Cloud Firestore\nusers (+ private, saved, notifications),\nanimals, animal_photos, requests,\nconversations (+ messages),\nsubscriptions, reports, organizations")]
+    FCM["Firebase Cloud Messaging\n(topic: petnet_all +\nfcmToken in private doc)"]
+  end
+
+  subgraph Sync["Sync Layer (SyncController)"]
+    direction LR
+    SyncA["Member A Listeners:\nAnimalsSync, SavedSync,\nMessagesSync, DirectorySync"]
+    SyncB["Member B Listeners:\nRequestsSync, NotificationsSync,\nProfileSync, SubscriptionSync"]
+  end
+
+  UI --> State
+  State --> Repos
+  Repos --> Services
+  Repos -- "Reads (cache always)" --> SQLite
+  Repos -- "Writes (Firestore first*)" --> Firestore
+  Repos --> Auth
+  Repos --> Files
+  Auth -. "start(uid) / stop(clear)" .-> Sync
+  Firestore -- "Snapshot listeners" --> SyncA
+  Firestore -- "Snapshot listeners" --> SyncB
+  SyncA -- "Upsert / soft-delete" --> SQLite
+  SyncB -- "Upsert / local notif" --> SQLite
+  SyncA -- "delete cache on update" --> Files
+  SyncB -- "avatar file cache" --> Files
+  SyncB -- "in-memory hasPlus" --> State
+  SyncA -- "changes stream" --> State
+  SyncB -- "changes stream" --> State
+  SyncB -- "showLocal()" --> Services
+  FCM --> Services

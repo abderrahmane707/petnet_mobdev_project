@@ -200,7 +200,7 @@ Organization organizationForShelterName(
     initials: _initialsFor(shelterName),
     location: fallbackLocation,
     subtitle: fallbackLocation,
-    phone: '0550 00 00 00',
+    phone: '',
     hours: '09:00-17:00',
     description:
         '$shelterName cares for rescued animals and helps them find safe, loving families.',
