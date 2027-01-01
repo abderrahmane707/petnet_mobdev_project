@@ -3603,6 +3603,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Submitting...'**
   String get tr_sending;
+
+  /// No description provided for @tr_password_min_8.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 8 characters'**
+  String get tr_password_min_8;
+
+  /// No description provided for @tr_role_invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose a valid role'**
+  String get tr_role_invalid;
+
+  /// No description provided for @tr_wilaya_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your wilaya'**
+  String get tr_wilaya_required;
+
+  /// No description provided for @tr_account_created.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created'**
+  String get tr_account_created;
+
+  /// No description provided for @tr_signed_in.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in'**
+  String get tr_signed_in;
+
+  /// No description provided for @tr_signed_out.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed out'**
+  String get tr_signed_out;
+
+  /// No description provided for @tr_wrong_credentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong email or password'**
+  String get tr_wrong_credentials;
+
+  /// No description provided for @tr_email_in_use.
+  ///
+  /// In en, this message translates to:
+  /// **'This email is already registered'**
+  String get tr_email_in_use;
+
+  /// No description provided for @tr_weak_password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password is too weak'**
+  String get tr_weak_password;
+
+  /// No description provided for @tr_verify_email_sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification email sent'**
+  String get tr_verify_email_sent;
+
+  /// No description provided for @tr_verify_email_too_many.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests. Please wait before resending.'**
+  String get tr_verify_email_too_many;
+
+  /// No description provided for @tr_verify_email_fail.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send verification email'**
+  String get tr_verify_email_fail;
+
+  /// No description provided for @tr_reset_email_sent.
+  ///
+  /// In en, this message translates to:
+  /// **'If an account exists for this email, a reset link was sent.'**
+  String get tr_reset_email_sent;
+
+  /// No description provided for @tr_account_deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deleted'**
+  String get tr_account_deleted;
+
+  /// No description provided for @tr_wrong_password.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong password'**
+  String get tr_wrong_password;
+
+  /// No description provided for @tr_recent_login.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in again to delete your account'**
+  String get tr_recent_login;
+
+  /// No description provided for @tr_too_many_attempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts, try again later'**
+  String get tr_too_many_attempts;
+
+  /// No description provided for @tr_species_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose a species.'**
+  String get tr_species_required;
+
+  /// No description provided for @tr_age_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter an age.'**
+  String get tr_age_required;
+
+  /// No description provided for @tr_distance_negative.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance cannot be negative.'**
+  String get tr_distance_negative;
+
+  /// No description provided for @tr_signin_post.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in to post an animal.'**
+  String get tr_signin_post;
+
+  /// No description provided for @tr_animal_id_invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid animal id.'**
+  String get tr_animal_id_invalid;
+
+  /// No description provided for @tr_saved_update_fail.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update saved animals.'**
+  String get tr_saved_update_fail;
+
+  /// No description provided for @tr_conv_id_invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid conversation id.'**
+  String get tr_conv_id_invalid;
+
+  /// No description provided for @tr_conv_mark_read_fail.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not mark conversation as read.'**
+  String get tr_conv_mark_read_fail;
+
+  /// No description provided for @tr_msg_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Message cannot be empty.'**
+  String get tr_msg_empty;
+
+  /// No description provided for @tr_msg_too_long.
+  ///
+  /// In en, this message translates to:
+  /// **'Message is too long (max 1000 chars).'**
+  String get tr_msg_too_long;
+
+  /// No description provided for @tr_conv_not_participant.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a participant in this conversation.'**
+  String get tr_conv_not_participant;
+
+  /// No description provided for @tr_msg_send_fail.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send message.'**
+  String get tr_msg_send_fail;
+
+  /// No description provided for @tr_animals_load_fail.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load animals.'**
+  String get tr_animals_load_fail;
+
+  /// No description provided for @tr_animals_search_fail.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not search animals.'**
+  String get tr_animals_search_fail;
+
+  /// No description provided for @tr_saved_load_fail.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load saved animals.'**
+  String get tr_saved_load_fail;
+
+  /// No description provided for @tr_conv_load_fail.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load conversations.'**
+  String get tr_conv_load_fail;
+
+  /// No description provided for @tr_msg_load_fail.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load messages.'**
+  String get tr_msg_load_fail;
+
+  /// No description provided for @tr_notif_load_fail.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load notifications.'**
+  String get tr_notif_load_fail;
+
+  /// No description provided for @tr_directory_load_fail.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load directory.'**
+  String get tr_directory_load_fail;
 }
 
 class _AppLocalizationsDelegate

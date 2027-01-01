@@ -1,5 +1,6 @@
 import 'package:petnet_mobdev_project/core/database/db_helper.dart';
 
+import 'messages_mapping.dart';
 import 'models/message_models.dart';
 
 class MessagesRepository {
@@ -15,7 +16,8 @@ class MessagesRepository {
           "CASE WHEN last_at IS NULL OR last_at = '' THEN 1 ELSE 0 END ASC, "
           'CAST(last_at AS INTEGER) DESC, id ASC',
     );
-    return rows.map(ConversationThread.fromMap).toList();
+    return rows.map(ConversationThread.fromMap).toList()
+      ..sort(compareConversationThreads);
   }
 
   Future<List<ChatMessage>> messages(String threadId) async {
@@ -28,7 +30,7 @@ class MessagesRepository {
           "CASE WHEN created_at IS NULL OR created_at = '' THEN 1 ELSE 0 END ASC, "
           'CAST(created_at AS INTEGER) ASC, id ASC',
     );
-    return rows.map(ChatMessage.fromMap).toList();
+    return rows.map(ChatMessage.fromMap).toList()..sort(compareChatMessages);
   }
 
   Future<int> unreadTotal() async {

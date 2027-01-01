@@ -21,14 +21,11 @@ class ConversationsRepository {
   final NotificationsRepository? _notificationsRepository;
 
   ConversationsRepository({
-    FirebaseAuth? auth,
-    FirebaseFirestore? firestore,
-    ProfileRepository? profileRepository,
-    NotificationsRepository? notificationsRepository,
-  })  : _auth = auth,
-        _firestore = firestore,
-        _profileRepository = profileRepository,
-        _notificationsRepository = notificationsRepository;
+    this._auth,
+    this._firestore,
+    this._profileRepository,
+    this._notificationsRepository,
+  });
 
   FirebaseAuth get _resolvedAuth => _auth ?? FirebaseAuth.instance;
 
@@ -73,10 +70,13 @@ class ConversationsRepository {
   Future<ReturnResult> markRead(String conversationId) async {
     final myUid = _resolvedAuth.currentUser?.uid;
     if (myUid == null || myUid.isEmpty) {
-      return const ReturnResult.fail('Please sign in first.');
+      return const ReturnResult.fail('Please sign in first.', code: 'signin');
     }
     if (peerUidOf(conversationId, myUid) == null) {
-      return const ReturnResult.fail('Invalid conversation id.');
+      return const ReturnResult.fail(
+        'Invalid conversation id.',
+        code: 'conv_id_invalid',
+      );
     }
 
     try {
@@ -94,7 +94,10 @@ class ConversationsRepository {
       return const ReturnResult.ok('');
     } catch (e) {
       debugPrint('[conversations] markRead($conversationId) error: $e');
-      return const ReturnResult.fail('Could not mark conversation as read.');
+      return const ReturnResult.fail(
+        'Could not mark conversation as read.',
+        code: 'conv_mark_read_fail',
+      );
     }
   }
 
@@ -153,20 +156,29 @@ class ConversationsRepository {
   Future<ReturnResult> send(String conversationId, String text) async {
     final trimmedText = text.trim();
     if (trimmedText.isEmpty) {
-      return const ReturnResult.fail('Message cannot be empty.');
+      return const ReturnResult.fail(
+        'Message cannot be empty.',
+        code: 'msg_empty',
+      );
     }
     if (trimmedText.length > maxMessageLength) {
-      return const ReturnResult.fail('Message is too long (max 1000 chars).');
+      return const ReturnResult.fail(
+        'Message is too long (max 1000 chars).',
+        code: 'msg_too_long',
+      );
     }
 
     final myUid = _resolvedAuth.currentUser?.uid;
     if (myUid == null || myUid.isEmpty) {
-      return const ReturnResult.fail('Please sign in first.');
+      return const ReturnResult.fail('Please sign in first.', code: 'signin');
     }
 
     final peerUid = peerUidOf(conversationId, myUid);
     if (peerUid == null) {
-      return const ReturnResult.fail('Not a participant in this conversation.');
+      return const ReturnResult.fail(
+        'Not a participant in this conversation.',
+        code: 'conv_not_participant',
+      );
     }
 
     final participants = [myUid, peerUid]..sort();
@@ -210,7 +222,10 @@ class ConversationsRepository {
       return const ReturnResult.ok('');
     } catch (e) {
       debugPrint('[conversations] send($conversationId) error: $e');
-      return const ReturnResult.fail('Could not send message.');
+      return const ReturnResult.fail(
+        'Could not send message.',
+        code: 'msg_send_fail',
+      );
     }
   }
 

@@ -6,6 +6,7 @@ import 'package:petnet_mobdev_project/features/animals/data/models/search_filter
 import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
 import 'package:petnet_mobdev_project/features/animals/logic/animals_state.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
+import 'package:petnet_mobdev_project/core/utils/message_translator.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/widgets/animal_card.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
 import 'package:petnet_mobdev_project/core/widgets/custom_text_field.dart';
@@ -346,7 +347,7 @@ class _SearchScreenState extends State<SearchScreen> {
                           ? ErrorStateView(
                               message: state.message.isEmpty
                                   ? l10n.animals_load_error
-                                  : state.message,
+                                  : translateMessage(context, state.message),
                               retryLabel: l10n.search_retry,
                               onRetry: () =>
                                   context.read<AnimalsCubit>().load(),

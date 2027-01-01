@@ -6,6 +6,7 @@ import 'package:petnet_mobdev_project/features/animals/logic/animals_state.dart'
 import 'package:petnet_mobdev_project/features/saved/logic/saved_cubit.dart';
 import 'package:petnet_mobdev_project/features/saved/logic/saved_state.dart';
 import 'package:petnet_mobdev_project/features/animals/presentation/widgets/animal_card.dart';
+import 'package:petnet_mobdev_project/core/utils/message_translator.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
 import 'package:petnet_mobdev_project/core/widgets/state_views.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
@@ -36,7 +37,7 @@ class SavedScreen extends StatelessWidget {
       body = ErrorStateView(
         message: savedState.message.isEmpty
             ? l10n.animals_load_error
-            : savedState.message,
+            : translateMessage(context, savedState.message),
         retryLabel: l10n.saved_retry,
         onRetry: () => context.read<SavedCubit>().load(),
       );
@@ -45,7 +46,7 @@ class SavedScreen extends StatelessWidget {
       body = ErrorStateView(
         message: animalsState.message.isEmpty
             ? l10n.animals_load_error
-            : animalsState.message,
+            : translateMessage(context, animalsState.message),
         retryLabel: l10n.saved_retry,
         onRetry: () => context.read<AnimalsCubit>().load(),
       );

@@ -9,8 +9,10 @@ import 'package:petnet_mobdev_project/features/animals/presentation/widgets/anim
 import 'package:petnet_mobdev_project/core/widgets/app_chip.dart';
 import 'package:petnet_mobdev_project/core/widgets/bottom_nav_bar.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
+import 'package:petnet_mobdev_project/core/utils/message_translator.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/state_views.dart';
+import 'package:petnet_mobdev_project/features/requests/data/request_rules.dart';
 import 'package:petnet_mobdev_project/features/requests/presentation/screens/adoption_request_screen.dart';
 import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
 import 'animal_details_screen.dart';
@@ -75,7 +77,7 @@ class _AnimalsInNeedScreenState extends State<AnimalsInNeedScreen> {
               return ErrorStateView(
                 message: state.message.isEmpty
                     ? l10n.animals_load_error
-                    : state.message,
+                    : translateMessage(context, state.message),
                 retryLabel: l10n.home_retry_button,
                 onRetry: () => context.read<AnimalsCubit>().load(),
               );
@@ -171,19 +173,20 @@ class _AnimalsInNeedScreenState extends State<AnimalsInNeedScreen> {
                                     AnimalDetailsScreen(animal: animals[i]),
                               ),
                             ),
-                            onHelp: (animals[i].ownerId?.trim().isNotEmpty ==
-                                        true &&
-                                    animals[i].ownerId?.trim() ==
-                                        FirebaseAuth.instance.currentUser?.uid)
-                                ? null
-                                : () => Navigator.push(
+                            onHelp: canSendRequestForAnimal(
+                              animals[i],
+                              currentUserId:
+                                  FirebaseAuth.instance.currentUser?.uid,
+                            )
+                                ? () => Navigator.push(
                                       context,
                                       MaterialPageRoute(
                                         builder: (_) => AdoptionRequestScreen(
                                           animal: animals[i],
                                         ),
                                       ),
-                                    ),
+                                    )
+                                : null,
                           ),
                         ),
                 ),

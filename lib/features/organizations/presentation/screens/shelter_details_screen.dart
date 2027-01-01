@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:petnet_mobdev_project/core/constants/cloud_paths.dart';
 import 'package:petnet_mobdev_project/core/router/chat_launcher.dart';
 import 'package:petnet_mobdev_project/core/services/external_launcher.dart';
+import 'package:petnet_mobdev_project/core/utils/message_translator.dart';
 import 'package:petnet_mobdev_project/core/widgets/my_snack_bar.dart';
 import 'package:petnet_mobdev_project/features/animals/logic/animals_cubit.dart';
 import 'package:petnet_mobdev_project/features/animals/logic/animals_state.dart';
@@ -352,7 +353,7 @@ class ShelterDetailsScreen extends StatelessWidget {
                       ErrorStateView(
                         message: animalsState.message.isEmpty
                             ? l10n.animals_load_error
-                            : animalsState.message,
+                            : translateMessage(context, animalsState.message),
                         retryLabel: l10n.home_retry_button,
                         onRetry: () => context.read<AnimalsCubit>().load(),
                       )

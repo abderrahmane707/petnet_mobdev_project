@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:petnet_mobdev_project/core/constants/wilayas.dart';
 import 'package:petnet_mobdev_project/core/utils/return_result.dart';
+import 'package:petnet_mobdev_project/features/auth/data/auth_validators.dart';
 import 'package:petnet_mobdev_project/features/auth/logic/auth_cubit.dart';
 import 'package:petnet_mobdev_project/features/profile/logic/profile_cubit.dart';
 import 'package:petnet_mobdev_project/core/theme/app_colors.dart';
@@ -185,9 +186,10 @@ class _SignupScreenState extends State<SignupScreen> {
                   label: l10n.signup_name_label,
                   hint: l10n.signup_name_hint,
                   controller: _nameCtrl,
-                  validator: (v) => (v == null || v.trim().isEmpty)
-                      ? l10n.signup_name_required
-                      : null,
+                  validator: (v) =>
+                      validateAuthName(v, requireMinLength: false) == 'name'
+                          ? l10n.signup_name_required
+                          : null,
                 ),
                 const SizedBox(height: 16),
                 CustomTextField(
@@ -196,14 +198,10 @@ class _SignupScreenState extends State<SignupScreen> {
                   prefixIcon: Icons.mail_outline,
                   controller: _emailCtrl,
                   keyboardType: TextInputType.emailAddress,
-                  validator: (v) {
-                    final text = v?.trim() ?? '';
-                    if (text.isEmpty) return l10n.signup_email_required;
-                    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                        .hasMatch(text)) {
-                      return l10n.signup_email_invalid;
-                    }
-                    return null;
+                  validator: (v) => switch (validateAuthEmail(v)) {
+                    'email' => l10n.signup_email_required,
+                    'email_bad' => l10n.signup_email_invalid,
+                    _ => null,
                   },
                 ),
                 const SizedBox(height: 16),
@@ -213,14 +211,12 @@ class _SignupScreenState extends State<SignupScreen> {
                   prefixIcon: Icons.lock_outline,
                   controller: _passwordCtrl,
                   isPassword: true,
-                  validator: (v) {
-                    final text = v ?? '';
-                    if (text.isEmpty) return l10n.signup_password_required;
-                    if (text.length < 8) {
-                      return l10n.signup_password_min_length;
-                    }
-                    return null;
-                  },
+                  validator: (v) =>
+                      switch (validateAuthPassword(v, requireMinLength: true)) {
+                        'password' => l10n.signup_password_required,
+                        'password_min_8' => l10n.signup_password_min_length,
+                        _ => null,
+                      },
                 ),
                 const SizedBox(height: 16),
                 CustomTextField(
@@ -230,7 +226,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   readOnly: true,
                   onTap: _pickWilaya,
                   suffix: const Icon(Icons.chevron_right),
-                  validator: (v) => (v == null || v.trim().isEmpty)
+                  validator: (v) => validateAuthWilaya(v) == 'wilaya_required'
                       ? l10n.signup_wilaya_required
                       : null,
                 ),

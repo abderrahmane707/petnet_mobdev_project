@@ -9,9 +9,16 @@ import 'auth_state.dart';
 
 class AuthCubit extends Cubit<AuthState> {
   final AuthRepository _repository;
+  final Future<void> Function(String uid) _onStartSync;
+  final Future<void> Function({bool clear}) _onStopSync;
 
-  AuthCubit({AuthRepository? repository})
-      : _repository = repository ?? GetIt.I<AuthRepository>(),
+  AuthCubit({
+    AuthRepository? repository,
+    Future<void> Function(String uid)? onStartSync,
+    Future<void> Function({bool clear})? onStopSync,
+  })  : _repository = repository ?? GetIt.I<AuthRepository>(),
+        _onStartSync = onStartSync ?? SyncController.instance.start,
+        _onStopSync = onStopSync ?? SyncController.instance.stop,
         super(const AuthState());
 
   Future<void> restoreSession() async {
@@ -160,7 +167,7 @@ class AuthCubit extends Cubit<AuthState> {
   Future<ReturnResult> signOut() async {
     emit(state.copyWith(status: AuthStatus.loading, message: ''));
     try {
-      await SyncController.instance.stop();
+      await _onStopSync(clear: true);
     } catch (e) {
       debugPrint('[sync] AuthCubit: stop failed during signOut: $e');
     }
@@ -220,7 +227,7 @@ class AuthCubit extends Cubit<AuthState> {
   /// [AuthState] to signed out.
   Future<ReturnResult> deleteAccount(String password) async {
     if (password.isEmpty) {
-      return const ReturnResult.fail('Enter your password');
+      return const ReturnResult.fail('Enter your password', code: 'password');
     }
 
     final uid = _repository.currentUid;
@@ -232,7 +239,7 @@ class AuthCubit extends Cubit<AuthState> {
     try {
       // Stop listeners without wiping local personal tables yet so a failed
       // cloud deletion leaves the current session intact.
-      await SyncController.instance.stop(clear: false);
+      await _onStopSync(clear: false);
     } catch (e) {
       debugPrint('[sync] AuthCubit: stop failed during deleteAccount: $e');
     }
@@ -251,6 +258,7 @@ class AuthCubit extends Cubit<AuthState> {
         isOffline
             ? 'No internet connection. Please try again when online.'
             : dataResult.message,
+        code: isOffline ? 'offline' : dataResult.code,
       );
     }
 
@@ -272,7 +280,7 @@ class AuthCubit extends Cubit<AuthState> {
 
   Future<void> _startSync(String uid) async {
     try {
-      await SyncController.instance.start(uid);
+      await _onStartSync(uid);
     } catch (e) {
       debugPrint('[sync] AuthCubit: start failed for $uid: $e');
     }

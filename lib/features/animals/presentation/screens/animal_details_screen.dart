@@ -28,6 +28,7 @@ import 'package:petnet_mobdev_project/core/widgets/custom_button.dart';
 import 'package:petnet_mobdev_project/core/router/nav_helper.dart';
 import 'package:petnet_mobdev_project/core/widgets/round_icon_button.dart';
 import 'package:petnet_mobdev_project/core/widgets/status_badge.dart';
+import 'package:petnet_mobdev_project/features/requests/data/request_rules.dart';
 import 'package:petnet_mobdev_project/features/requests/presentation/screens/adoption_request_screen.dart';
 import 'package:petnet_mobdev_project/features/organizations/presentation/screens/shelter_details_screen.dart';
 import 'package:petnet_mobdev_project/l10n/app_localizations.dart';
@@ -460,8 +461,10 @@ class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
                   final myUid = FirebaseAuth.instance.currentUser?.uid;
                   final ownerUid = a.ownerId?.trim() ?? '';
                   final isOwner = ownerUid.isNotEmpty && ownerUid == myUid;
-                  final isUnavailable = a.status == AnimalStatus.adopted ||
-                      a.status == AnimalStatus.deleted;
+                  final canRequest = canSendRequestForAnimal(
+                    a,
+                    currentUserId: myUid,
+                  );
 
                   if (isOwner) {
                     return CustomButton(
@@ -493,7 +496,7 @@ class _AnimalDetailsScreenState extends State<AnimalDetailsScreen> {
                   return Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (!isUnavailable) ...[
+                      if (canRequest) ...[
                         CustomButton(
                           label: l10n.details_send_request,
                           onPressed: () => Navigator.push(

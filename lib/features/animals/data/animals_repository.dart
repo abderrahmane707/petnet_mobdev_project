@@ -6,14 +6,15 @@ import 'package:petnet_mobdev_project/core/constants/cloud_paths.dart';
 import 'package:petnet_mobdev_project/core/database/db_helper.dart';
 import 'package:petnet_mobdev_project/core/services/photo_upload_service.dart';
 import 'package:petnet_mobdev_project/core/services/thumbnail_service.dart';
-import 'package:petnet_mobdev_project/core/utils/distance.dart';
 import 'package:petnet_mobdev_project/core/utils/return_result.dart';
+import 'package:petnet_mobdev_project/features/animals/data/animals_logic.dart';
 import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
 import 'package:petnet_mobdev_project/features/animals/data/models/search_filters.dart';
 import 'package:petnet_mobdev_project/features/profile/data/repositories/profile_repository.dart';
 import 'package:sqflite/sqflite.dart';
 
-enum AnimalSort { nearest, farthest, name }
+export 'package:petnet_mobdev_project/features/animals/data/animals_logic.dart'
+    show AnimalSort;
 
 class AnimalsRepository {
   static const _table = 'animals';
@@ -37,7 +38,7 @@ class AnimalsRepository {
       whereArgs: [AnimalStatus.deleted.name],
       orderBy: _stableOrderBy,
     );
-    return _withComputedDistancesAndSort(
+    return withComputedDistancesAndSort(
       rows.map(Animal.fromMap),
       resolvedWilaya,
       sort,
@@ -104,7 +105,7 @@ class AnimalsRepository {
     final filtered = (filters != null && filters.hasAgeFilter)
         ? animals.where(filters.matchesAge)
         : animals;
-    return _withComputedDistancesAndSort(
+    return withComputedDistancesAndSort(
       filtered,
       resolvedWilaya,
       sort,
@@ -121,21 +122,33 @@ class AnimalsRepository {
       limit: 1,
     );
     if (rows.isEmpty) return null;
-    return _withComputedDistance(Animal.fromMap(rows.first), resolvedWilaya);
+    return withComputedDistance(Animal.fromMap(rows.first), resolvedWilaya);
   }
 
   Future<ReturnResult> insert(Animal animal) async {
     if (animal.name.trim().isEmpty) {
-      return const ReturnResult.fail('Please enter the animal name.');
+      return const ReturnResult.fail(
+        'Please enter the animal name.',
+        code: 'animal_name',
+      );
     }
     if (animal.species.trim().isEmpty) {
-      return const ReturnResult.fail('Please choose a species.');
+      return const ReturnResult.fail(
+        'Please choose a species.',
+        code: 'species_required',
+      );
     }
     if (animal.ageLabel.trim().isEmpty) {
-      return const ReturnResult.fail('Please enter an age.');
+      return const ReturnResult.fail(
+        'Please enter an age.',
+        code: 'age_required',
+      );
     }
     if (animal.distanceKm < 0) {
-      return const ReturnResult.fail('Distance cannot be negative.');
+      return const ReturnResult.fail(
+        'Distance cannot be negative.',
+        code: 'distance_negative',
+      );
     }
 
     try {
@@ -149,7 +162,10 @@ class AnimalsRepository {
       );
       return const ReturnResult.ok('Animal posted');
     } catch (_) {
-      return const ReturnResult.fail('Could not post animal.');
+      return const ReturnResult.fail(
+        'Could not post animal.',
+        code: 'post_fail',
+      );
     }
   }
 
@@ -162,10 +178,16 @@ class AnimalsRepository {
   }) async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) {
-      return const ReturnResult.fail('Please sign in to post an animal.');
+      return const ReturnResult.fail(
+        'Please sign in to post an animal.',
+        code: 'signin_post',
+      );
     }
     if (localPhotoPaths.isEmpty) {
-      return const ReturnResult.fail('Please add at least one photo.');
+      return const ReturnResult.fail(
+        'Please add at least one photo.',
+        code: 'photo',
+      );
     }
 
     try {
@@ -213,7 +235,7 @@ class AnimalsRepository {
 
       return const ReturnResult.ok('Animal published to cloud');
     } catch (e) {
-      return ReturnResult.fail('Cloud upload failed: $e');
+      return ReturnResult.fail('Cloud upload failed: $e', code: 'post_fail');
     }
   }
 
@@ -234,11 +256,17 @@ class AnimalsRepository {
         whereArgs: [id],
       );
       if (count == 0) {
-        return const ReturnResult.fail('Animal not found.');
+        return const ReturnResult.fail(
+          'Animal not found.',
+          code: 'not_found',
+        );
       }
       return const ReturnResult.ok('Animal deleted');
     } catch (_) {
-      return const ReturnResult.fail('Could not delete animal.');
+      return const ReturnResult.fail(
+        'Could not delete animal.',
+        code: 'delete_fail',
+      );
     }
   }
 
@@ -258,47 +286,4 @@ class AnimalsRepository {
       return null;
     }
   }
-
-  Animal _withComputedDistance(Animal animal, String? userWilaya) {
-    final rawWilaya = animal.wilaya?.trim();
-    final animalWilaya = (rawWilaya != null && rawWilaya.isNotEmpty)
-        ? rawWilaya
-        : wilayaFromLocation(animal.location);
-    final computed = distanceBetweenWilayas(userWilaya, animalWilaya);
-    final distance = computed ?? (animal.distanceKm > 0 ? animal.distanceKm : -1.0);
-    return animal.withDistance(distance);
-  }
-
-  List<Animal> _withComputedDistancesAndSort(
-    Iterable<Animal> animals,
-    String? userWilaya,
-    AnimalSort sort,
-  ) {
-    final list = animals
-        .map((animal) => _withComputedDistance(animal, userWilaya))
-        .toList();
-    list.sort((a, b) => _compareAnimals(a, b, sort));
-    return list;
-  }
-
-  int _compareAnimals(Animal a, Animal b, AnimalSort sort) {
-    if (sort == AnimalSort.name) {
-      return _compareByName(a, b);
-    }
-    final aKnown = a.hasDistance;
-    final bKnown = b.hasDistance;
-    if (aKnown != bKnown) {
-      return aKnown ? -1 : 1; // Unknown distances always go last.
-    }
-    if (!aKnown && !bKnown) {
-      return _compareByName(a, b);
-    }
-    final cmp = sort == AnimalSort.nearest
-        ? a.distanceKm.compareTo(b.distanceKm)
-        : b.distanceKm.compareTo(a.distanceKm);
-    return cmp != 0 ? cmp : _compareByName(a, b);
-  }
-
-  int _compareByName(Animal a, Animal b) =>
-      a.name.toLowerCase().compareTo(b.name.toLowerCase());
 }
