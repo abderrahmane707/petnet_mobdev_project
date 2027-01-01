@@ -6,6 +6,7 @@ import 'package:petnet_mobdev_project/core/constants/cloud_paths.dart';
 import 'package:petnet_mobdev_project/core/database/db_helper.dart';
 import 'package:petnet_mobdev_project/core/utils/return_result.dart';
 import 'package:petnet_mobdev_project/features/messages/data/notifications_repository.dart';
+import 'package:petnet_mobdev_project/features/requests/data/request_rules.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../models/request_item.dart';
@@ -48,6 +49,9 @@ class RequestsRepository {
       final db = await DbHelper.instance.database;
       final rows = await db.query('requests', where: 'id = ?', whereArgs: [id]);
       if (rows.isEmpty) return const ReturnResult.fail('Request not found');
+      if (!canChangeRequestStatus('${rows.first['status']}', status)) {
+        return const ReturnResult.fail('Could not update the request');
+      }
       // Local demo rows have no requester_id and exist on this phone only.
       if (rows.first['requester_id'] != null) {
         await _cloud.doc(id).update({

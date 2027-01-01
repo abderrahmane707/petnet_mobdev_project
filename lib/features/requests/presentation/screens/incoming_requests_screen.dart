@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:petnet_mobdev_project/core/widgets/state_views.dart';
+import 'package:petnet_mobdev_project/features/requests/logic/requests_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:petnet_mobdev_project/core/router/chat_launcher.dart';
 import 'package:petnet_mobdev_project/features/animals/data/models/animal.dart';
@@ -35,6 +37,9 @@ class _IncomingRequestsScreenState extends State<IncomingRequestsScreen> {
     final isAdopter =
         context.read<AuthCubit>().state.role.toLowerCase() == 'adopter';
     _tab = isAdopter ? 1 : 0; // 0 = Received, 1 = Sent
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<RequestsCubit>().load();
+    });
   }
 
   List<RequestItem> get _inbox =>
@@ -91,16 +96,41 @@ class _IncomingRequestsScreenState extends State<IncomingRequestsScreen> {
               ),
               const SizedBox(height: 14),
             ],
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-                children: (_isAdopter || _tab == 1)
-                    ? _sent(theme, l10n)
-                    : _received(theme, l10n),
-              ),
-            ),
+            Expanded(child: _list(theme, l10n)),
           ],
         ),
+      ),
+    );
+  }
+
+  /// Loading, error, empty or the list of the selected tab.
+  Widget _list(ThemeData theme, AppLocalizations l10n) {
+    final state = context.watch<RequestsCubit>().state;
+    final showSent = _isAdopter || _tab == 1;
+    final items = showSent ? state.sent : state.received;
+
+    if (items.isEmpty) {
+      if (state.status == RequestsStatus.loading) {
+        return const LoadingStateView();
+      }
+      if (state.status == RequestsStatus.error) {
+        return ErrorStateView(
+          message: l10n.tr_load_fail,
+          onRetry: () => context.read<RequestsCubit>().load(),
+        );
+      }
+      return EmptyStateView(
+        icon: Icons.pets,
+        title: l10n.tr_no_requests,
+      );
+    }
+
+    return RefreshIndicator(
+      onRefresh: () => context.read<RequestsCubit>().load(),
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+        children: showSent ? _sent(theme, l10n) : _received(theme, l10n),
       ),
     );
   }

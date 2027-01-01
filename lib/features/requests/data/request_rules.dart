@@ -39,3 +39,8 @@ bool canSendRequestForAnimal(
   required String? currentUserId,
 }) =>
     requestBlockReasonForAnimal(animal, currentUserId: currentUserId) == null;
+
+/// Only a pending request can change, and only to a final status.
+bool canChangeRequestStatus(String from, String to) =>
+    from == 'pending' &&
+    const ['accepted', 'declined', 'cancelled'].contains(to);

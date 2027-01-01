@@ -1,5 +1,7 @@
 import 'package:petnet_mobdev_project/core/utils/message_translator.dart';
 import 'package:flutter/material.dart';
+import 'package:petnet_mobdev_project/core/widgets/state_views.dart';
+import 'package:petnet_mobdev_project/features/requests/logic/requests_state.dart';
 import 'package:petnet_mobdev_project/features/requests/data/models/request_item.dart';
 import 'package:petnet_mobdev_project/features/requests/logic/requests_cubit.dart';
 import 'package:petnet_mobdev_project/features/profile/presentation/widgets/my_animal_photo.dart';
@@ -461,7 +463,17 @@ class _AdopterProfileScreenState extends State<AdopterProfileScreen> {
 
   /// The requests I sent, newest first. Tapping one opens the Requests page.
   Widget _buildRequestsTab(BuildContext context, ThemeData theme) {
-    final sent = context.watch<RequestsCubit>().state.sent;
+    final state = context.watch<RequestsCubit>().state;
+    final sent = state.sent;
+    if (sent.isEmpty && state.status == RequestsStatus.loading) {
+      return const LoadingStateView();
+    }
+    if (sent.isEmpty && state.status == RequestsStatus.error) {
+      return ErrorStateView(
+        message: AppLocalizations.of(context)!.tr_load_fail,
+        onRetry: () => context.read<RequestsCubit>().load(),
+      );
+    }
     if (sent.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 24),
